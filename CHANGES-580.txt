@@ -12,7 +12,8 @@ window.__pendingCountries = ['sg','pe'] — побайтово как до сб�
   164 строки своей строкой после pe, у каждой /* 580 */, «по памяти» — C.
 - Деньги в одной мере: economy97.sg 3700 S$ в месяц, курс 2021 1,59; countries.sg cost 30700, wage 53280
   (= 12·salary·1,2), move 15000, tuition 8000 (expansion95.sg); inflation2943.rows.sg {T .95, K 1, om 1, pi 1, nu 1,12}.
-  nu — проба «семья из 4» (CC=sg FIT=1 → 1,124; при 1,2 — 9,3% остатка при цели 13,6%). Инфляция 2022–2025 —
+  nu — проба «семья из 4» (CC=sg FIT=1 → 1,124; при 1,2 — 9,3% остатка при цели 13,6%;
+  CC=sg NU=1.12 SEEDS=5 — 13,1% при цели 13,6%). Инфляция 2022–2025 —
   6,1 / 4,8 / 2,4 / 0,9%, якорь 2%, группа 'em'; машины — цены 2025 (COE делает их дорогими),
   sg в inflation294CarDeflate.
 - Город один — «Сингапур» (город-государство): 14 районов (districts-table.js, cityData.sg; школы schoolSys.sg),
@@ -69,3 +70,9 @@ window.__pendingCountries = ['sg','pe'] — побайтово как до сб�
 - Культура Д3: фильмы, книги и пьесы, артисты 292, каталог своего дела 253 и свой театр — 6 дыр паспорта --check-new.
 - Частоты имён по годам рождения, смертность по траекториям, подбор health409Age, houseCrop553.
 - ready:false не снят.
+
+Проверки
+- verify580_sg (с индексом): 0–4 — 58 ok, 0 FAIL (§4: ru, de, ph, mx 60 мес. побайтово с 2ddc0233 при
+  __pendingCountries=['sg','pe']; §3 прогноз = факт 12 мес. на семье в Сингапуре).
+- verify570_pe §1, verify356_registry, verify27537_countries, verify278_where, verify2711_roots, verify295_prof,
+  verify290_prof, verify2943_countries (BROWSER=0), country_passport --check, text_audit — без ошибок.
