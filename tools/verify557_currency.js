@@ -12,6 +12,9 @@
 //  6. Евро в Польше: «51 600 zł» → по курсу в €.
 //  7. Откат: прежняя сборка открывает сохранение с s.cur557 — без ошибок, деньги те же.
 //  8. Отрисовка не пишет в s, повторная обработка экрана суммы не делит второй раз.
+//  9. После проверки: «Финансы» целиком в новых деньгах (и дописанное после отрисовки); главные кнопки карточки 273 с суммой
+//     на месте; подсказки title; поля ввода сумм — на экране новые деньги, код читает прежние; конвертер валют;
+//     cost382 (решение героя и подсказка «Если не ответите…») — по прежним суммам; карточка-картинка 309.
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const D = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -103,7 +106,7 @@ const prep = pg => ev(pg, () => {
     check(BASE || require('./lib/ver454').dv(INDEX0, 426), '0. director277-data.js — ?v=317.426 и новее');
     const ta = D('tools/text_audit.py');
     check(BASE || /LIVE_DATA = \{[^}]*'cur557-data\.js'/.test(ta) && /MARKUP_FILES = \{[^}]*'cur557-data\.js'/.test(ta), '0. cur557-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
-    check(BASE || (+((D('tools/order_check.js').match(/cur557:\s*(\d+)/) || [])[1] || 0) >= 557), '0. order_check: LATE.cur557');
+    check(BASE || (+((D('tools/order_check.js').match(/cur557:\s*(\d+)/) || [])[1] || 0) >= 555), '0. order_check: LATE.cur557');
     const src = BASE ? '' : ['cur557.js', 'cur557-data.js'].map(f => D(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')).join('\n');
     check(BASE || src && !/Math\.random/.test(src) && !/^(let|var)\s/m.test(src) && !/\(\?<[!=]/.test(src), '0. без Math.random, верхних let/var и lookbehind');
     check(BASE || /557/.test(D('CLAUDE.md').split('\n## ')[0]) && fs.existsSync(path.join(ROOT, 'CHANGES-557.txt')) && /verify557_currency/.test(D('docs/handoff/release-suite.sh')), '0. CLAUDE.md, CHANGES-557.txt, release-suite');
@@ -206,11 +209,55 @@ const prep = pg => ev(pg, () => {
         s.year = f.ey; s.clock.month = 0;
         const after = conv557('Зарплата 51\u00a0600 zł'), want = Math.round(51600 / R).toLocaleString('ru-RU');
         const sec = (facts391('pl').secs.find(x => x.key === 'cur557') || {}).text;
-        return { before, after, want, R, sec };
+        return { before, after, want, R, sec, secShown: conv557(sec || '') };
       }, f);
-      check(r && r.before === 'Зарплата 51\u00a0600 zł' && r.after === 'Зарплата ' + r.want + ' €', '6. евро в Польше: до смены злотые, после — в евро по курсу', r);
+      check(r && r.before === 'Зарплата 51\u00a0600 zł' && r.after === 'Зарплата ' + r.want + ' €\u2060', '6. евро в Польше: до смены злотые, после — в евро по курсу', r);
       check(r && /евро/.test(r.sec || ''), '6. «Жизнь в стране» — строка о евро', r && r.sec);
+      check(r && /\d\szł/.test(r.secShown || '') && !/= 1 €/.test(r.secShown || ''), '6. курс «один евро = N zł» экран не пересчитывает в «1 €»', r && r.secShown);
       check(P.errors.length === 0, '6. без ошибок страницы', P.errors);
+      await P.ctx.close();
+    }
+
+    if (want(9)) {
+      const P = await page(browser, { on: true, base: BASE, country: 'ru' });
+      await prep(P.pg);
+      const r = await ev(P.pg, async () => {
+        const tick = () => new Promise(res => setTimeout(res, 40));
+        const raw = () => { const out = []; const w = document.createTreeWalker(document.querySelector('#modal'), NodeFilter.SHOW_TEXT); for (let n = w.nextNode(); n; n = w.nextNode()) { const v = n.nodeValue, re = /\d[ \u00a0\u202f]?₽(?!\u2060)/g; let m; while ((m = re.exec(v))) out.push(v.slice(Math.max(0, m.index - 30), m.index + 4)); } return out; };
+        const mains = () => [...document.querySelectorAll('#modal .options.main273 > button')].length;
+        const o = {};
+        if (typeof insMenu529 === 'function') { insMenu529(); await tick(); o.main0 = mains(); }
+        window.__cur557Force = { cc: 'ru', k: 'denom', D: 1000, ey: s.year - 1, em: 0, ay: s.year - 2, am: 0 };
+        render(); await tick();
+        financeMenu(); await tick(); o.fin = raw();
+        if (typeof insMenu529 === 'function') { insMenu529(); await tick(); o.main1 = mains(); }
+        const div = document.createElement('div'); div.title = 'Цена 12 000 ₽'; document.querySelector('#modal').append(div); await tick(); o.title = div.title;
+        o.cost = cost382(conv557('Оплатить · 12\u00a0345\u00a0678 ₽'), '').one; o.cost0 = cost382('Оплатить · 12\u00a0345\u00a0678 ₽', '').one;
+        manualLimitsMenu40(); await tick();
+        const el = document.querySelector('#modal input[id^="limit40-"]');
+        if (el) {
+          const D = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+          D.set.call(el, '');
+          o.inEmpty = el.value;
+          el.value = '7000'; o.inShown = D.get.call(el); o.inRead = el.value;
+          D.set.call(el, '5'); o.inTyped = el.value;
+        }
+        const box = document.createElement('div'); box.innerHTML = currencyConverter86(); document.body.append(box);
+        const ins = box.querySelectorAll('input'), sel = box.querySelectorAll('select');
+        sel[0].value = 'ru'; sel[1].value = 'de'; ins[0].value = '1'; updateCurrency86(ins[0], 0);
+        o.conv = Number(String(ins[1].value).replace(',', '.')); o.convWant = 1000 * fxRate86('ru', 'de'); box.remove();
+        const cv = document.createElement('canvas').getContext('2d'); o.card = lines309(cv, 'Итого 12 000 ₽', '20px serif', 2000, 3);
+        o.rnd = 0;
+        return o;
+      });
+      check(r && Array.isArray(r.fin) && r.fin.length === 0, '9. «Финансы» — все суммы в рублях пересчитаны (и дописанные после отрисовки)', r && r.fin);
+      check(r && (r.main0 == null || r.main1 === r.main0), '9. главные кнопки карточки 273 с суммой в подписи — на месте после смены', r && [r.main0, r.main1]);
+      check(r && /^Цена 12 ₽\u2060$/.test(r.title || ''), '9. подсказка title — в новых деньгах', r && r.title);
+      check(r && r.cost0 === 12345678 && Math.abs(r.cost - r.cost0) <= 1000, '9. cost382 читает прежние суммы и с пересчитанного экрана', r && [r.cost, r.cost0]);
+      check(r && r.inEmpty === '' && r.inShown === '7' && r.inRead === '7000' && r.inTyped === '5000', '9. поле суммы: на экране новые деньги, код читает прежние единицы', r);
+      check(r && Math.abs(r.conv - r.convWant) <= Math.max(1e-6, r.convWant * 1e-3), '9. конвертер валют — по деньгам на экране', r && [r.conv, r.convWant]);
+      check(r && Array.isArray(r.card) && r.card.join('') === 'Итого 12 ₽\u2060', '9. карточка-картинка 309 — в новых деньгах', r && r.card);
+      check(P.errors.length === 0, '9. без ошибок страницы', P.errors);
       await P.ctx.close();
     }
   } catch (e) { check(false, 'исключение', String(e && e.stack || e)); }

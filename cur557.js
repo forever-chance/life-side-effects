@@ -130,18 +130,42 @@ function convText557(text,list){
    let v=Number(int.replace(/[ \u00a0\u202f]/g,'')+(frac?'.'+frac:''));
    if(!Number.isFinite(v))return m;
    if(unit)v*=UNIT557[unit]||1;
-   return pre+sign+fmt557(v/R.d)+sp+R.sym+(R.mark?'\u2060':'');
+   return pre+sign+fmt557(v/R.d)+sp+R.sym+'\u2060'; /* 557 по проверке: метка и у евро — по ней cost382 и подписи находят пересчитанное */
   });
  }
  return out;
 }
 function quietScreen557(){try{return typeof quiet403==='function'&&quiet403();}catch(e){return false;}}
+// 557 по проверке: у пересчитанного текстового узла помним прежний текст (ORIG557) — подписи кнопок для сравнения
+// с данными (optLabel273: главные кнопки карточки 273, кнопки долгов 27514, решения 382) читают прежние суммы.
+const ORIG557=new WeakMap();
+function origNode557(n){const e=ORIG557.get(n);return e&&n.nodeValue===e.c?e.o:n.nodeValue;}
+function origText557(el){
+ if(!el)return '';if(el.nodeType===3)return origNode557(el);
+ let out='';const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
+ for(let n=w.nextNode();n;n=w.nextNode())out+=origNode557(n);
+ return out;
+}
+function convNode557(n,list){
+ const v=n.nodeValue;if(!v||v.length<3||!/\d/.test(v))return;
+ if(/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode?.nodeName))return;
+ const w=convText557(v,list);if(w===v)return;
+ const o=origNode557(n);n.nodeValue=w;ORIG557.set(n,{o,c:w});
+}
+const ATTR557=['title','aria-label','placeholder'];
+function convAttrs557(el,list){
+ for(const a of ATTR557){const v=el.getAttribute?.(a);if(v&&/\d/.test(v)){const w=convText557(v,list);if(w!==v)el.setAttribute(a,w);}}
+}
 function convScreen557(root){
  const list=rules557();if(!list.length||!root||quietScreen557())return;
+ if(root.nodeType===3){convNode557(root,list);return;}
+ if(root.nodeType!==1&&root.nodeType!==9&&root.nodeType!==11)return;
  const walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode?.nodeName)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
  const todo=[];
  for(let n=walk.nextNode();n;n=walk.nextNode()){const v=n.nodeValue;if(v&&v.length>2&&/\d/.test(v))todo.push(n);}
- for(const n of todo){const v=n.nodeValue,w=convText557(v,list);if(w!==v)n.nodeValue=w;}
+ for(const n of todo)convNode557(n,list);
+ if(root.nodeType===1)convAttrs557(root,list);
+ if(root.querySelectorAll){for(const el of root.querySelectorAll('[title],[aria-label],[placeholder]'))convAttrs557(el,list);for(const el of root.querySelectorAll('input[type="number"]'))scaleInput557(el);}
 }
 window.conv557=t=>convText557(t,rules557());
 if(B557.yoScreen269)yoScreen269=function(root,...rest){
@@ -154,9 +178,140 @@ if(B557.toast)toast=function(message,...rest){
  return B557.toast.call(this,message,...rest);
 };
 
+// ---------- После проверки: что ещё видит игрок ----------
+// Обратный пересчёт (приблизительный: на экране суммы округлены) — для разбора сумм с экрана: cost382.
+function unconv557(text){
+ let out=String(text??'');if(out.indexOf('\u2060')<0)return out;
+ for(const R of rules557()){
+  const re=new RegExp('([-−+]?)(\\d{1,3}(?:[ \\u00a0\\u202f]\\d{3})+|\\d+)(?:,(\\d+))?(?:[ \\u00a0\\u202f](млрд))?([ \\u00a0\\u202f])'+esc557(R.sym)+'\\u2060','g');
+  out=out.replace(re,(m,sign,int,frac,unit,sp)=>{
+   let v=Number(int.replace(/[ \u00a0\u202f]/g,'')+(frac?'.'+frac:''));if(!Number.isFinite(v))return m;
+   if(unit)v*=1e9;
+   return sign+Math.round(v*R.d).toLocaleString('ru-RU')+sp+sym557(R.cc);
+  });
+ }
+ return out;
+}
+window.unconv557=unconv557;window.origText557=origText557;
+// Подписи кнопок — прежним текстом: с ними сравнивают подписи из данных (карточка 273 is273, долги 27514, 382, 503…).
+if(typeof optLabel273==='function'){
+ B557.optLabel273=optLabel273;
+ optLabel273=function(b){
+  if(!b?.childNodes)return B557.optLabel273.call(this,b);
+  return [...b.childNodes].filter(n=>n.nodeType===3).map(n=>origNode557(n)).join('').replace(/\s+/g,' ').trim();
+ };
+}
+// Решение героя 382 и подсказка «Если не ответите…» — по суммам во внутренних единицах.
+if(typeof cost382==='function'){
+ B557.cost382=cost382;
+ cost382=function(label,hint='',...a){return B557.cost382.call(this,unconv557(label),unconv557(hint),...a);};
+}
+if(typeof domOpts382==='function'){
+ B557.domOpts382=domOpts382;
+ domOpts382=function(...a){
+  const out=B557.domOpts382.apply(this,a);
+  try{
+   const m=document.querySelector('#modal');if(!m||!Array.isArray(out))return out;
+   for(const o of out){
+    const b=m.querySelector('button[onclick^="choose('+o.i+')"]');if(!b)continue;
+    o.hint=[...b.querySelectorAll('small')].map(n=>origText557(n)).join('\n');
+   }
+  }catch(e){}
+  return out;
+ };
+}
+// Поля ввода сумм: на экране — в новых деньгах, код читает и пишет value в прежних единицах.
+const IDESC557=(()=>{try{return Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');}catch(e){return null;}})();
+const INP557=[
+ [/^limit40-/,()=>{try{return finance40().manual.country;}catch(e){return null;}}],
+ [/^extra43-/,()=>{try{return finance43().limits.country;}catch(e){return null;}}],
+ [/^(allocate40-\d+|prepay43|tuitionAmount44)$/,()=>null]
+];
+function rnd557(x){return Math.round(x*100)/100;}
+function dOf557(cc){try{return cc&&own557(cc)?fin557(disp557(cc,nowYM557()).d,1)||1:1;}catch(e){return 1;}}
+function scaleInput557(el){
+ if(!IDESC557||!el||el.dataset?.d557||!live557()||quietScreen557())return;
+ const id=String(el.id||'');let cc;
+ for(const [re,f] of INP557)if(re.test(id)){cc=f()||s.country;break;}
+ if(!cc)return;
+ const d=dOf557(cc);if(!(d>0)||d===1)return;
+ el.dataset.d557=String(d);
+ const raw=IDESC557.get.call(el),show=String(raw).trim()===''?raw:String(rnd557(Number(raw)/d));
+ IDESC557.set.call(el,show);
+ const st={show,raw};
+ for(const a of ['min','max']){const v=el.getAttribute(a);if(v!=null&&v!==''&&Number.isFinite(+v))el.setAttribute(a,String(Math.floor(+v/d*100)/100));}
+ Object.defineProperty(el,'value',{configurable:true,
+  get(){const v=IDESC557.get.call(el);if(v===st.show)return st.raw;const t=String(v).trim();if(t==='')return v;const n=Number(t.replace(',','.'));return Number.isFinite(n)?String(rnd557(n*d)):v;},
+  set(v){const t=String(v??'');if(t.trim()===''){IDESC557.set.call(el,t);return;}const n=Number(t);IDESC557.set.call(el,Number.isFinite(n)?String(rnd557(n/d)):t);}});
+}
+if(typeof petInsert38==='function'){
+ B557.petInsert38=petInsert38;
+ petInsert38=function(...a){
+  const out=B557.petInsert38.apply(this,a);
+  try{if(rules557().length)for(const el of document.querySelectorAll('#modal input[type="number"]'))scaleInput557(el);}catch(e){console.error(e);}
+  return out;
+ };
+}
+// Конвертер валют «Финансов»: по деньгам на экране; злотые после евро — уже евро.
+if(typeof updateCurrency86==='function'){
+ B557.updateCurrency86=updateCurrency86;
+ updateCurrency86=function(control,edited){
+  if(!live557()||!rules557().length)return B557.updateCurrency86.call(this,control,edited);
+  const converter=control.closest('.currency-converter86');
+  const amounts=converter.querySelectorAll('input'),currencies=converter.querySelectorAll('select');
+  if(edited!==undefined)converter.dataset.source=edited;
+  const from=Number(converter.dataset.source),to=1-from;
+  const raw=amounts[from].value.replace(/\s/g,'').replace(',','.');
+  const value=/^-?(?:\d+\.?\d*|\.\d+)$/.test(raw)?Number(raw):NaN;
+  const a=currencies[from].value,b=currencies[to].value;
+  const result=value*dOf557(a)*fxRate86(a,b)/dOf557(b);
+  amounts[to].value=Number.isFinite(result)?result.toLocaleString('ru-RU',{maximumFractionDigits:4,useGrouping:false}):'';
+ };
+}
+if(typeof currencyConverter86==='function'){
+ B557.currencyConverter86=currencyConverter86;
+ currencyConverter86=function(...a){
+  let html=B557.currencyConverter86.apply(this,a);
+  try{
+   if(!live557())return html;
+   const gone=new Set(Object.keys(countries||{}).filter(cc=>own557(cc)&&disp557(cc,nowYM557()).sym!==sym557(cc)));
+   if(!gone.size)return html;
+   html=String(html).replace(/<select([^>]*)>([\s\S]*?)<\/select>/g,(m,attr,body)=>{
+    let sel=false;
+    body=body.replace(/<option value="([a-z]{2})"( selected)?>[^<]*<\/option>/g,(o,cc,s1)=>{if(!gone.has(cc))return o;if(s1)sel=true;return '';});
+    if(sel)body=body.replace(/<option value="([a-z]{2})">(EUR )/,'<option value="$1" selected>$2');
+    return '<select'+attr+'>'+body+'</select>';
+   });
+  }catch(e){console.error(e);}
+  return html;
+ };
+}
+// Карточка-картинка итогов 309 (canvas) — те же правила экрана.
+if(typeof lines309==='function'){
+ B557.lines309=lines309;
+ lines309=function(g,text,...a){try{if(!quietScreen557())text=window.conv557(text);}catch(e){}return B557.lines309.call(this,g,text,...a);};
+}
+// Текст, который дописывают в окно и на экран уже после отрисовки (обёртки show и render позже display269:
+// «Финансы» 27514, подсказки 351, 382, строка у часов) — тем же правилом, как только он появился.
+function mo557(){
+ if(typeof MutationObserver!=='function'||!document.body||B557.mo)return;
+ B557.mo=new MutationObserver(list=>{
+  try{
+   const L=rules557();if(!L.length||quietScreen557())return;
+   for(const m of list){
+    if(m.type==='characterData')convNode557(m.target,L);
+    else if(m.type==='attributes'){if(m.target.nodeType===1)convAttrs557(m.target,L);}
+    else for(const n of m.addedNodes)convScreen557(n);
+   }
+  }catch(e){console.error(e);}
+ });
+ B557.mo.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATTR557});
+}
+if(typeof document!=='undefined'){if(document.body)mo557();else document.addEventListener('DOMContentLoaded',mo557);}
+
 // ---------- Новости страны 333 ----------
 function newsText557(e){
- const N=X557.news,o={W:W557(e.cc),D:since557(e.ey*12+e.em),Z:zeros557(e.D),R:num557(e.R,2)+'\u00a0'+sym557(e.cc)};
+ const N=X557.news,o={W:W557(e.cc),D:since557(e.ey*12+e.em),Z:zeros557(e.D),N:num557(e.D),R:num557(e.R,2)+'\u00a0'+sym557(e.cc)+'\u2060'} /* 557 по проверке: курс в старых деньгах экран не пересчитывает */;
  if(e.real){const p=e.cc==='br'?N.realBr:N.realDenom;return [fill557(p[0],o),fill557(p[1],o)];}
  const p=e.k==='euro'?N.euro:N.denom;
  return [fill557(p[0],o),fill557(p[1],o)];
@@ -253,7 +408,7 @@ function rows557(cc,o={}){
   if(!now)continue;
   const eym=e.ey*12+e.em,aym=e.ay*12+e.am;
   if(aym>ym)continue;
-  const v={D:since557(eym),N:num557(e.D),Z:zeros557(e.D),R:num557(e.R,2)+'\u00a0'+sym557(cc)};
+  const v={D:since557(eym),N:num557(e.D),Z:zeros557(e.D),R:num557(e.R,2)+'\u00a0'+sym557(cc)+'\u2060'};
   r.push(fill557(e.k==='euro'?(eym<=ym?R.euro:R.euroSoon):(eym<=ym?R.denom:R.denomSoon),v));
  }
  return r;
