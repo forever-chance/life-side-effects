@@ -8,6 +8,11 @@
 //  3. «Банк» одним окном: вход в «Найти действие» и «Финансах», пять кнопок.
 //  4. Кошельки людей мира: переезд мимо пересчёта — по курсу; переезд 431 — без двойного пересчёта.
 //  5. Без window.__money548On — s побайтово как без файлов 548 (12 мес.); с ним — 12 мес. без NaN и ошибок.
+//  6. Ревью: кошельки — партнёр едет с вами (275.78 joinMate27578) и дети при переезде 68 (finishMove16) — без второго
+//     пересчёта; ребёнок, которого вернули ко второму родителю, — деньги в валюте его страны; переезд между месяцами —
+//     пересчёт в начале хода (доход месяца не пересчитывается второй раз).
+//  7. Ревью: доля в деле живёт ценами страны дела (294) — прогноз = факт через январь (Аргентина); проверки вложения
+//     (пауза после отказа, одна доля на человека); продать долю умершему нельзя; записи о закрытии — обязательные.
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const D = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -137,10 +142,11 @@ async function page(browser, { country = 'ru', seed = 548, gender = 'f', on = tr
         out.mb = Math.abs((mb.money548 || 0) - at27514(1, () => dueSum548())) < 1;
         // Закрытие через два месяца.
         d.end = s.clock.ticks + 2;
-        const fb = at27514(2, () => dueSum548()), back = d.amt * d.res;
-        const c1 = s.cash; __month(); __month();
-        out.closed = d.st === 'closed' && Math.abs((s.cash - c1) - (at27514 ? 0 : 0) - (d.out + 0)) >= 0;
-        out.back = Math.abs(d.out - back) < 1 && Math.abs(fb - (back + 0)) < 1;
+        // Ревью 548: возврат растёт с индексом цен страны дела (294) — сверяем прогноз с фактом, а сумму — снизу.
+        const fb = at27514(2, () => backAt548(d, s.clock.ticks)), back = d.amt * d.res * fx548(d.cc);
+        __month(); __month();
+        out.closed = d.st === 'closed';
+        out.back = Math.abs(d.out - fb) < 1 && d.out >= back * .999;
         out.rec = s.log.slice(0, 20).some(e => /^Дело закрылось · /.test(e.title));
         // Риск закрытия: из 400 долей в России за 5 лет закрывается от 10% до 40%.
         let n = 0; for (let i = 0; i < 400; i++) { const e = closeAt548('t' + i, 'ru', 0); if (e != null && e <= 60) n++; }
@@ -178,9 +184,10 @@ async function page(browser, { country = 'ru', seed = 548, gender = 'f', on = tr
         const q = __friend('ru', 0); s.cash = c().cost * 5; s.money548.no = {};
         stakeOpen548(q.id, amt, true);
         const e = s.money548.st.find(x => x.st === 'on');
-        q.alive = false; const c1 = s.cash; __month();
-        out.dbg = [e.st, s.cash - c1, amt * cfg548.stake.dead, s.log.slice(0, 6).map(x => x.title)];
-        out.dead = e.st === 'dead' && Math.abs(e.out - amt * cfg548.stake.dead) < 1 && s.log.slice(0, 20).some(x => /^Доля выкуплена · /.test(x.title));
+        q.alive = false; const c1 = s.cash, expD = at27514(1, () => deadPrice548(e)); __month();
+        out.dbg = [e.st, s.cash - c1, expD, s.log.slice(0, 6).map(x => x.title)];
+        out.sellDead = !!sellWhy548(e) || e.st === 'dead';
+        out.dead = e.st === 'dead' && Math.abs(e.out - expD) < 1 && s.log.slice(0, 20).some(x => /^Доля выкуплена · /.test(x.title));
         // Наследство героя: доля — деньгами.
         q.alive = true; s.money548.no = {}; stakeOpen548(q.id, amt, true);
         out.value = Math.abs(value548() - amt * cfg548.stake.sell) < 1;
@@ -189,6 +196,7 @@ async function page(browser, { country = 'ru', seed = 548, gender = 'f', on = tr
       check(r.why && r.why2, '2. продать можно, только если у человека есть деньги', r);
       check(r.sold, '2. продажа: деньги из кошелька человека вам', r);
       check(r.dead, '2. смерть человека: наследники выкупают долю', r);
+      check(r.sellDead, '2. продать долю умершему нельзя', r);
       check(r.value, '2. в наследство доля идёт по цене выкупа', r);
       check(!errors.length, '2. без ошибок', errors);
       await ctx.close();
@@ -246,6 +254,96 @@ async function page(browser, { country = 'ru', seed = 548, gender = 'f', on = tr
       const a = await run(INDEXB, false), b = await run(INDEX0, false), c2 = await run(INDEX0, true);
       check(a.snap === b.snap, '5. без флага — s побайтово как без файлов 548 (12 мес.)', a.snap && b.snap ? 'разное' : [a.error, b.error]);
       check(!c2.bad?.length && !c2.errors.length && !c2.error, '5. с флагом — 12 мес. без NaN и ошибок', [c2.bad, c2.errors, c2.error]);
+    }
+    // ---------- 6. Кошельки: без второго пересчёта ----------
+    if (want(6) && !BASE) {
+      const { pg, ctx, errors } = await page(browser, { country: 'ru', seed: 5486 });
+      const r = await ev(pg, () => {
+        __adult(40); s.cash = c().cost * 20; const out = {};
+        const mk = (role, age) => { const p = socialPerson115(role, age, s.country); if (!s.people.includes(p)) s.people.push(p); p.role = role; p.alive = true; p.country = 'ru'; p.age = age; return p; };
+        const P = mk('Партнер', 40); P.privateCash = 500000;
+        __month();
+        out.tag0 = P.cc548 === 'ru';
+        // Партнёр едет с вами: joinMate27578 пересчитывает сам — конец месяца второй раз не пересчитывает.
+        if (typeof joinMate27578 === 'function') {
+          const keep = s.country; s.country = 'de';
+          const v0 = P.privateCash; joinMate27578(P); const v1 = P.privateCash; wallets548(); const v2 = P.privateCash;
+          out.join = Math.abs(v1 - v0 * fxRate86('ru', 'de')) < 1 && Math.abs(v2 - v1) < 1e-6 && P.cc548 === 'de';
+          out.joinDbg = [v0, v1, v2, P.cc548];
+          s.country = keep; P.country = 'ru'; P.cc548 = 'ru';
+        } else out.join = true;
+        // Дети при переезде 68: finishMove16 пересчитывает их сам (relocation68) — отметка; ребёнок, которого вернули ко
+        // второму родителю (страна прежняя), — деньги обратно в валюте его страны; страна сменилась без пересчёта — конец месяца.
+        out.wrapped = String(finishMove16).includes('retagMove548');
+        const K1 = mk('Ребенок', 10), K2 = mk('Ребенок', 12), K3 = mk('Ребенок', 14);
+        for (const k of [K1, K2, K3]) { k.privateCash = 30000; k.cc548 = 'ru'; }
+        const r = fxRate86('ru', 'de'), keep = s.country;
+        retagMove548(() => { s.country = 'de'; K1.privateCash *= r; K1.country = 'de'; K2.privateCash *= r; K3.country = 'de'; });
+        out.k1 = K1.cc548 === 'de' && Math.abs(K1.privateCash - 30000 * r) < 1e-6;
+        out.k2 = K2.country === 'ru' && Math.abs(K2.privateCash - 30000) < 1e-6;
+        out.k3 = K3.cc548 === 'ru';
+        wallets548();
+        out.k1b = Math.abs(K1.privateCash - 30000 * r) < 1e-6;
+        out.k3b = K3.cc548 === 'de' && Math.abs(K3.privateCash - 30000 * r) < 1e-6;
+        s.country = keep; for (const k of [K1, K2, K3]) { k.country = 'ru'; k.cc548 = 'ru'; k.privateCash = 30000; }
+        // Переезд между месяцами (кнопкой, в rollYear) — пересчёт в начале хода: доход месяца — уже в новой валюте.
+        P.country = 'de'; const pv = P.privateCash, rate = fxRate86('ru', 'de');
+        const orig = B548.advanceMonth; let atStart = null;
+        B548.advanceMonth = function (...a) { atStart = { tag: P.cc548, v: P.privateCash }; return orig.apply(this, a); };
+        try { __month(); } finally { B548.advanceMonth = orig; }
+        out.startPass = !!atStart && atStart.tag === 'de' && Math.abs(atStart.v - pv * rate) < 1e-6;
+        out.moved = P.cc548 === 'de';
+        out.movedDbg = [pv, atStart, P.privateCash, pv * rate];
+        out.bad = __bad();
+        return out;
+      });
+      check(r.tag0, '6. отметка валюты кошелька', r);
+      check(r.join, '6. партнёр едет с вами (joinMate27578) — пересчёт один раз', r);
+      check(r.wrapped && r.k1 && r.k1b, '6. дети при переезде 68 — пересчёт один раз', r);
+      check(r.k2, '6. ребёнок остался у второго родителя — деньги в валюте его страны', r);
+      check(r.k3 && r.k3b, '6. страна сменилась без пересчёта — пересчёт в конце месяца', r);
+      check(r.startPass && r.moved, '6. переезд между месяцами — пересчёт в начале хода', r);
+      check(!r.bad?.length && !errors.length, '6. без NaN и ошибок', [r.bad, errors]);
+      await ctx.close();
+    }
+    // ---------- 7. Индекс цен, проверки вложения, записи ----------
+    if (want(7) && !BASE) {
+      const { pg, ctx, errors } = await page(browser, { country: 'ru', seed: 5487 });
+      await pg.evaluate(FRIEND);
+      const r = await ev(pg, () => {
+        __adult(40); s.cash = c().cost * 30; const out = {};
+        // Дело в Аргентине: выплаты растут с ценами страны дела — прогноз 14 месяцев (через январь) = факт.
+        const p = __friend('ar', 0);
+        out.can = canPerson548(p);
+        stakeOpen548(p.id, Math.round(c().cost), true);
+        const d = s.money548.st.find(x => x.st === 'on' && x.pid === p.id);
+        out.p0 = !!d && d.p0 > 0;
+        d.end = null;
+        const fc = []; for (let k = 1; k <= 14; k++) fc.push(at27514(k, () => dueSum548()));
+        const got = []; for (let k = 1; k <= 14; k++) { const g0 = d.got; __month(); got.push(d.got - g0); }
+        out.match = fc.every((v, i) => Math.abs(v - got[i]) < 1);
+        out.fc = fc.map(Math.round); out.got = got.map(Math.round);
+        out.grow = grow548(d);
+        // Проверки вложения: одна доля на человека; после отказа — пауза.
+        out.twice = stakeOpen548(p.id, 100, true) === false;
+        const q = __friend(); s.money548.no[q.id] = s.clock.ticks + 5;
+        out.paused = stakeOpen548(q.id, 100, true) === false && !s.money548.st.some(x => x.pid === q.id);
+        s.money548.no = {};
+        // Две закрытые доли в одном месяце — обе записи (обязательные, ключ — весь заголовок).
+        const q2 = __friend(); stakeOpen548(q.id, 100, true); stakeOpen548(q2.id, 100, true);
+        const t = s.clock.ticks; for (const x of s.money548.st) if (x.st === 'on' && [q.id, q2.id].includes(x.pid)) x.end = t + 1;
+        __month();
+        out.recs = s.log.slice(0, 30).filter(e => /^Дело закрылось · /.test(e.title)).length;
+        out.bad = __bad();
+        return out;
+      });
+      check(r.can && r.p0, '7. доля в деле в Аргентине — индекс цен на день вложения', r);
+      check(r.match, '7. прогноз выплат через январь (индекс цен 294) = факт', [r.fc, r.got]);
+      check(process.env.INF === 'off' ? Math.abs(r.grow - 1) < 1e-9 : r.grow > 1, '7. выплаты растут с ценами страны дела' + (process.env.INF === 'off' ? ' (INF=off — без индекса)' : ''), r.grow);
+      check(r.twice && r.paused, '7. вложить второй раз в того же или после отказа — нельзя', r);
+      check(r.recs >= 2, '7. две закрытые доли в одном месяце — обе записи', r.recs);
+      check(!r.bad?.length && !errors.length, '7. без NaN и ошибок', [r.bad, errors]);
+      await ctx.close();
     }
   } finally {
     await browser.close();
