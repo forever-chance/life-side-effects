@@ -122,12 +122,12 @@ const __gray0 = (W, re) => { const x = (W?.o || []).filter(o => re.test(o.l)); r
       check(order.indexOf('fixes561-data.js') === j - 1 && j > order.indexOf('pet556.js') && j < f && ORD.tail(order, j, f), '0. fixes561*.js — после pet556.js, перед fixes27590*.js');
       const off = JSON.parse(fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'));
       check(['fixes561.js', 'fixes561-data.js'].every(x => off.includes(x)) && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json');
-      check(require('./lib/ver454').cache(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8'), 431), '0. кэш 317.431');
+      check(require('./lib/ver454').cache(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8'), 432), '0. кэш 317.432');
       const src = fs.readFileSync(path.join(ROOT, 'fixes561.js'), 'utf8').replace(/^\s*\/\/.*$/gm, '');
       check(!/Math\.random/.test(src) && !/\(\?<[!=]/.test(src) && !/^(let|var) /m.test(src), '0. без Math.random, lookbehind и верхних let/var');
       const t = fs.readFileSync(path.join(ROOT, 'names271-data.js'), 'utf8');
       let D = JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1));
-      if (BASE) D = JSON.parse((() => { const o = require('child_process').execSync('git show ' + (process.env.REF || '6305fad0') + ':names271-data.js', { cwd: ROOT, maxBuffer: 1 << 26 }).toString(); return o.slice(o.indexOf('{'), o.lastIndexOf('}') + 1); })());
+      if (BASE) D = JSON.parse((() => { const o = require('child_process').execSync('git show ' + (process.env.REF || 'c2c5a69f') + ':names271-data.js', { cwd: ROOT, maxBuffer: 1 << 26 }).toString(); return o.slice(o.indexOf('{'), o.lastIndexOf('}') + 1); })());
       const bad = [], size = [];
       for (const cc of ['ae', 'ph', 'ke', 'ar', 'kz']) for (const k of ['cat', 'dog', 'rabbit']) for (const g of ['m', 'f']) {
         const L = D.countries[cc].pets[k + ':' + g] || [];
