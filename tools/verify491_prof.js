@@ -142,7 +142,7 @@ async function page(browser, { country = 'de', seed = 491, gender = 'f', index =
       const p295 = eval(D('prof295-data.js').replace(/^'use strict';/, '') + ';prof295Data');
       const licN = NEW.filter(id => /license/.test(P290.profs[id].e) || (Object.values(P290.paths[id] || {}).some(r => /license/.test(r.entry || ''))));
       check(BASE || JSON.stringify(licN.slice().sort()) === JSON.stringify(['agronomist', 'architect', 'chemtech', 'civilengineer', 'electronicseng', 'geologist', 'miningeng', 'surveyor']) && licN.every(id => p295.license.profs[id] && /^[а-яё]/i.test(p295.license.profs[id].how)), '0. rules.json: допуск у архитектора, инженера-строителя, геодезиста и других «+ допуск» (названия по-русски)', licN);
-      const ccs = require('./lib/countries').ALL.slice();
+      const ccs = require('./lib/countries').KNOWN.slice(); /* 570 по проверке: страны реестра — и заводящиеся (pe) */
       check(BASE || NEW.every(id => ccs.every(cc => P290.paths[id] && P290.paths[id][cc] && /^[ВСН]$/.test(P290.paths[id][cc].conf || ''))), '0. пути 290: у новых — все готовые страны с уверенностью', NEW.filter(id => !ccs.every(cc => P290.paths[id] && P290.paths[id][cc])));
       check(BASE || Object.values(data.W).every(l => l.every(cc => ccs.includes(cc))), '0. prof491Where — только страны реестра');
       const r305 = eval(D('prof305-data.js').replace(/^'use strict';/, '') + ';({R:resid305,T:residTitles305,W:residWords305})');

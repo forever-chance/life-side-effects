@@ -1609,7 +1609,8 @@
   ],
   "ar": [["es", 0.95], ["en", 0.05]],
   "ae": [["ar", 0.6], ["en", 0.4]],
-  "ph": [["en", 0.85], ["es", 0.15]]
+  "ph": [["en", 0.85], ["es", 0.15]],
+  "pe": [["es", 0.95], ["en", 0.05]]
  },
  "genre_base": {
   "pop": 26,
@@ -1743,7 +1744,8 @@
   },
   "ar": {"latin": 15, "rock": 15, "folk": 5},
   "ae": {"arab": 30, "electronic": 5},
-  "ph": {"pop": 20, "rnb": 10, "rock": 5}
+  "ph": {"pop": 20, "rnb": 10, "rock": 5},
+  "pe": {"latin": 20, "folk": 10, "rock": 5}
  },
  "genre_patterns": {
   "pop": {

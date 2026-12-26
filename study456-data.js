@@ -20,6 +20,7 @@ const cfg456={
   kr:{k:.012,who:'all',cr:1,c:'B',src:'등록예치금 — депозит при зачислении (수시/정시), засчитывается в плату за семестр'},
   jp:{k:.08,who:'all',cr:0,c:'A',src:'入学金 — вступительный взнос (в государственных 282 000 иен), платят при зачислении, не возвращается'},
   ph:{k:.01,who:'all',cr:1,c:'C',src:'reservation fee в частных университетах'},
+ pe:{k:0,c:'C',src:'залога нет: в государственные вузы — по экзамену, бесплатно'} /* 570 */,
   in:{k:.02,who:'all',cr:1,c:'C',src:'seat acceptance fee в частных вузах и по общим отборам'},
   id:{k:.05,who:'all',cr:0,c:'C',src:'uang pangkal — вступительный взнос в частных вузах и на платных местах'},
   ae:{k:.02,who:'all',cr:1,c:'C',src:'seat deposit AED 2000–5000, засчитывается в плату'},
@@ -47,7 +48,8 @@ const cfg456={
   mx:{lim:null,c:'C',src:'без предела'},it:{lim:null,c:'C',src:'без предела'},au:{lim:null,c:'C',src:'UAC — до пяти предпочтений, в игре без предела'},
   za:{lim:null,c:'C',src:'без предела'},th:{lim:null,c:'C',src:'TCAS — по раундам, в игре без предела'},no:{lim:10,ex:'Samordna opptak',c:'B',src:'Samordna opptak — до десяти программ'},
   in:{lim:null,c:'C',src:'без предела'},id:{lim:null,c:'C',src:'SNBT — в игре без предела'},ma:{lim:null,c:'C',src:'без предела'},pl:{lim:null,c:'C',src:'без предела'},
-  ke:{lim:null,c:'C',src:'KUCCPS — в игре без предела'},ar:{lim:null,c:'C',src:'вступительных обычно нет'},ae:{lim:null,c:'C',src:'без предела'},ph:{lim:null,c:'C',src:'без предела'}
+  ke:{lim:null,c:'C',src:'KUCCPS — в игре без предела'},ar:{lim:null,c:'C',src:'вступительных обычно нет'},ae:{lim:null,c:'C',src:'без предела'},ph:{lim:null,c:'C',src:'без предела'},
+ pe:{lim:null,c:'C',src:'единого экзамена нет: свой вступительный экзамен в каждом вузе, пересдавать можно каждый семестр'} /* 570 */
  },
  cut:{base:40,k:.6,max:85,years:2}, // проходной балл: base + (селективность − 35) × k, не выше max; балл действует years лет после экзамена
  phd:{
@@ -59,7 +61,8 @@ const cfg456={
   us:{k:.45,m:60,kind:'stip',c:'B',src:'стипендия и ставка ассистента (RA/TA)'},
   ca:{k:.4,m:48,kind:'stip',c:'C',src:'funding package'},
   au:{k:.5,m:42,kind:'stip',c:'C',src:'RTP stipend'},
-  rs:{k:0},ru:{k:0},br:{k:0},jp:{k:0},es:{k:0},kr:{k:0},cn:{k:0},mx:{k:0},it:{k:0},tr:{k:0},za:{k:0},th:{k:0},in:{k:0},id:{k:0},eg:{k:0},ma:{k:0},pl:{k:0},kz:{k:0},ke:{k:0},ar:{k:0},ae:{k:0},ph:{k:0}
+  rs:{k:0},ru:{k:0},br:{k:0},jp:{k:0},es:{k:0},kr:{k:0},cn:{k:0},mx:{k:0},it:{k:0},tr:{k:0},za:{k:0},th:{k:0},in:{k:0},id:{k:0},eg:{k:0},ma:{k:0},pl:{k:0},kz:{k:0},ke:{k:0},ar:{k:0},ae:{k:0},ph:{k:0},
+ pe:{k:0} /* 570 */
  },
  sup:{age:[42,64],trust0:55,mod:.005,lo:.25,hi:.93,talkGap:3,talk:{trust:3,strain:-3},ok:{trust:2,affection:1},fail:{strain:3},quiet:6,decay:1},
  pub:{from:2} // публикация — за принятый этап начиная с этого номера (0 — первый)

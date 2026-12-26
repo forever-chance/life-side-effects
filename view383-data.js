@@ -24,7 +24,8 @@ const view383Country={
  in:{world:-.1,trust:-.2,c:'C'},id:{world:-.35,trust:-.2,c:'C'},eg:{world:0,trust:-.45,c:'C'},ma:{world:.1,trust:-.5,c:'C'},
  pl:{world:.15,trust:-.3,c:'C'},kz:{world:-.1,trust:-.3,c:'C'},ke:{world:.05,trust:-.55,c:'C'},ar:{world:.1,trust:-.5,c:'C'},
  ae:{world:.25,trust:.05,c:'C'},
- ph:{world:.1,trust:-.6,c:'C'} /* 397 */
+ ph:{world:.1,trust:-.6,c:'C'} /* 397 */,
+ pe:{world:0,trust:-.75,c:'C'} /* 570 */
 };
 
 // ---------- Числа ----------

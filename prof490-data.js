@@ -39,7 +39,7 @@ const prof490Exp={
 // (в странах общего права нотариус — побочная роль адвоката, отдельной профессии нет): уверенность С.
 const prof490Rare={judge:.3,prosecutor:.55,notary:.25,diplomat:.35};
 const prof490Where={
- notary:['nl','rs','ru','br','jp','fr','es','de','it','mx','tr','pl','kz','ar','cn','kr','id','ma','eg','ca']
+ notary:['nl','rs','ru','br','jp','fr','es','de','it','mx','tr','pl','kz','ar','cn','kr','id','ma','eg','ca','pe'] /* 570 по проверке: латинский нотариат, путь в country-paths уже был */
 };
 // Только гражданину страны (дипломат: служба своей стране).
 const prof490Citizen=['diplomat'];
