@@ -62,7 +62,8 @@ const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCa
   if (on(0)) {
     const order = ORD.scripts(INDEX || '');
     const diff = (() => { try { return cp.execSync('git diff --name-only ' + REF + ' -- "*.js"', { cwd: ROOT }).toString().split('\n').filter(f => f && !f.includes('/')); } catch (e) { return []; } })();
-    const game = diff.filter(f => order.includes(f));
+    const own = (() => { try { return cp.execSync('git log --no-merges --format= --name-only ' + REF + '..HEAD --grep=572 -- "*.js"', { cwd: ROOT }).toString().split('\n'); } catch (e) { return null; } })(); /* слияние 569 и 572: после REF в ветку пришли и чужие сборки (570, 562, 563, 567) со своими ?v — проверяются только файлы коммитов этой сборки */
+    const game = diff.filter(f => order.includes(f) && (!own || own.includes(f)));
     const bad = game.filter(f => !new RegExp('src="' + f.replace(/\./g, '\\.') + '\\?v=(572|5[7-9]\\d|[6-9]\\d\\d)(\\.\\d+)?"').test(INDEX || ''));
     check(!BASE && game.length >= 60 && !bad.length, '0. ?v=572 у правленых файлов игры (' + game.length + ')', bad);
     check(require('./lib/ver454').cache(rd('offline-worker.js') || '', 445), '0. кэш life-offline-317.445 или новее');
