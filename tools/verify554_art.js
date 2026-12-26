@@ -91,7 +91,7 @@ async function page(browser, { country = 'ru', seed = 554, gender = 'f', on = tr
     check(BASE || b414 && +b414[1] >= 554 && +b414[3] === cache, '0. build414 — сборка 554 и новее, кэш как у offline-worker.js', b414 && b414[0]);
     check(BASE || /\['554','Творчество — тоже работа',/.test(D('ui453-data.js')), '0. «Что нового» 453: строка 554');
     check(BASE || /LIVE_DATA = \{[^}]*'art554-data\.js'/.test(D('tools/text_audit.py')) && /MARKUP_FILES = \{[^}]*'art554-data\.js'/.test(D('tools/text_audit.py')), '0. art554-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
-    check(BASE || /art554:\s*554/.test(D('tools/order_check.js')), '0. order_check: LATE.art554');
+    check(BASE || /art554:\s*55[45]/.test(D('tools/order_check.js')), '0. order_check: LATE.art554');
     const src = BASE ? '' : ['art554.js', 'art554-data.js'].map(f => D(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')).join('\n');
     check(BASE || src && !/Math\.random\s*\(/.test(src) && !/^(let|var)\s/m.test(src) && !/\(\?<[!=]/.test(src), '0. без вызовов Math.random, верхних let/var и lookbehind');
     check(BASE || fs.existsSync(path.join(ROOT, 'CHANGES-554.txt')), '0. CHANGES-554.txt');

@@ -266,7 +266,9 @@ if(typeof agent328==='function'){
  agent328=function(...r){
   if(!on554()||!s)return b.apply(this,r);
   if(Z554.tr)return TRS554.includes(Z554.tr)?ag554(Z554.tr):null;
-  const st=s.stage328;return st?.ag||(st?.ags554&&TRS554.map(t=>st.ags554[t]).find(Boolean))||b.apply(this,r);
+  /* 554 (проверка): без направления — сначала агент в вашей стране (главный уехал — работает тот, кто здесь) */
+  const st=s.stage328,all=[st?.ag,...(st?.ags554?TRS554.map(t=>st.ags554[t]):[])].filter(Boolean);
+  return all.find(g=>g.cc===s.country)||all[0]||b.apply(this,r);
  };
 }
 // Прежние места 328 с направлением — в контексте направления (комиссия и шанс — агента этого направления).
@@ -343,7 +345,7 @@ function fits554(o){
  try{return capacity()-totalHours()>=need;}catch(e){return true;}
 }
 function bgPick554(z){
- const B=z.bg,list=typeof creativeMarket47==='function'?creativeMarket47():[],T=now554(),busy=findTitles554(z);
+ const B=z.bg,list=market554(),T=now554(),busy=findTitles554(z);
  return list.filter(o=>o&&stageTr554(o.track)&&(B.track==='all'||o.track===B.track)&&fin554(o.level184)>=fin554(B.lvl)&&(!B.full||o.v327)&&
   !o.agent554&&o.expires>T&&!applied554(o)&&!busy.includes(o.title)&&!creativeCheck47(o).why.length)
   .sort((a,b)=>fin554(b.level184)-fin554(a.level184)||fin554(b.fee)-fin554(a.fee));
@@ -371,6 +373,8 @@ function bgMonth554(z,T){
  const a=x.applications.slice(n).find(a=>a.offer?.id===o.id);if(a)a.bg554=1;
  seen554(z,o);
 }
+// 554 (проверка): подборку месяц заводит под calm282 — Math.random игры не тратится на её гонорары.
+function market554(){if(typeof creativeMarket47!=='function')return [];return typeof calm282==='function'?calm282(()=>creativeMarket47()):creativeMarket47();}
 function seen554(z,o){z.seen.push(o.title);if(z.seen.length>40)z.seen.shift();}
 function bgSum554(B){
  const N=T554.bg;
@@ -435,13 +439,14 @@ function agMonth554(z,T,tr){
  if(tr==='cinema'&&h554('agfull|'+T)<C554.agent.fullP&&(typeof rep327==='function'?rep327():1)>=C554.full.rep)o=fullBrief554('ag|'+T,true,T+C554.agent.until+1);
  if(o&&creativeCheck47(o).why.length)o=null;
  if(!o){
-  const market=typeof creativeMarket47==='function'?creativeMarket47():[],busy=findTitles554(z);
-  const L=market.filter(b=>b&&b.track===tr&&!b.agent554&&b.expires>T&&!applied554(b)&&!z.seen.includes(b.title)&&!busy.includes(b.title)&&!creativeCheck47(b).why.length)
+  const market=market554(),busy=findTitles554(z);
+  /* 554 (проверка): полный метр из подборки агент не копирует — копия делила бы o.v327 с подборкой, а гонорар ×fee агента обходил потолок 275.92 */
+  const L=market.filter(b=>b&&b.track===tr&&!b.agent554&&!b.v327&&b.expires>T&&!applied554(b)&&!z.seen.includes(b.title)&&!busy.includes(b.title)&&!creativeCheck47(b).why.length)
    .sort((a,b)=>fin554(b.level184)-fin554(a.level184)||fin554(b.fee)-fin554(a.fee));
   const b=L[0]||genBrief554(tr,T);if(!b)return;
   o={...b,id:id16('brief47'),expires:T+C554.agent.until+1,created:T};
   delete o.plan293;delete o.st328;
-  try{if(typeof offerPlan293==='function')offerPlan293(o,null);}catch(e){}
+  try{if(typeof offerPlan293==='function'){const f=()=>offerPlan293(o,null);typeof calm282==='function'?calm282(f):f();}}catch(e){}
   const k=fin554(stage328Cfg?.agent?.fee,1);if(k>0)o.fee=Math.round(fin554(o.fee)*k);
  }
  o.agent554=1;o.agent328=1;
@@ -525,6 +530,7 @@ function agOdds554(tr){
 }
 function agName554(tr,n){const L=agencies554[tr]||stage328Agencies;return L[Math.floor(h554('agname|'+tr+'|'+s.country+'|'+n)*L.length)%L.length];}
 function agHire554(tr){
+ agFix554(); /* 554 (проверка): направление главного агента — до найма другого, иначе оно могло «переехать» и спрятать нового */
  if(s.dead||agAt554(tr)||agWhy554(tr))return false;
  const st=st328(),r=(st.r554??={})[tr]??={n:0,retry:0},n=fin554(r.n),p=agOdds554(tr),A=agName554(tr,n),M=T554.agM;
  const ok=h554('agent|'+tr+'|'+n)<p;
