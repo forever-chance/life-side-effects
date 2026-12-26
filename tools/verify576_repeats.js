@@ -79,7 +79,7 @@ async function page(browser, { country = 'ru', seed = 576, gender = 'f', on = tr
     const order = ORD.scripts(INDEX0), a = order.indexOf('fixes562.js'), d = order.indexOf('fixes576-data.js'), j = order.indexOf('fixes576.js'), f90 = order.indexOf('fixes27590-data.js');
     check(BASE || d > a && j === d + 1 && f90 > j && ORD.tail(order, j, f90), '0. fixes576-data.js и fixes576.js — после fixes562.js, перед fixes27590*.js', order.slice(a, j + 2));
     const raw = D('offline-assets.json'), off = JSON.parse(raw);
-    check(BASE || ['fixes576.js', 'fixes576-data.js'].every(x => off.includes(x)) && JSON.stringify(off) === raw.trim() && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: два файла, одна строка, по порядку');
+    check(BASE || ['fixes576.js', 'fixes576-data.js'].every(x => off.includes(x)) && JSON.stringify(off) === raw && !/\n$/.test(raw) && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: два файла, одна строка, по порядку');
     const ow = D('offline-worker.js'), cache = +(/life-offline-317\.(\d+)/.exec(ow) || [0, 0])[1];
     check(BASE || V454.cache(ow, 449), '0. кэш life-offline-317.449 или новее', cache);
     const b414 = /const build414=\{name:'(\d+)',title:'([^']*)',cache:'317\.(\d+)'\}/.exec(D('launch414-data.js'));
@@ -257,7 +257,7 @@ async function page(browser, { country = 'ru', seed = 576, gender = 'f', on = tr
         snaps.push(r); check(errors.length === 0, '4. 24 мес. без ошибок страницы (' + (base ? 'без файлов' : 'с файлами, без флага') + ')', errors);
         await ctx.close();
       }
-      check(!BASE && typeof snaps[0] === 'string' && snaps[0] === snaps[1], '4. без __fix576On — s побайтово как без файлов 576', [snaps[0]?.length, snaps[1]?.length]);
+      check(!BASE && typeof snaps[0] === 'string' && snaps[0] === snaps[1], '4. без __fix576On — s побайтово как без файлов 576', (() => { const a = String(snaps[0]), b = String(snaps[1]); let i = 0; while (i < a.length && a[i] === b[i]) i++; return [a.length, b.length, a.slice(Math.max(0, i - 200), i + 200), '|||', b.slice(Math.max(0, i - 200), i + 200)]; })());
       for (const cc of ['ru', 'de']) {
         const { pg, ctx, errors } = await page(browser, { on: true, country: cc, age: '18', seed: 5762 });
         const r = await ev(pg, () => { for (let i = 0; i < 24; i++) __month(); return { bad: __bad(), age: s.age, dead: !!s.dead }; });
