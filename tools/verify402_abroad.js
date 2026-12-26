@@ -123,7 +123,7 @@ async function page(browser, { country = 'ru', seed = 402, gender = 'f', on = tr
       check(BASE || /delete F\.abroad402/.test(src), '0. продолжение 274 снимает s.abroad402');
       check(BASE || /\['answer',\{fn:'abroad402'\}\]/.test(D('director277-data.js')) && require('./lib/ver454').dv(INDEX0, 223), '0. записи — ответ (источник abroad402), director277-data.js ?v поднят');
       check(BASE || /abroad402: 402/.test(D('tools/order_check.js')), '0. order_check: LATE.abroad402');
-      check(BASE || /abroad402/.test(D('CLAUDE.md').split('\n## ')[0]) && fs.existsSync(path.join(ROOT, 'CHANGES-402.txt')), '0. CLAUDE.md и CHANGES-402.txt');
+      check(BASE || /abroad402/.test(D('docs/CLAUDE-full.md').split('\n## ')[0]) && fs.existsSync(path.join(ROOT, 'CHANGES-402.txt')), '0. CLAUDE.md и CHANGES-402.txt');
       check(BASE || /verify402_abroad/.test(D('docs/handoff/release-suite.sh')), '0. тест в release-suite');
     }
     // ---------- 1. без флага — побайтово ----------

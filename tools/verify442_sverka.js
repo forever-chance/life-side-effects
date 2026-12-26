@@ -99,8 +99,8 @@ async function famous(pg, rep, n, expo, track = 'finearts') {
     check(BASE || /fixes442:\s*442/.test(D('tools/order_check.js')), '0. order_check: LATE.fixes442');
     const src = BASE ? '' : ['fixes442.js', 'fixes442-data.js'].map(f => D(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')).join('\n');
     check(BASE || src && !/Math\.random/.test(src) && !/^(let|var)\s/m.test(src) && !/\(\?<[!=]/.test(src), '0. без Math.random, верхних let/var и lookbehind');
-    const head = D('CLAUDE.md').split('\n## ')[0];
-    check(BASE || /(Текущая сборка —|до неё) 442/.test(head) && /Сверка №29 с 442/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-442.txt')) && /verify442_sverka/.test(D('docs/handoff/release-suite.sh')), '0. CLAUDE.md, CHANGES-442.txt, release-suite');
+    const head = D('docs/CLAUDE-full.md').split('\n## ')[0];
+    check(BASE || /(Текущая сборка —|до неё) 442/.test(head) && /Сверка №29 с 442/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-442.txt')) && /verify442_sverka/.test(D('docs/handoff/release-suite.sh')), '0. CLAUDE.md, CHANGES-442.txt, release-suite');
   }
 
   const browser = await chromium.launch();

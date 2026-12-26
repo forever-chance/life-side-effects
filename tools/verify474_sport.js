@@ -123,7 +123,7 @@ async function page(browser, { country = 'ru', seed = 474, gender = 'm', on = tr
     check(BASE || /athlete:'pe'/.test(D('skills318-data.js')) && /athlete:\{k:'sport'/.test(D('injury315-data.js')) && /'athlete'/.test(D('fixes27590-q.js')), '0. навык 318, группа 315 и шим отката');
     const src = BASE ? '' : ['sport474.js', 'sport474-win.js', 'sport474-data.js'].map(f => D(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/Math\.random=(keep|function)/g, '')).join('\n');
     check(BASE || src && !/Math\.random\(\)/.test(src) && !/^(let|var)\s/m.test(src) && !/\(\?<[!=]/.test(src), '0. без вызовов Math.random, верхних let/var и lookbehind');
-    check(BASE || /474/.test(D('CLAUDE.md').split('\n## ')[0]) && fs.existsSync(path.join(ROOT, 'CHANGES-474.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/sport/texts-474.md')) && /'474'/.test(D('ui453-data.js')), '0. CLAUDE.md, CHANGES-474.txt, тексты, «Что нового»');
+    check(BASE || /474/.test(D('docs/CLAUDE-full.md').split('\n## ')[0]) && fs.existsSync(path.join(ROOT, 'CHANGES-474.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/sport/texts-474.md')) && /'474'/.test(D('ui453-data.js')), '0. CLAUDE.md, CHANGES-474.txt, тексты, «Что нового»');
   }
 
   const browser = await chromium.launch();

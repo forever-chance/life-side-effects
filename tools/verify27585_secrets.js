@@ -132,7 +132,7 @@ const mkPrelude = () => {
       check(BASE || /LIVE_DATA = \{[^}]*'fixes27585-data\.js'/.test(ta) && /MARKUP_FILES = \{[^}]*'fixes27585-data\.js'/.test(ta), '0. fixes27585-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
       const src = BASE ? '' : ['fixes27585.js', 'fixes27585-win.js'].map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src), '0. новый код случайных чисел игры не тратит (свой генератор только подменяет Math.random на время), без lookbehind');
-      check(BASE || /fixes27585/.test(fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8')) && /275\.85/.test(fs.readFileSync(path.join(ROOT, 'CHANGES-275.txt'), 'utf8')) && /verify27585_secrets/.test(fs.readFileSync(path.join(ROOT, 'docs/handoff/release-suite.sh'), 'utf8')), '0. CLAUDE.md, CHANGES-275.txt, release-suite.sh');
+      check(BASE || /fixes27585/.test(fs.readFileSync(path.join(ROOT, 'docs/CLAUDE-full.md'), 'utf8')) && /275\.85/.test(fs.readFileSync(path.join(ROOT, 'CHANGES-275.txt'), 'utf8')) && /verify27585_secrets/.test(fs.readFileSync(path.join(ROOT, 'docs/handoff/release-suite.sh'), 'utf8')), '0. CLAUDE.md, CHANGES-275.txt, release-suite.sh');
       const dd = fs.readFileSync(path.join(ROOT, 'director277-data.js'), 'utf8');
       check(BASE || /sus27585:'answer'/.test(dd) && /preg27585:'must'/.test(dd) && /ult27585:'ordinary'/.test(dd) && /Секрет перестал быть секретом\|Измена/.test(dd) && /secrets85:\{/.test(dd), '0. классы окон, пунктов, записей и частота — строками в director277-data.js');
     }

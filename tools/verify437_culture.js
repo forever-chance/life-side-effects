@@ -96,7 +96,7 @@ async function page(browser, { country = 'kr', seed = 437, gender = 'm', on = tr
     check(BASE || /culture437:\s*437/.test(D('tools/order_check.js')), '0. order_check: LATE.culture437');
     const src = BASE ? '' : ['culture437.js', 'culture437-win.js', 'culture437-data.js'].map(f => D(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')).join('\n');
     check(BASE || src && !/Math\.random/.test(src) && !/^(let|var)\s/m.test(src) && !/\(\?<[!=]/.test(src), '0. без Math.random, верхних let/var и lookbehind');
-    check(BASE || /437/.test(D('CLAUDE.md').split('\n## ')[0]) && fs.existsSync(path.join(ROOT, 'CHANGES-437.txt')) && /verify437_culture/.test(D('docs/handoff/release-suite.sh')), '0. CLAUDE.md, CHANGES-437.txt, release-suite');
+    check(BASE || /437/.test(D('docs/CLAUDE-full.md').split('\n## ')[0]) && fs.existsSync(path.join(ROOT, 'CHANGES-437.txt')) && /verify437_culture/.test(D('docs/handoff/release-suite.sh')), '0. CLAUDE.md, CHANGES-437.txt, release-suite');
   }
 
   const browser = await chromium.launch();

@@ -108,7 +108,7 @@ async function page(browser, { country = 'ru', seed = 428, gender = 'f', on = tr
     check(BASE || !/fixes427|fixes425-data/.test(audit), '0. text_audit: по fixes427 и fixes425-data — 0', (audit.match(/.*fixes42[57].*/g) || []).slice(0, 4));
     const suite = D('docs/handoff/release-suite.sh');
     check(BASE || ['verify421_tails', 'verify423_dead', 'verify424_saves', 'verify426_ui', 'verify427_sverka'].every(x => suite.includes(x)) && !/налог при продаже жилья, комиссия/.test(suite), '0. release-suite: 421, 423, 424, 426, 427; у 429 — без налога при продаже');
-    check(BASE || /427 «Сверка №28»/.test(D('CLAUDE.md').split('\n## ')[0]) && /Сверка №28 с 427/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-427.txt')), '0. CLAUDE.md (наверху и раздел), CHANGES-427.txt');
+    check(BASE || /427 «Сверка №28»/.test(D('docs/CLAUDE-full.md').split('\n## ')[0]) && /Сверка №28 с 427/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-427.txt')), '0. CLAUDE.md (наверху и раздел), CHANGES-427.txt');
   }
 
   const browser = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].some(want) ? await chromium.launch() : null;

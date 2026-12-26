@@ -19,6 +19,6 @@ check(!/function (carIllustrations74|carGallery74)\b/.test(art), 'экран «�
 check(/carArtPool74/.test(art) && /carArtCatalog74/.test(art), 'рисунки машин на месте');
 const inj = D('injury315-data.js');
 check(/dance:\{[^}]*teach:\['tutor','choreographer'\]/.test(inj) && /ballet:\{[^}]*teach:\['tutor','choreographer'\]/.test(inj), 'танцору «Стать педагогом» — сначала репетитор («Педагог по танцу»)');
-check(fs.existsSync(path.join(ROOT, 'CHANGES-541.txt')) && /Интерфейс и техника с 541/.test(D('CLAUDE.md')), 'CHANGES-541.txt и CLAUDE.md');
+check(fs.existsSync(path.join(ROOT, 'CHANGES-541.txt')) && /Интерфейс и техника с 541/.test(D('docs/CLAUDE-full.md')), 'CHANGES-541.txt и CLAUDE.md');
 console.log(`Итого: ${ok} ok, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);

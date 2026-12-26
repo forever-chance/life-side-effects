@@ -110,7 +110,7 @@ async function helpers(pg) {
       check(BASE || src && !/Math\.random\s*\(/.test(src) && !/\bchance\(|\bpick\(|\brnd\(/.test(src) && !/\(\?<[!=]/.test(src) && !/\(\?<[!=]/.test(D('fixes381-data.js')), '0. новый код случайных чисел игры не бросает, без lookbehind');
       check(BASE || src && !/^(let|var) /m.test(src), '0. верхних let/var нет (проба 351)');
       check(BASE || /delete F\.fon381/.test(src), '0. продолжение 274 снимает s.fon381');
-      check(BASE || /fixes381/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-381.txt')) && /verify381_fon/.test(D('docs/handoff/release-suite.sh')), '0. CLAUDE.md, CHANGES-381.txt, release-suite');
+      check(BASE || /fixes381/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-381.txt')) && /verify381_fon/.test(D('docs/handoff/release-suite.sh')), '0. CLAUDE.md, CHANGES-381.txt, release-suite');
     }
 
     if (want(1)) {

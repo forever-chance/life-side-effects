@@ -102,7 +102,7 @@ async function page(browser, { seed = 301, country = 'br', gender = 'f', age = '
     check(/life-offline-3\d\d/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. кэш life-offline-301 (или новее)');
     const lb = ['family301.js', 'family301-data.js'].filter(f => fs.existsSync(path.join(ROOT, f)) && /\(\?<[!=]/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')));
     check(!lb.length, '0. без lookbehind', lb);
-    const md = fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8');
+    const md = fs.readFileSync(path.join(ROOT, 'docs/CLAUDE-full.md'), 'utf8');
     check(/family301/.test(md), '0. CLAUDE.md: абзац о 301');
     check(fs.existsSync(path.join(ROOT, 'CHANGES-301.txt')), '0. CHANGES-301.txt');
     const src = fs.existsSync(path.join(ROOT, 'family301.js')) ? fs.readFileSync(path.join(ROOT, 'family301.js'), 'utf8') : '';

@@ -128,7 +128,7 @@ const near = (F, f, tol = 2) => Array.isArray(F) && Array.isArray(f) && F.length
     check(BASE || /custody446:\s*446/.test(D('tools/order_check.js')), '0. order_check: LATE.custody446');
     const src = BASE ? '' : ['custody446.js', 'custody446-data.js', 'custody446-win.js'].map(f => D(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')).join('\n');
     check(BASE || src && !/Math\.random\(\)/.test(src.replace(/const keep=Math\.random;[^\n]*\n[^\n]*\n[^\n]*/g, '')) && !/^(let|var)\s/m.test(src) && !/\(\?<[!=]/.test(src), '0. без Math.random игры, верхних let/var и lookbehind');
-    check(BASE || /(Текущая сборка —|до неё) 446/.test(D('CLAUDE.md').split('\n## ')[0]) && /Опека с 446/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-446.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/custody/texts-446.md')), '0. CLAUDE.md, CHANGES-446.txt, копия текстов');
+    check(BASE || /(Текущая сборка —|до неё) 446/.test(D('docs/CLAUDE-full.md').split('\n## ')[0]) && /Опека с 446/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-446.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/custody/texts-446.md')), '0. CLAUDE.md, CHANGES-446.txt, копия текстов');
   }
 
   const browser = await chromium.launch();

@@ -72,7 +72,7 @@ async function openPage(browser, noNew) {
     const idx = INDEX;
     check('index.html: data после portrait-art237.js и до portraits33.js, fixes27550.js после fixes27540.js',
       idx.indexOf('portrait-art237.js') < idx.indexOf('fixes27550-data.js') && idx.indexOf('fixes27550-data.js') < idx.indexOf('portraits33.js') && idx.indexOf('fixes27540.js') < idx.indexOf('fixes27550.js'));
-    check('CLAUDE.md и CHANGES-275.txt: 275.50, 275.51, 275.55–275.58', /275\.58/.test(fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8')) && /^СБОРКА 275\.58/m.test(fs.readFileSync(path.join(ROOT, 'CHANGES-275.txt'), 'utf8')));
+    check('CLAUDE.md и CHANGES-275.txt: 275.50, 275.51, 275.55–275.58', /275\.58/.test(fs.readFileSync(path.join(ROOT, 'docs/CLAUDE-full.md'), 'utf8')) && /^СБОРКА 275\.58/m.test(fs.readFileSync(path.join(ROOT, 'CHANGES-275.txt'), 'utf8')));
   }
 
   // «старое сохранение»: жизнь без новых файлов, у людей портреты назначены

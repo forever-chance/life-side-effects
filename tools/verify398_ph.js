@@ -61,7 +61,7 @@ const MORT = JSON.parse(process.env.MORT398 || (/health409/.test(require('fs').r
     check(/life-offline-317\.(229|2[3-9]\d|[3-9]\d\d)'/.test(rd('offline-worker.js') || ''), '0. кэш life-offline-317.229 или новее');
     const look = game.filter(f => /\(\?<[=!]/.test(rd(f) || ''));
     check(!look.length, '0. правленые файлы — без lookbehind', look);
-    const claude = rd('CLAUDE.md') || '';
+    const claude = rd('docs/CLAUDE-full.md') || '';
     check(/398 «Филиппины, Д2/.test(claude.split('\n## ')[0]) && /Филиппины, Д2 с 398/.test(claude), '0. CLAUDE.md: сборка 398 наверху и раздел «Филиппины, Д2»');
     check(!!rd('CHANGES-398.txt'), '0. CHANGES-398.txt');
     check(/verify398_ph/.test(rd('docs/handoff/release-suite.sh') || ''), '0. release-suite: verify398_ph');

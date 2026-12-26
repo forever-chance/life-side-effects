@@ -114,7 +114,7 @@ const EXTRA = () => {
       check(BASE || /name:'(?:(449|4[5-9]\d)|[5-9]\d\d)',title:'[^']+',cache:'317\.(309|3[1-9]\d|[4-9]\d\d)'/.test(fs.readFileSync(path.join(ROOT, 'launch414-data.js'), 'utf8')), '0. build414 — 449 и новее');
       const src = BASE ? '' : fs.readFileSync(path.join(ROOT, 'events449.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random/.test(src) && !/\(\?<[!=]/.test(src) && !/^(let|var) /m.test(src), '0. без Math.random, lookbehind и верхних let/var');
-      const md = fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8');
+      const md = fs.readFileSync(path.join(ROOT, 'docs/CLAUDE-full.md'), 'utf8');
       check(BASE || /События каталога I с 449/.test(md) && fs.existsSync(path.join(ROOT, 'CHANGES-449.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/events/catalog-449.md')), '0. CLAUDE.md, CHANGES-449.txt и таблица событий');
     }
 

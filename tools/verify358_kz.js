@@ -67,7 +67,7 @@ const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|instit
     check(/life-offline-317\.(12[2-9]|1[3-9]\d|[2-9]\d\d)'/.test(rd('offline-worker.js') || ''), '0. кэш life-offline-317.122 или новее');
     const look = game.filter(f => /\(\?<[=!]/.test(rd(f) || ''));
     check(!look.length, '0. правленые файлы — без lookbehind', look);
-    const claude = rd('CLAUDE.md') || '';
+    const claude = rd('docs/CLAUDE-full.md') || '';
     check((/Текущая сборка — 358 «Казахстан, Д1/.test(claude) || /358 «Казахстан, Д1/.test(claude.split('\n## ')[0] /* 380: весь верхний абзац — цепочка «до неё» растёт */) /* 360: наверху уже следующая; 371: цепочка «до неё» длиннее; 376: и дальше; 380: ещё длиннее */) && /Казахстан, Д1: основа с 358/.test(claude), '0. CLAUDE.md: 358 наверху и раздел в конце');
     check(!!rd('CHANGES-358.txt'), '0. CHANGES-358.txt');
     const ta = BASE ? { ok: false, out: '' } : sh('python3 tools/text_audit.py');

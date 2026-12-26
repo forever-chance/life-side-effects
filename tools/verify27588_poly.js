@@ -141,7 +141,7 @@ async function page(browser, { country = 'de', seed = 27588, age = '18', gender 
       check(BASE || /LIVE_DATA = \{[^}]*'fixes27588-data\.js'/.test(ta) && /MARKUP_FILES = \{[^}]*'fixes27588-data\.js'/.test(ta), '0. fixes27588-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
       const src = BASE ? '' : ['fixes27588.js', 'fixes27588-win.js'].map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src), '0. новый код случайных чисел игры не тратит, без lookbehind');
-      check(BASE || /fixes27588/.test(fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8')) && /275\.88/.test(fs.readFileSync(path.join(ROOT, 'CHANGES-275.txt'), 'utf8')) && /verify27588_poly/.test(fs.readFileSync(path.join(ROOT, 'docs/handoff/release-suite.sh'), 'utf8')), '0. CLAUDE.md, CHANGES-275.txt, release-suite.sh');
+      check(BASE || /fixes27588/.test(fs.readFileSync(path.join(ROOT, 'docs/CLAUDE-full.md'), 'utf8')) && /275\.88/.test(fs.readFileSync(path.join(ROOT, 'CHANGES-275.txt'), 'utf8')) && /verify27588_poly/.test(fs.readFileSync(path.join(ROOT, 'docs/handoff/release-suite.sh'), 'utf8')), '0. CLAUDE.md, CHANGES-275.txt, release-suite.sh');
       check(BASE || fs.existsSync(path.join(ROOT, 'docs/plans/polygamy/texts-polygamy.md')), '0. тексты для владелицы — docs/plans/polygamy/texts-polygamy.md');
       const dd = fs.readFileSync(path.join(ROOT, 'director277-data.js'), 'utf8');
       check(BASE || /rev27588:'answer'/.test(dd) && /open88:\{tempo:true/.test(dd) && /Второй брак\|Жена ушла/.test(dd) && /Отношения вне пары\|/.test(dd), '0. классы окна, записей и частота — строками в director277-data.js');

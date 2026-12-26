@@ -102,8 +102,8 @@ async function page(browser, { country = 'ru', seed = 531, gender = 'f', on = tr
     check(BASE || /pendingClass277\.kids531='answer'/.test(D('director277-data.js')), '0. director277-data.js: окно kids531 — ответ');
     const src = BASE ? '' : ['fixes531.js', 'fixes531-data.js', 'fixes531-win.js'].map(f => D(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')).join('\n');
     check(BASE || src && !/Math\.random\s*\(/.test(src) && !/^(let|var)\s/m.test(src) && !/\(\?<[!=]/.test(src), '0. без вызовов Math.random, верхних let/var и lookbehind');
-    const head = D('CLAUDE.md').split('\n## ')[0];
-    check(BASE || /(Текущая сборка —|до неё) 531 /.test(head) && /Сверка №32: хвосты с 531/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-531.txt')) && /verify531_sverka/.test(D('docs/handoff/release-suite.sh')), '0. CLAUDE.md, CHANGES-531.txt, release-suite');
+    const head = D('docs/CLAUDE-full.md').split('\n## ')[0];
+    check(BASE || /(Текущая сборка —|до неё) 531 /.test(head) && /Сверка №32: хвосты с 531/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-531.txt')) && /verify531_sverka/.test(D('docs/handoff/release-suite.sh')), '0. CLAUDE.md, CHANGES-531.txt, release-suite');
     // 8. Тесты 279.1.1 и 279.1.4 — по умолчанию без индекса (как release-suite и 279.1.3).
     check(BASE || /process\.env\.INF \?\? 'off'/.test(D('tools/verify27911_quebec.js')) && /process\.env\.INF \?\? 'off'/.test(D('tools/verify27914_ids.js')), '8. verify27911 и verify27914 — по умолчанию INF=off');
   }

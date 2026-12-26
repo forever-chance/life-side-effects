@@ -523,7 +523,7 @@ async function page(browser, { seed = 27536, country = 'de', age = '18', gender 
       check(/journeySummary57\(t\.journey57,t\.days\)\.replace\(\/\\\.\$\/,''\)/.test(src('journeys57.js')) && /pets\.length\?'Дорога и питомцы':'Дорога'/.test(src('journeys57.js')), '27. «Дорога и питомцы»: без «дн..» и «0 ₽ входят», без питомцев — «Дорога»');
       check(/years\(died\.age\)\.replace\(' ','\\u00a0'\)/.test(src('people2731.js')), '27. «в 52 года» в карточке умершего не рвётся');
       check(/' мин в пути'/.test(src('work2732.js')), '27. «Моя работа»: дорога недели и минуты в одну сторону — без двойной «дороги»');
-      const cm = src('CLAUDE.md');
+      const cm = src('docs/CLAUDE-full.md');
       check(/275\.36/.test(cm) && /fixes27536/.test(cm), '27. CLAUDE.md: строка о 275.36');
     }
   } finally {

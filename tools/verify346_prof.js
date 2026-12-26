@@ -124,7 +124,7 @@ async function page(browser, { country = 'de', seed = 346, gender = 'f', index =
       check(BASE || later.length === 0, '0. словарь 290: у медицины и ухода «позже» нет', later);
       const src = BASE ? '' : D('prof346.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src) && !/\(\?<[!=]/.test(D('prof346-data.js')), '0. новый код случайных чисел игры не бросает, без lookbehind');
-      check(BASE || /346/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-346.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/prof4/plan-346.md')), '0. CLAUDE.md, CHANGES-346.txt, plan-346.md');
+      check(BASE || /346/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-346.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/prof4/plan-346.md')), '0. CLAUDE.md, CHANGES-346.txt, plan-346.md');
       const data = BASE ? null : eval(D('prof346-data.js').replace(/^'use strict';/, '') + ';({P:prof346Profs,L:prof346Ladder,O:prof346Org})');
       check(BASE || JSON.stringify(data.P.map(r => r[0])) === JSON.stringify(NEW), '0. prof346Profs — ровно 19 профессий «позже» медицины и ухода', data && data.P.map(r => r[0]));
       check(BASE || NEW.every(id => data.L[id] && data.O[id]), '0. у каждой — лестница и работодатель');

@@ -111,7 +111,7 @@ async function page(browser, { country = 'es', seed = 27578, age = '18', gender 
       check(BASE || /Переезд вдвоём/.test(fs.readFileSync(path.join(ROOT, 'director277-data.js'), 'utf8')), '0. запись «Переезд вдвоём» — строкой в director277-data.js');
       const src = BASE ? '' : fs.readFileSync(path.join(ROOT, 'fixes27578.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random/.test(src) && !/\(\?<[!=]/.test(src), '0. новый код случайных чисел игры не тратит, без lookbehind');
-      check(BASE || /fixes27578/.test(fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8')) && /275\.78/.test(fs.readFileSync(path.join(ROOT, 'CHANGES-275.txt'), 'utf8')) && /verify27578_care/.test(fs.readFileSync(path.join(ROOT, 'docs/handoff/release-suite.sh'), 'utf8')), '0. CLAUDE.md, CHANGES-275.txt, release-suite.sh');
+      check(BASE || /fixes27578/.test(fs.readFileSync(path.join(ROOT, 'docs/CLAUDE-full.md'), 'utf8')) && /275\.78/.test(fs.readFileSync(path.join(ROOT, 'CHANGES-275.txt'), 'utf8')) && /verify27578_care/.test(fs.readFileSync(path.join(ROOT, 'docs/handoff/release-suite.sh'), 'utf8')), '0. CLAUDE.md, CHANGES-275.txt, release-suite.sh');
     }
 
     // ---------- 1. Диагноз ----------

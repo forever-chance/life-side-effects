@@ -103,7 +103,7 @@ const setYM = (pg, ym) => ev(pg, ym => { s.year = Math.floor(ym / 12); s.clock.m
     check(BASE || (+((D('tools/order_check.js').match(/city507:\s*(\d+)/)||[])[1]||0) >= 507), '0. order_check: LATE.city507');
     const src = BASE ? '' : ['city507.js', 'city507-data.js'].map(f => D(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')).join('\n');
     check(BASE || src && !/Math\.random/.test(src) && !/^(let|var)\s/m.test(src) && !/\(\?<[!=]/.test(src), '0. без Math.random, верхних let/var и lookbehind');
-    check(BASE || /507/.test(D('CLAUDE.md').split('\n## ')[0]) && fs.existsSync(path.join(ROOT, 'CHANGES-507.txt')) && /verify507_city/.test(D('docs/handoff/release-suite.sh')), '0. CLAUDE.md, CHANGES-507.txt, release-suite');
+    check(BASE || /507/.test(D('docs/CLAUDE-full.md').split('\n## ')[0]) && fs.existsSync(path.join(ROOT, 'CHANGES-507.txt')) && /verify507_city/.test(D('docs/handoff/release-suite.sh')), '0. CLAUDE.md, CHANGES-507.txt, release-suite');
     check(BASE || /\['507',/.test(D('ui453-data.js')), '0. строка «Что нового» 507');
   }
   const browser = await chromium.launch();

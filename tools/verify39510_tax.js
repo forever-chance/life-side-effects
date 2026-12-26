@@ -174,7 +174,7 @@ async function page(browser, { country = 'es', seed = 1717, age = '18', gender =
       const assets = D('offline-assets.json'), w = D('offline-worker.js');
       check(assets.includes('"fixes39510.js"'), '0. offline-assets.json: fixes39510.js');
       check(require('./lib/ver454').cache(w, 0) && +w.match(/life-offline-317\.(\d+)/)[1] >= 227, '0. кэш поднят', w.match(/life-offline-[\d.]+/)?.[0]);
-      check(/395\.10/.test(D('CLAUDE.md').split('\n## ')[0]), '0. CLAUDE.md: 395.10 наверху');
+      check(/395\.10/.test(D('docs/CLAUDE-full.md').split('\n## ')[0]), '0. CLAUDE.md: 395.10 наверху');
     }
     if (on(1)) {
       const cases = [

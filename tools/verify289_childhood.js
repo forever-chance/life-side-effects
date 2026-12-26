@@ -94,7 +94,7 @@ async function page(browser, { seed = 289, country = 'es', gender = 'f', viewpor
     check(/life-offline-(289|2[89]\d|29\d|3\d\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. кэш life-offline-289 (или новее)');
     const lb = ['childhood289.js', 'childhood289-data.js', 'childhood289-win.js', 'director277-data.js'].filter(f => /\(\?<[!=]/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')));
     check(!lb.length, '0. без lookbehind', lb);
-    check(/289/.test(fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8')) && /childhood289/.test(fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8')), '0. CLAUDE.md: абзац о 289');
+    check(/289/.test(fs.readFileSync(path.join(ROOT, 'docs/CLAUDE-full.md'), 'utf8')) && /childhood289/.test(fs.readFileSync(path.join(ROOT, 'docs/CLAUDE-full.md'), 'utf8')), '0. CLAUDE.md: абзац о 289');
     check(fs.existsSync(path.join(ROOT, 'CHANGES-289.txt')), '0. CHANGES-289.txt');
     check(/childhood289-data\.js/.test(fs.readFileSync(path.join(ROOT, 'tools/text_audit.py'), 'utf8')), '0. text_audit.py: childhood289-data.js в LIVE_DATA');
   }

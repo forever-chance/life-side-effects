@@ -113,7 +113,7 @@ async function page(browser, { country = 'es', seed = 353, age = '18', gender = 
       if (!BASE) for (const f of ['fixes353.js', 'fixes353-data.js']) { const ast = acorn.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'), { ecmaVersion: 'latest', sourceType: 'script' }); for (const st of ast.body) if (st.type === 'VariableDeclaration' && st.kind !== 'const') lets.push(f + ':' + st.declarations.map(x => x.id.name).join(',')); }
       check(BASE || !lets.length, '0. верхних let/var нет (проба 351 возвращает только их)', lets);
       const ch = path.join(ROOT, 'CHANGES-353.txt');
-      check(BASE || /fixes353/.test(fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8')) && fs.existsSync(ch) && /verify353_windows/.test(fs.readFileSync(path.join(ROOT, 'docs/handoff/release-suite.sh'), 'utf8')), '0. CLAUDE.md, CHANGES-353.txt, release-suite.sh');
+      check(BASE || /fixes353/.test(fs.readFileSync(path.join(ROOT, 'docs/CLAUDE-full.md'), 'utf8')) && fs.existsSync(ch) && /verify353_windows/.test(fs.readFileSync(path.join(ROOT, 'docs/handoff/release-suite.sh'), 'utf8')), '0. CLAUDE.md, CHANGES-353.txt, release-suite.sh');
     }
 
     // ---------- 1. Окна-карточки ----------

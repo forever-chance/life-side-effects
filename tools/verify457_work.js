@@ -125,7 +125,7 @@ async function setup(browser, opt = {}) { const r = await page(browser, opt); aw
     check(/LIVE_DATA = \{[^}]*'work457-data\.js'/.test(ta) && /MARKUP_FILES = \{[^}]*'work457-data\.js'/.test(ta), '0. work457-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
     check(/work457: 457/.test(fs.readFileSync(path.join(ROOT, 'tools/order_check.js'), 'utf8')), '0. LATE.work457 = 457');
     check(/fn:'work457'/.test(fs.readFileSync(path.join(ROOT, 'director277-data.js'), 'utf8')), '0. записи 457 — строкой в director277-data.js');
-    check(/(Текущая сборка —|до неё) 457/.test(fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8').split('\n## ')[0]), '0. 457 в верхней строке CLAUDE.md');
+    check(/(Текущая сборка —|до неё) 457/.test(fs.readFileSync(path.join(ROOT, 'docs/CLAUDE-full.md'), 'utf8').split('\n## ')[0]), '0. 457 в верхней строке CLAUDE.md');
     check(fs.existsSync(path.join(ROOT, 'docs/plans/work/texts-457.md')), '0. копия текстов — docs/plans/work/texts-457.md');
     check(/delete F\.work457/.test(fs.readFileSync(path.join(ROOT, 'work457.js'), 'utf8')), '0. продолжение 274 снимает s.work457');
   }

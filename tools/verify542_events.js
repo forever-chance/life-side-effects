@@ -89,7 +89,7 @@ async function page(browser, { country = 'de', seed = 542, gender = 'm', on = tr
       check(BASE || /events542-data\.js/.test(D('tools/text_audit.py')) && /events542: 542/.test(D('tools/order_check.js')), '0. text_audit, order_check');
       const src = BASE ? '' : D('events542.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random/.test(src) && !/\(\?<[!=]/.test(src) && !/^(let|var) /m.test(src), '0. без Math.random, lookbehind и верхних let/var');
-      check(BASE || /События и тексты с 542/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-542.txt')), '0. CLAUDE.md, CHANGES-542.txt');
+      check(BASE || /События и тексты с 542/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-542.txt')), '0. CLAUDE.md, CHANGES-542.txt');
     }
     const setup = () => {
       __adult();

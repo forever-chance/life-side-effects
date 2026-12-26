@@ -161,7 +161,7 @@ const HELP = () => {
     check(BASE || /idol448:\s*448/.test(D('tools/order_check.js')), '0. order_check: LATE.idol448');
     const src = BASE ? '' : D('idol448.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
     check(BASE || src && !/Math\.random/.test(src) && !/\(\?<[!=]/.test(src) && !/\(\?<[!=]/.test(D('idol448-data.js')), '0. новый код случайных чисел игры не бросает, без lookbehind');
-    check(BASE || /idol448/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-448.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/idol/texts-448.md')), '0. CLAUDE.md, CHANGES-448.txt, docs/plans/idol/texts-448.md');
+    check(BASE || /idol448/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-448.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/idol/texts-448.md')), '0. CLAUDE.md, CHANGES-448.txt, docs/plans/idol/texts-448.md');
     const C = BASE ? {} : eval(D('idol448-data.js').replace(/^'use strict';/, '') + ';idol448Country');
     check(BASE || ['cn', 'th', 'id', 'ph'].every(c => C[c].kind === 'agency' && C[c].engine === 448 && C[c].agencies.length >= 3) && ['us', 'uk', 'ca', 'au'].every(c => C[c].kind === 'show' && C[c].shows.length >= 3 && C[c].agencies.length >= 2), '0. страны: четыре агентских, четыре шоу');
     const C0 = eval(D('idol354-data.js').replace(/^'use strict';/, '') + ';idol354Country');

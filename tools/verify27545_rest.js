@@ -306,7 +306,7 @@ async function page(browser, seed = +(process.env.SEED || 27545)) {
     check(/'life-offline-(275\.(4[5-9]|[5-9]\d)(\.\d+)*|27[7-9][.\da-z]*|2[89]\d[.\da-z]*|3\d\d[.\da-z]*)'/ /* и новее: 275.4x, 28x, 29x с точкой */.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), 'офлайн: кэш life-offline-275.45');
     const ch = fs.readFileSync(path.join(ROOT, 'CHANGES-275.txt'), 'utf8');
     check(/^СБОРКА 275\.45/m.test(ch) /* 275.61: по заголовку, без предела длины */, 'CHANGES-275.txt: раздел 275.45');
-    check(/fixes27545\.js/.test(fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8')), 'CLAUDE.md: абзац о fixes27545.js');
+    check(/fixes27545\.js/.test(fs.readFileSync(path.join(ROOT, 'docs/CLAUDE-full.md'), 'utf8')), 'CLAUDE.md: абзац о fixes27545.js');
   }
 
   await browser.close();

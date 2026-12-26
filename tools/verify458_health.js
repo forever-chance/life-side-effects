@@ -128,7 +128,7 @@ async function setup(browser, opt = {}) { const r = await page(browser, opt); aw
     check(/LIVE_DATA = \{[^}]*'health458-data\.js'/.test(ta) && /MARKUP_FILES = \{[^}]*'health458-data\.js'/.test(ta), '0. health458-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
     check(/health458: 458/.test(fs.readFileSync(path.join(ROOT, 'tools/order_check.js'), 'utf8')), '0. LATE.health458 = 458');
     check(/fn:'health458'/.test(fs.readFileSync(path.join(ROOT, 'director277-data.js'), 'utf8')), '0. записи 458 — строкой в director277-data.js');
-    check(/(Текущая сборка —|до неё) 458/.test(fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8').split('\n## ')[0]), '0. CLAUDE.md: 458 в верхней строке');
+    check(/(Текущая сборка —|до неё) 458/.test(fs.readFileSync(path.join(ROOT, 'docs/CLAUDE-full.md'), 'utf8').split('\n## ')[0]), '0. CLAUDE.md: 458 в верхней строке');
     check(/fertEnd458/.test(fs.readFileSync(path.join(ROOT, 'outcomes.js'), 'utf8')) && /fertEnd27562/.test(fs.readFileSync(path.join(ROOT, 'fixes27562.js'), 'utf8')), '0. 275.62 читает конец фертильности через fertEnd458');
   }
   const browser = await chromium.launch();

@@ -94,7 +94,7 @@ async function page(browser, { country = 'de', seed = 351, gender = 'f', on = tr
         const miss = all.filter(n => !have.has(n));
         check(miss.length === 0 && ['tab', 'modalFns', 'cur27561'].every(n => have.has(n)), '0. все верхние let/var страницы (acorn) — в pageVars351: проба их возвращает', miss.slice(0, 20));
       } else check(false, '0. pageVars351 (BASE)');
-      check(BASE || /fixes351/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-351.txt')), '0. CLAUDE.md, CHANGES-351.txt');
+      check(BASE || /fixes351/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-351.txt')), '0. CLAUDE.md, CHANGES-351.txt');
     }
 
     if (want(1)) {

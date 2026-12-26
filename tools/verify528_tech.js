@@ -92,8 +92,8 @@ async function page(browser, { country = 'ru', seed = 528, gender = 'f', on = tr
     check(BASE || /fixes528:\s*528/.test(D('tools/order_check.js')), '0. order_check: LATE.fixes528');
     const src = BASE ? '' : D('fixes528.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
     check(BASE || src && !/Math\.random/.test(src) && !/^(let|var)\s/m.test(src) && !/\(\?<[!=]/.test(src), '0. без Math.random, верхних let/var и lookbehind');
-    const head = D('CLAUDE.md').split('\n## ')[0];
-    check(BASE || /(Текущая сборка —|до неё) 528/.test(head) && /Техника: хвосты с 528/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-528.txt')), '0. CLAUDE.md и CHANGES-528.txt');
+    const head = D('docs/CLAUDE-full.md').split('\n## ')[0];
+    check(BASE || /(Текущая сборка —|до неё) 528/.test(head) && /Техника: хвосты с 528/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-528.txt')), '0. CLAUDE.md и CHANGES-528.txt');
     // Мёртвые экраны 16: ни объявления, ни обёртки, ни вызова в файлах игры.
     const files = order.filter(f => fs.existsSync(path.join(ROOT, f)));
     const live = files.filter(f => /[^A-Za-z0-9_.](educationView16|applicationsView16|jobsView16)\s*[(=,}]/.test(D(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')));

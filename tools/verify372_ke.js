@@ -44,7 +44,7 @@ if (on(0)) {
   check(/fixes372-data\.js'/.test(rd('tools/text_audit.py') || '') && /business372-data\.js'/.test(rd('tools/text_audit.py') || ''), '0. text_audit: fixes372-data.js и business372-data.js в LIVE_DATA');
   check(/\(\?<[=!]/.test((rd('fixes372.js') || '') + (rd('fixes372-data.js') || '') + (rd('business372-data.js') || '')) === false, '0. новые файлы — без lookbehind');
   check(BASE || (local('CHANGES-372.txt') || '').length > 500, '0. CHANGES-372.txt');
-  const claude = local('CLAUDE.md') || '';
+  const claude = local('docs/CLAUDE-full.md') || '';
   check(BASE || (/Кения, Д3: культура и открытие с 372/.test(claude) && /372 «Кения, Д3/.test(claude.split('\n## ')[0])), '0. CLAUDE.md: 372 наверху и раздел в «Как устроен код»');
   const rs = local('docs/handoff/release-suite.sh') || '';
   check(BASE || (/verify372_ke/.test(rs) && /CC=ke REF=\w+ node tools\/verify_newcountry\.js/.test(rs)), '0. release-suite.sh гоняет verify372_ke и verify_newcountry для ke');

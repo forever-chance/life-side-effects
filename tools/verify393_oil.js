@@ -80,7 +80,7 @@ async function page(browser, { seed = 393, index = INDEX, vp = { width: 1440, he
     const bad = (css.match(/polygon\([^;]*?\)(?=[;}!])/g) || []).filter(p => [...p.matchAll(/(^|[(,])\s*-?[\d.]+%\s+([\d.]+)%/g)].some(m => +m[2] !== 0 && +m[2] !== 100));
     check(BASE || (/--torn0:polygon\(/.test(css) && !bad.length), '0. рваные края — глубина в пикселях', bad.slice(0, 2));
     check(BASE || (!D('clock.js').includes('▶ Продолжить') && /ico393/.test(D('clock.js')) && !/↗(?!\uFE0E)/.test(D('game.js') + D('ux05.js')) && !/♥(?!\uFE0E)/.test(D('home-panel59.js'))), '0. значки: ▶ — SVG, ↗ и ♥ — текстовый вариант (U+FE0E)');
-    check(BASE || (/oil393/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-393.txt'))), '0. CLAUDE.md и CHANGES-393.txt');
+    check(BASE || (/oil393/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-393.txt'))), '0. CLAUDE.md и CHANGES-393.txt');
   }
   const browser = await chromium.launch();
   try {

@@ -98,7 +98,7 @@ async function page(browser, { country = 'es', seed = 27590, gender = 'f' } = {}
       check(/LIVE_DATA = \{[^}]*'fixes27590-data\.js'/.test(ta) && /MARKUP_FILES = \{[^}]*'fixes27590-data\.js'/.test(ta), '0. fixes27590-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
       const src = ['fixes27590.js', 'fixes27590-q.js'].map(D).join('\n').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(!/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src), '0. новый код случайных чисел игры не бросает, без lookbehind');
-      check(/275\.90/.test(D('CLAUDE.md')) && /275\.90/.test(D('CHANGES-275.txt')), '0. CLAUDE.md и CHANGES-275.txt — раздел 275.90');
+      check(/275\.90/.test(D('docs/CLAUDE-full.md')) && /275\.90/.test(D('CHANGES-275.txt')), '0. CLAUDE.md и CHANGES-275.txt — раздел 275.90');
       // 1.1б. Сервис-воркер: прежним сборкам из офлайн-кэша — защита очереди перед bootstrap61.js.
       const m = sw.match(/function inject27590\(html\) \{[\s\S]*?\n\}/), g = sw.match(/const guard27590 = '([^']+)'/);
       let inj = null;

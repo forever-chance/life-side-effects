@@ -206,7 +206,7 @@ async function walkAll(pg, key, label, opener) {
       check(box.event406Q.every(q => q.id.startsWith('e406') && q.q && q.ans && q.end), '0. свои проводники — id e406…, вопрос, ответ, цель');
       const md = D('docs/plans/tutorial/texts-406.md');
       check(txt.every(t => md.includes(t)), '0. texts-406.md — все пункты', txt.filter(t => !md.includes(t)).slice(0, 3));
-      check(/Уроки по событиям с 406/.test(D('CLAUDE.md')), '0. CLAUDE.md — раздел «Уроки по событиям с 406»');
+      check(/Уроки по событиям с 406/.test(D('docs/CLAUDE-full.md')), '0. CLAUDE.md — раздел «Уроки по событиям с 406»');
     }
   }
   const browser = await chromium.launch();

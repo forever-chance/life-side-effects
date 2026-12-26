@@ -148,7 +148,7 @@ function SETUP() {
       check(BASE || src && !/Math\.random/.test(src) && !/\(\?<[!=]/.test(src) && !/^(let|var) /m.test(src), '0. Math.random не трогает, без lookbehind и верхних let/var');
       check(BASE || /plans519: 519/.test(D('tools/order_check.js')), '0. order_check: LATE.plans519');
       check(BASE || /\['519','Свои планы — отдельно'/.test(D('ui453-data.js')), '0. строка в «Что нового»');
-      check(BASE || /plans519/.test(D('CLAUDE.md').split('\n## ')[0]) && fs.existsSync(path.join(ROOT, 'CHANGES-519.txt')), '0. CLAUDE.md и CHANGES-519.txt');
+      check(BASE || /plans519/.test(D('docs/CLAUDE-full.md').split('\n## ')[0]) && fs.existsSync(path.join(ROOT, 'CHANGES-519.txt')), '0. CLAUDE.md и CHANGES-519.txt');
     }
 
     // ---------- 1. без флага — прежний вид и s побайтово ----------

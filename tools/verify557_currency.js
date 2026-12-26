@@ -109,7 +109,7 @@ const prep = pg => ev(pg, () => {
     check(BASE || (+((D('tools/order_check.js').match(/cur557:\s*(\d+)/) || [])[1] || 0) >= 555), '0. order_check: LATE.cur557');
     const src = BASE ? '' : ['cur557.js', 'cur557-data.js'].map(f => D(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')).join('\n');
     check(BASE || src && !/Math\.random/.test(src) && !/^(let|var)\s/m.test(src) && !/\(\?<[!=]/.test(src), '0. без Math.random, верхних let/var и lookbehind');
-    check(BASE || /557/.test(D('CLAUDE.md').split('\n## ')[0]) && fs.existsSync(path.join(ROOT, 'CHANGES-557.txt')) && /verify557_currency/.test(D('docs/handoff/release-suite.sh')), '0. CLAUDE.md, CHANGES-557.txt, release-suite');
+    check(BASE || /557/.test(D('docs/CLAUDE-full.md').split('\n## ')[0]) && fs.existsSync(path.join(ROOT, 'CHANGES-557.txt')) && /verify557_currency/.test(D('docs/handoff/release-suite.sh')), '0. CLAUDE.md, CHANGES-557.txt, release-suite');
     check(BASE || /\['557',/.test(D('ui453-data.js')), '0. строка «Что нового» 557');
   }
   const browser = await chromium.launch();

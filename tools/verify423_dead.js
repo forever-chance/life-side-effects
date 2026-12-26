@@ -72,7 +72,7 @@ const born = () => {
     check(assets.includes('fixes423.js') && !D('offline-assets.json').endsWith('\n'), '0. fixes423.js в offline-assets.json');
     const v = Object.fromEntries(scripts);
     check(v['fixes423.js'] === '423' && parseFloat(v['clock.js']) >= 423 && /^317\.(26[3-9]|2[7-9]\d|[3-9]\d\d)$/.test(v['director277-data.js']), '0. ?v=423 у правленых файлов (у director277-data — номер кэша)', v);
-    check(/(Текущая сборка —|до неё) 423 «Мёртвые окна»/.test(D('CLAUDE.md').split('\n## ')[0]), '0. CLAUDE.md: сборка 423 наверху (текущая или «до неё»)');
+    check(/(Текущая сборка —|до неё) 423 «Мёртвые окна»/.test(D('docs/CLAUDE-full.md').split('\n## ')[0]), '0. CLAUDE.md: сборка 423 наверху (текущая или «до неё»)');
     check(fs.existsSync(path.join(ROOT, 'CHANGES-423.txt')), '0. CHANGES-423.txt');
   }
 

@@ -94,7 +94,7 @@ async function page(browser, { seed = 29101, country = 'de', age = '18', gender 
       check(/'life-offline-(29[1-9]|3\d\d)[.\da-z]*'/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. кэш life-offline-291');
       check(['pets291.js', 'pets291-data.js', 'pets291-win.js'].every(f => !/\(\?<[!=]/.test(fs.readFileSync(path.join(ROOT, f), 'utf8'))), '0. без lookbehind');
       check(/pets291-data\.js/.test(fs.readFileSync(path.join(ROOT, 'tools/text_audit.py'), 'utf8')), '0. text_audit: pets291-data.js в LIVE_DATA');
-      check(/291/.test(fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8')) && /pets291/.test(fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8')), '0. CLAUDE.md: абзац о 291');
+      check(/291/.test(fs.readFileSync(path.join(ROOT, 'docs/CLAUDE-full.md'), 'utf8')) && /pets291/.test(fs.readFileSync(path.join(ROOT, 'docs/CLAUDE-full.md'), 'utf8')), '0. CLAUDE.md: абзац о 291');
       check(fs.existsSync(path.join(ROOT, 'CHANGES-291.txt')), '0. CHANGES-291.txt');
       const dd = fs.readFileSync(path.join(ROOT, 'director277-data.js'), 'utf8');
       check(/petBring291:'important'/.test(dd) && /petSplit291:'answer'/.test(dd) && /pet291:'answer'/.test(dd) && /pets291:\{tempo:true/.test(dd), '0. director277-data.js: классы окон, пункта и частоты');

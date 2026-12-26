@@ -110,7 +110,7 @@ async function page(browser, { country = 'es', seed = 27576, age = '18', gender 
       check(BASE || /'fixes27576-data\.js'/.test(fs.readFileSync(path.join(ROOT, 'tools/text_audit.py'), 'utf8')), '0. fixes27576-data.js — в LIVE_DATA text_audit');
       const src = BASE ? '' : fs.readFileSync(path.join(ROOT, 'fixes27576.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random/.test(src) && !/\(\?<[!=]/.test(src), '0. новый код случайных чисел игры не тратит, без lookbehind');
-      check(BASE || /fixes27576/.test(fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8')) && /275\.76/.test(fs.readFileSync(path.join(ROOT, 'CHANGES-275.txt'), 'utf8')) && /verify27576_commit/.test(fs.readFileSync(path.join(ROOT, 'docs/handoff/release-suite.sh'), 'utf8')), '0. CLAUDE.md, CHANGES-275.txt, release-suite.sh');
+      check(BASE || /fixes27576/.test(fs.readFileSync(path.join(ROOT, 'docs/CLAUDE-full.md'), 'utf8')) && /275\.76/.test(fs.readFileSync(path.join(ROOT, 'CHANGES-275.txt'), 'utf8')) && /verify27576_commit/.test(fs.readFileSync(path.join(ROOT, 'docs/handoff/release-suite.sh'), 'utf8')), '0. CLAUDE.md, CHANGES-275.txt, release-suite.sh');
       let table = null;
       try { const data = fs.readFileSync(path.join(ROOT, 'fixes27576-data.js'), 'utf8'); table = new Function(data + ';return leaseNotice27576;')(); } catch (e) { table = null; }
       const cc = require('./lib/countries').ALL.slice() /* 357: реестр — готовые страны */;

@@ -117,7 +117,7 @@ async function page(browser, { seed = 338, country = 'nl', gender = 'm', viewpor
     check(!lb.length && files.every(f => fs.existsSync(path.join(ROOT, f))), '0. файлы есть, без lookbehind', lb);
     const src = fs.existsSync(path.join(ROOT, 'elder338.js')) ? fs.readFileSync(path.join(ROOT, 'elder338.js'), 'utf8') : '';
     check(src && !/Math\.random\(|Date\.now|[^a-z]chance\(|[^a-zA-Z]pick\(|[^a-z]rnd\(/.test(src), '0. elder338.js не зовёт случайные числа и часы (кроме подмены в calm338)');
-    check(/elder338/.test(fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8')) && fs.existsSync(path.join(ROOT, 'CHANGES-338.txt')), '0. CLAUDE.md: абзац о 338; CHANGES-338.txt');
+    check(/elder338/.test(fs.readFileSync(path.join(ROOT, 'docs/CLAUDE-full.md'), 'utf8')) && fs.existsSync(path.join(ROOT, 'CHANGES-338.txt')), '0. CLAUDE.md: абзац о 338; CHANGES-338.txt');
     const dd = fs.readFileSync(path.join(ROOT, 'director277-data.js'), 'utf8');
     check(/pendingClass277\.el338='answer'/.test(dd), '0. director277-data.js: класс окна el338');
     check(/'elder338-data\.js'/.test(fs.readFileSync(path.join(ROOT, 'tools/text_audit.py'), 'utf8')), '0. text_audit: elder338-data.js в LIVE_DATA');

@@ -111,7 +111,7 @@ async function page(browser, { country = 'es', seed = 27573, age = '18', gender 
       const src = BASE ? '' : fs.readFileSync(path.join(ROOT, 'fixes27573.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || /__nan27573/.test(fs.readFileSync(path.join(ROOT, 'tools/harness.js'), 'utf8')), '0. tools/harness.js читает счётчик починок __nan27573');
       check(BASE || !/Math\.random/.test(src) && /h2752\(/.test(src) && !/\(\?<[!=]/.test(src), '0. новый код случайных чисел игры не тратит (h2752), без lookbehind');
-      check(BASE || /fixes27573/.test(fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8')) && /275\.73/.test(fs.readFileSync(path.join(ROOT, 'CHANGES-275.txt'), 'utf8')) && /verify27573_money/.test(fs.readFileSync(path.join(ROOT, 'docs/handoff/release-suite.sh'), 'utf8')), '0. CLAUDE.md, CHANGES-275.txt, release-suite.sh');
+      check(BASE || /fixes27573/.test(fs.readFileSync(path.join(ROOT, 'docs/CLAUDE-full.md'), 'utf8')) && /275\.73/.test(fs.readFileSync(path.join(ROOT, 'CHANGES-275.txt'), 'utf8')) && /verify27573_money/.test(fs.readFileSync(path.join(ROOT, 'docs/handoff/release-suite.sh'), 'utf8')), '0. CLAUDE.md, CHANGES-275.txt, release-suite.sh');
     }
 
     // ---------- 1. Предоплата при отмене ----------

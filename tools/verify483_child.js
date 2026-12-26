@@ -80,7 +80,7 @@ function quiet(L, a0, a1) { let q = 0; for (let a = a0; a < a1; a++) { const n =
       check(BASE || require('./lib/ver454').cache(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8'), 338) && require('./lib/ver454').dv(INDEX0, 338), '0. имя кэша и ?v у director277-data.js — 317.338 или новее');
       const src = BASE ? '' : fs.readFileSync(path.join(ROOT, 'child483.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random/.test(src) && !/\(\?<[!=]/.test(src) && !/^(let|var) /m.test(src), '0. без Math.random, lookbehind и верхних let/var');
-      check(BASE || /Детство — пустые годы с 483/.test(fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8')) && fs.existsSync(path.join(ROOT, 'CHANGES-483.txt')), '0. CLAUDE.md, CHANGES-483.txt');
+      check(BASE || /Детство — пустые годы с 483/.test(fs.readFileSync(path.join(ROOT, 'docs/CLAUDE-full.md'), 'utf8')) && fs.existsSync(path.join(ROOT, 'CHANGES-483.txt')), '0. CLAUDE.md, CHANGES-483.txt');
       check(BASE || /fn:'child483'/.test(fs.readFileSync(path.join(ROOT, 'director277-data.js'), 'utf8')), '0. правило записи child483 в director277-data.js');
     }
 

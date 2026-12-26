@@ -89,7 +89,7 @@ const FILL = () => {
     check(!BASE && src && !/Math\.random/.test(src) && !/\(\?<[!=]/.test(src) && !/^(let|var) /m.test(src) && !/\bs\.[a-zA-Z_$.]+\s*(=[^=]|\+\+|--)/.test(src), '0. oil3931.js: без Math.random, lookbehind, верхних let/var и записи в s');
     const css = BASE ? '' : D('oil3931.css');
     check(!BASE && css && css.split('}').filter(r => r.includes('{') && !/^\s*@media/.test(r)).every(r => /html\.oil393/.test(r.split('{').slice(-2, -1)[0] || r)), '0. oil3931.css: всё под html.oil393');
-    check(!BASE && /393\.1/.test(D('CLAUDE.md').split('\n## ')[0]) && fs.existsSync(path.join(ROOT, 'CHANGES-393.1.txt')), '0. CLAUDE.md и CHANGES-393.1.txt');
+    check(!BASE && /393\.1/.test(D('docs/CLAUDE-full.md').split('\n## ')[0]) && fs.existsSync(path.join(ROOT, 'CHANGES-393.1.txt')), '0. CLAUDE.md и CHANGES-393.1.txt');
   }
   const browser = await chromium.launch();
   try {

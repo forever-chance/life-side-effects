@@ -72,7 +72,7 @@ function self397() { if (process.env.SELF397 != null) return process.env.SELF397
     check(/life-offline-317\.(22[4-9]|2[3-9]\d|[3-9]\d\d)'/.test(rd('offline-worker.js') || ''), '0. кэш life-offline-317.224 или новее');
     const look = game.filter(f => /\(\?<[=!]/.test(rd(f) || ''));
     check(!look.length, '0. правленые файлы — без lookbehind', look);
-    const claude = rd('CLAUDE.md') || '';
+    const claude = rd('docs/CLAUDE-full.md') || '';
     check(/397 «Филиппины, Д1: основа»/.test(claude.split('\n## ')[0]) && /Филиппины, основа с 397/.test(claude), '0. CLAUDE.md: сборка 397 и раздел «Филиппины, основа»');
     check(!!rd('CHANGES-397.txt'), '0. CHANGES-397.txt');
     const ta = BASE ? { ok: false, out: '' } : sh('python3 tools/text_audit.py');

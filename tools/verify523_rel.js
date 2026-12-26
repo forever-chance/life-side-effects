@@ -114,7 +114,7 @@ const near = (F, f, tol = 2) => Array.isArray(F) && Array.isArray(f) && F.length
     const rows = BASE ? {} : (() => { const sb = { window: {} }; sb.window = sb; new Function('window', D('rel523-data.js') + ';window.R=inlaw523Country;')(sb); return sb.R; })();
     const all = require('./lib/countries.js').KNOWN || require('./lib/countries.js').ALL;
     check(BASE || all.every(cc => rows[cc] && Number.isFinite(rows[cc].m) && Number.isFinite(rows[cc].f) && /^[ABC]$/.test(rows[cc].c)), '0. inlaw523Country — все страны реестра с уверенностью', all.filter(cc => !rows[cc]));
-    check(BASE || /(Текущая сборка —|до неё) 523/.test(D('CLAUDE.md').split('\n## ')[0]) && /без обязательств, привязанность, к семье партнёра с 523/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-523.txt')), '0. CLAUDE.md, CHANGES-523.txt');
+    check(BASE || /(Текущая сборка —|до неё) 523/.test(D('docs/CLAUDE-full.md').split('\n## ')[0]) && /без обязательств, привязанность, к семье партнёра с 523/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-523.txt')), '0. CLAUDE.md, CHANGES-523.txt');
   }
 
   const browser = await chromium.launch();

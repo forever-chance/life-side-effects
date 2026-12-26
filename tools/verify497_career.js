@@ -130,7 +130,7 @@ const BODY = 1;
       const src = BASE ? '' : D('career497.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src) && !/\(\?<[!=]/.test(D('career497-data.js')) && !/^(let|var)\s/m.test(src), '0. без Math.random, lookbehind и верхних let/var');
       check(BASE || /delete F\.career497/.test(src), '0. продолжение 274 снимает s.career497');
-      check(BASE || /497/.test(D('CLAUDE.md')) && /Карьера после перерыва II/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-497.txt')), '0. CLAUDE.md, CHANGES-497.txt');
+      check(BASE || /497/.test(D('docs/CLAUDE-full.md')) && /Карьера после перерыва II/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-497.txt')), '0. CLAUDE.md, CHANGES-497.txt');
     }
 
     // ---------- 1. Без флага — побайтово как без файлов ----------

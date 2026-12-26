@@ -44,7 +44,7 @@ if (on(0)) {
   check(/fixes376-data\.js'/.test(rd('tools/text_audit.py') || '') && /business376-data\.js'/.test(rd('tools/text_audit.py') || ''), '0. text_audit: fixes376-data.js и business376-data.js в LIVE_DATA');
   check(/\(\?<[=!]/.test((rd('fixes376.js') || '') + (rd('fixes376-data.js') || '') + (rd('business376-data.js') || '')) === false, '0. новые файлы — без lookbehind');
   check(BASE || (local('CHANGES-376.txt') || '').length > 500, '0. CHANGES-376.txt');
-  const claude = local('CLAUDE.md') || '';
+  const claude = local('docs/CLAUDE-full.md') || '';
   check(BASE || (/Аргентина, Д3: культура и открытие с 376/.test(claude) && /376 «Аргентина, Д3/.test(claude.split('\n## ')[0])), '0. CLAUDE.md: 376 наверху и раздел в «Как устроен код»');
   const rs = local('docs/handoff/release-suite.sh') || '';
   check(BASE || (/verify376_ar/.test(rs) && /CC=ar REF=\w+ node tools\/verify_newcountry\.js/.test(rs)), '0. release-suite.sh гоняет verify376_ar и verify_newcountry для ar');

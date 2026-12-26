@@ -61,7 +61,7 @@ const calls = src => { const r = {}; for (const m of String(src).matchAll(/\b(in
     let es = ''; try { acorn.parse(rd('countries-registry.js') || '', { ecmaVersion: 2015 }); } catch (e) { es = e.message; }
     check(!BASE && !es, '0. countries-registry.js — без синтаксиса новее ES2015 (?., ??)', es);
     check(order.every((f, i) => i === 0 || f !== 'storage304-boot.js'), '0. storage304-boot.js по-прежнему первый');
-    const claude = fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8');
+    const claude = fs.readFileSync(path.join(ROOT, 'docs/CLAUDE-full.md'), 'utf8');
     check(!BASE && /countries-registry\.js/.test(claude) && /inGroup/.test(claude), '0. CLAUDE.md: правило «группы стран — через реестр»');
   }
   // ---------- 1. Группы ----------

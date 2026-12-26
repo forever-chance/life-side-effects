@@ -120,7 +120,7 @@ async function page(browser, { country = 'eg', seed = 322, inf = process.env.INF
       check(BASE || ['grad322-data.js', 'grad322.js'].every(x => off.includes(x)) && JSON.stringify(off) === raw && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: файлы 322, одна строка, по алфавиту');
       check(BASE || /life-offline-317\.(5[7-9]|[6-9]\d|1\d\d|[2-9]\d\d)|life-offline-3[2-9]\d/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. имя кэша поднято (317.57 или новее)');
       check(BASE || /'grad322-data\.js'/.test(fs.readFileSync(path.join(ROOT, 'tools/text_audit.py'), 'utf8')), '0. тексты 322 — в LIVE_DATA text_audit');
-      check(BASE || /grad322/.test(fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8')) && fs.existsSync(path.join(ROOT, 'CHANGES-322.txt')), '0. CLAUDE.md: абзац о 322; CHANGES-322.txt');
+      check(BASE || /grad322/.test(fs.readFileSync(path.join(ROOT, 'docs/CLAUDE-full.md'), 'utf8')) && fs.existsSync(path.join(ROOT, 'CHANGES-322.txt')), '0. CLAUDE.md: абзац о 322; CHANGES-322.txt');
       const strip = x => fs.existsSync(path.join(ROOT, x)) ? fs.readFileSync(path.join(ROOT, x), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '') : '';
       check(BASE || !/Math\.random/.test(strip('grad322.js')) && !/\(\?<[!=]/.test(strip('grad322.js')) && strip('grad322.js').length > 0, '0. grad322.js: без Math.random и lookbehind');
       const dir = fs.readFileSync(path.join(ROOT, 'director277-data.js'), 'utf8');

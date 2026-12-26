@@ -118,7 +118,7 @@ const near = (F, f, tol = 2) => Array.isArray(F) && Array.isArray(f) && F.length
     check(BASE || (+((D('tools/order_check.js').match(/crisis508:\s*(\d+)/)||[])[1]||0) >= 508), '0. order_check: LATE.crisis508');
     const src = BASE ? '' : ['crisis508.js', 'crisis508-win.js', 'crisis508-data.js'].map(f => D(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')).join('\n');
     check(BASE || src && !/Math\.random/.test(src) && !/^(let|var)\s/m.test(src) && !/\(\?<[!=]/.test(src), '0. без Math.random, верхних let/var и lookbehind');
-    check(BASE || /508/.test(D('CLAUDE.md').split('\n## ')[0]) && fs.existsSync(path.join(ROOT, 'CHANGES-508.txt')) && /verify508_crisis/.test(D('docs/handoff/release-suite.sh')), '0. CLAUDE.md, CHANGES-508.txt, release-suite');
+    check(BASE || /508/.test(D('docs/CLAUDE-full.md').split('\n## ')[0]) && fs.existsSync(path.join(ROOT, 'CHANGES-508.txt')) && /verify508_crisis/.test(D('docs/handoff/release-suite.sh')), '0. CLAUDE.md, CHANGES-508.txt, release-suite');
     check(BASE || /\['508',/.test(D('ui453-data.js')), '0. строка «Что нового» 508');
   }
   const browser = await chromium.launch();

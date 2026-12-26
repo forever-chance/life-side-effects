@@ -73,7 +73,7 @@ async function page(browser, { country = 'de', gender = 'f' } = {}) {
       check(/LIVE_DATA = \{[^}]*'fixes27592-data\.js'/.test(D('tools/text_audit.py')), '0. fixes27592-data.js — в LIVE_DATA text_audit');
       const src = D('fixes27592.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(!/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src), '0. новый код случайных чисел игры не бросает, без lookbehind');
-      check(/275\.92/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-275.92.txt')), '0. CLAUDE.md и CHANGES-275.92.txt');
+      check(/275\.92/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-275.92.txt')), '0. CLAUDE.md и CHANGES-275.92.txt');
       check(fs.existsSync(path.join(ROOT, 'CHANGES-275.91.txt')) && /Пиноккио/.test(D('CHANGES-275.91.txt')), '4.P3-4 CHANGES-275.91.txt заведён');
       check(!/OLD_REF \|\| 'origin\/main'/.test(D('tools/verify27574_saves.js')), '1.P3-2 verify27574_saves: откат по умолчанию — закреплённая прежняя сборка, не origin/main');
       const v327 = D('tools/verify327_cinema.js');

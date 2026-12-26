@@ -69,7 +69,7 @@ const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCa
     check(require('./lib/ver454').cache(rd('offline-worker.js') || '', 446), '0. кэш life-offline-317.446 или новее');
     const look = game.filter(f => /\(\?<[=!]/.test(rd(f) || ''));
     check(!look.length, '0. правленые файлы — без lookbehind', look);
-    const claude = rd('CLAUDE.md') || '';
+    const claude = rd('docs/CLAUDE-full.md') || '';
     check(/573 «Монголия, К0 и Д1»/.test(claude.split('\n## ')[0]) && /Монголия, основа с 573/.test(claude), '0. CLAUDE.md: сборка 573 и раздел «Монголия, основа»');
     check(!!rd('CHANGES-573.txt'), '0. CHANGES-573.txt');
     const ta = BASE ? { ok: false, out: '' } : sh('python3 tools/text_audit.py');

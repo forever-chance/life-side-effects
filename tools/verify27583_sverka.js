@@ -108,7 +108,7 @@ async function page(browser, { country = 'es', seed = 27579, age = '18', gender 
       check(BASE || /LIVE_DATA = \{[^}]*'fixes27583-data\.js'/.test(ta) && /MARKUP_FILES = \{[^}]*'fixes27583-data\.js'/.test(ta), '0. fixes27583-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
       const src = BASE ? '' : fs.readFileSync(path.join(ROOT, 'fixes27583.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random/.test(src) && !/\(\?<[!=]/.test(src), '0. новый код случайных чисел игры не тратит, без lookbehind');
-      check(BASE || /fixes27583/.test(fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8')) && /275\.83/.test(fs.readFileSync(path.join(ROOT, 'CHANGES-275.txt'), 'utf8')), '0. CLAUDE.md и CHANGES-275.txt');
+      check(BASE || /fixes27583/.test(fs.readFileSync(path.join(ROOT, 'docs/CLAUDE-full.md'), 'utf8')) && /275\.83/.test(fs.readFileSync(path.join(ROOT, 'CHANGES-275.txt'), 'utf8')), '0. CLAUDE.md и CHANGES-275.txt');
       // Тексты (данные 275.78–275.82).
       const D = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
       check(!/по решению \{W\}/.test(D('fixes27581-data.js')) && !/выходные через одни/.test(D('fixes27581-data.js')), '0. тексты 275.81: «по договорённости», «каждые вторые выходные»');

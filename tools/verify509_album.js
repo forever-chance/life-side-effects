@@ -89,7 +89,7 @@ async function page(browser, { country = 'de', seed = 509, gender = 'm', on = tr
       check(BASE || /LIVE_DATA = \{[^}]*'album509-data\.js'/.test(ta) && /MARKUP_FILES = \{[^}]*'album509-data\.js'/.test(ta), '0. text_audit: album509-data.js в LIVE_DATA и MARKUP_FILES');
       const code = BASE ? '' : D('album509.js');
       check(BASE || !/Math\.random\s*\(/.test(code.replace(/\/\/.*$/gm, '')) && !/^(let|var) /m.test(code), '0. без Math.random и верхних let/var');
-      check(BASE || /album509/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-509.txt')), '0. CLAUDE.md и CHANGES-509.txt');
+      check(BASE || /album509/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-509.txt')), '0. CLAUDE.md и CHANGES-509.txt');
     }
     if (want(1)) {
       const run = async base => {

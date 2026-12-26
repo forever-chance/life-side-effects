@@ -109,7 +109,7 @@ async function page(browser, { country = 'de', seed = 343, gender = 'f', on = tr
       const src = BASE ? '' : D('practice343.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src) && !/\(\?<[!=]/.test(D('practice343-data.js')), '0. новый код случайных чисел игры не бросает, без lookbehind');
       check(BASE || /delete F\.practice343/.test(src), '0. продолжение 274 снимает s.practice343');
-      check(BASE || /practice343/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-343.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/practice/plan-343.md')), '0. CLAUDE.md, CHANGES-343.txt, plan-343.md');
+      check(BASE || /practice343/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-343.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/practice/plan-343.md')), '0. CLAUDE.md, CHANGES-343.txt, plan-343.md');
       const data = BASE ? null : eval(D('practice343-data.js').replace(/^'use strict';/, '') + ';({C:practice343Country,P:practice343Profs})');
       const ccs = require('./lib/countries').ALL.slice() /* 357: реестр — готовые страны */;
       check(BASE || ccs.every(cc => data.C[cc] && data.C[cc].n && data.C[cc].r >= 0 && data.C[cc].r < .5 && /^[ABC]$/.test(data.C[cc].c) && data.C[cc].src), '0. practice343Country — все 25 стран: статус, ставка, уверенность, источник');

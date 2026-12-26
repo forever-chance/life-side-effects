@@ -103,7 +103,7 @@ async function page(browser, { country = 'de', seed = 321, age = '18', gender = 
       check(BASE || ['prof321-data.js', 'prof321.js'].every(x => off.includes(x)) && JSON.stringify(off) === raw && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: файлы 321, одна строка, по алфавиту');
       check(BASE || /life-offline-317\.(5[5-9]|[6-9]\d|1\d\d|[2-9]\d\d)|life-offline-3[2-9]\d/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. имя кэша поднято (317.55 или новее)');
       check(BASE || /'prof321-data\.js'/.test(fs.readFileSync(path.join(ROOT, 'tools/text_audit.py'), 'utf8')), '0. тексты 321 — в LIVE_DATA text_audit');
-      const md = fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8');
+      const md = fs.readFileSync(path.join(ROOT, 'docs/CLAUDE-full.md'), 'utf8');
       check(BASE || /prof321/.test(md) && fs.existsSync(path.join(ROOT, 'CHANGES-321.txt')), '0. CLAUDE.md: абзац о 321; CHANGES-321.txt');
       const strip = x => fs.existsSync(path.join(ROOT, x)) ? fs.readFileSync(path.join(ROOT, x), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '') : '';
       check(BASE || !/Math\.random/.test(strip('prof321.js')) && !/\(\?<[!=]/.test(strip('prof321.js')) && strip('prof321.js').length > 0, '0. prof321.js: без Math.random и lookbehind');

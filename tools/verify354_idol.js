@@ -148,7 +148,7 @@ async function page(browser, { country = 'kr', seed = 354, gender = 'f', on = tr
     const src = BASE ? '' : D('idol354.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
     check(BASE || src && !/Math\.random\s*\(/.test(src.replace(/Math\.random=function/g, '')) && !/\(\?<[!=]/.test(src) && !/\(\?<[!=]/.test(D('idol354-data.js')), '0. новый код случайных чисел игры не бросает (свой генератор — calm354), без lookbehind');
     check(BASE || /delete F\.idol/.test(src) && /carry354\(F,O,R\)/.test(src), '0. продолжение 274 снимает s.idol');
-    check(BASE || /354/.test(D('CLAUDE.md')) && /idol354/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-354.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/idol/texts-354.md')), '0. CLAUDE.md, CHANGES-354.txt, docs/plans/idol/texts-354.md');
+    check(BASE || /354/.test(D('docs/CLAUDE-full.md')) && /idol354/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-354.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/idol/texts-354.md')), '0. CLAUDE.md, CHANGES-354.txt, docs/plans/idol/texts-354.md');
     check(BASE || /89\. КАРЬЕРА АЙДОЛА[\s\S]{0,4000}17\.12/.test(D('docs/handoff/owner-requests-2511.md')), '0. решения владелицы #89 (12.12, 17.12) — в owner-requests');
     const data = BASE ? null : eval(D('idol354-data.js').replace(/^'use strict';/, '') + ';({C:idol354Country,T:idol354T})');
     const ccs = require('./lib/countries').ALL.slice() /* 357: реестр — готовые страны */;

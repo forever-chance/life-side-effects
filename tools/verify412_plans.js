@@ -139,7 +139,7 @@ const fcOk = (r, tol = 2) => !!(r && r.F && r.F.every((f, i) => Math.abs(f.cash 
       check(BASE || /\['answer',\{fn:'plans412'\}\]/.test(D('director277-data.js')) && require('./lib/ver454').dv(INDEX0, 247), '0. запись — ответ (источник plans412), director277-data.js ?v поднят');
       check(BASE || /\['plans412','Свои планы'\]/.test(D('fixes351-data.js')), '0. «Что изменилось» 351 — подпись «Свои планы»');
       check(BASE || /plans412: 412/.test(D('tools/order_check.js')), '0. order_check: LATE.plans412');
-      check(BASE || /plans412/.test(D('CLAUDE.md').split('\n## ')[0]) && /Свои планы II с 412/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-412.txt')), '0. CLAUDE.md (верхняя строка и раздел) и CHANGES-412.txt');
+      check(BASE || /plans412/.test(D('docs/CLAUDE-full.md').split('\n## ')[0]) && /Свои планы II с 412/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-412.txt')), '0. CLAUDE.md (верхняя строка и раздел) и CHANGES-412.txt');
       check(BASE || /verify412_plans/.test(D('docs/handoff/release-suite.sh')), '0. release-suite: verify412_plans');
     }
     // ---------- 1. без флага — побайтово ----------

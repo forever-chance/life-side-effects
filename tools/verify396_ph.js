@@ -31,7 +31,7 @@ const sh = (cmd, env = {}) => { try { return { ok: true, out: cp.execSync(cmd, {
     const ix = INDEX || '';
     check(/countries-registry\.js\?v=(39[6-9]|[45]\d\d)/.test(ix) && /country357-data\.js\?v=(39[6-9]|[45]\d\d)/.test(ix), '0. ?v=396 у countries-registry.js и country357-data.js');
     check(/life-offline-317\.(22[3-9]|2[3-9]\d|[3-9]\d\d)'/.test(rd('offline-worker.js') || ''), '0. кэш life-offline-317.223 или новее');
-    const claude = rd('CLAUDE.md') || '';
+    const claude = rd('docs/CLAUDE-full.md') || '';
     check(/396 «Филиппины, К0»/.test(claude.split('\n## ')[0]) && /Филиппины, К0 с 396/.test(claude), '0. CLAUDE.md: сборка 396 и раздел «Филиппины, К0»');
     check(!!rd('CHANGES-396.txt'), '0. CHANGES-396.txt');
     const docs = ['research.md', 'facts.json', 'template.json'].filter(f => !rd('docs/countries/ph/' + f));

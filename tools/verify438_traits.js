@@ -41,7 +41,7 @@ const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok
     const raw = D('offline-assets.json'), assets = JSON.parse(raw);
     check(assets.includes('fixes438.js') && assets.includes('fixes438-data.js') && JSON.stringify([...assets].sort()) === raw, '0. offline-assets.json: оба файла, по алфавиту');
     check(+((D('launch414-data.js').match(/build414=\{name:'(\d+)'/) || [])[1] || 0) >= 438, '0. build414 — 438 и новее');
-    const top = D('CLAUDE.md').split('\n## ')[0];
+    const top = D('docs/CLAUDE-full.md').split('\n## ')[0];
     check(/(Текущая сборка —|до неё) 438 «Черты, которые молчат/.test(top) && /до неё 436 «Общий помощник шанса/.test(top), '0. CLAUDE.md: верхняя строка — 438 в цепочке, 436 после');
     check(fs.existsSync(path.join(ROOT, 'CHANGES-438.txt')), '0. CHANGES-438.txt');
     check(/'fixes438-data\.js'/.test(D('tools/text_audit.py')), '0. fixes438-data.js — в LIVE_DATA и MARKUP_FILES text_audit');

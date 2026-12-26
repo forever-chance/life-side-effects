@@ -112,7 +112,7 @@ const ADD_TASK = () => {
     check(BASE || /fixes428\.js\?v=428/.test(INDEX0) && /fixes428-data\.js\?v=428/.test(INDEX0), '0. ?v=428 у своих файлов');
     let audit = ''; try { audit = require('child_process').execSync('python3 tools/text_audit.py', { cwd: ROOT, encoding: 'utf8' }); } catch (e) { audit = String(e.stdout || e); }
     check(BASE || !/fixes428/.test(audit), '0. text_audit: по fixes428 — 0', (audit.match(/.*fixes428.*/g) || []).slice(0, 4));
-    check(BASE || /428 «Работа: хвосты»/.test(D('CLAUDE.md').split('\n## ')[0]) && /Работа: хвосты с 428/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-428.txt')) && /verify428_work/.test(D('docs/handoff/release-suite.sh')), '0. CLAUDE.md (наверху и раздел), CHANGES-428.txt, release-suite');
+    check(BASE || /428 «Работа: хвосты»/.test(D('docs/CLAUDE-full.md').split('\n## ')[0]) && /Работа: хвосты с 428/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-428.txt')) && /verify428_work/.test(D('docs/handoff/release-suite.sh')), '0. CLAUDE.md (наверху и раздел), CHANGES-428.txt, release-suite');
   }
 
   const browser = [1, 2, 3, 4, 5, 6, 7, 8].some(want) ? await chromium.launch() : null;

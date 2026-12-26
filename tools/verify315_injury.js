@@ -133,7 +133,7 @@ async function page(browser, { seed = 315, country = 'nl', gender = 'f', age = '
     check(!lb.length && files.every(f => fs.existsSync(path.join(ROOT, f))), '0. файлы есть, без lookbehind', lb);
     const src = fs.existsSync(path.join(ROOT, 'injury315.js')) ? fs.readFileSync(path.join(ROOT, 'injury315.js'), 'utf8').replace(/Math\.random=function|const keep=Math\.random|Math\.random!==keep\)Math\.random=keep/g, '') : '';
     check(src && !/Math\.random|Date\.now|[^a-zA-Z0-9]chance\(|[^a-zA-Z0-9]pick\(|[^a-zA-Z0-9]rnd\(/.test(src) && /h2752\(/.test(src), '0. injury315.js не зовёт случайные числа и часы (кроме подмены в calm315)');
-    check(/injury315/.test(fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8')), '0. CLAUDE.md: абзац о 315');
+    check(/injury315/.test(fs.readFileSync(path.join(ROOT, 'docs/CLAUDE-full.md'), 'utf8')), '0. CLAUDE.md: абзац о 315');
     check(fs.existsSync(path.join(ROOT, 'CHANGES-315.txt')), '0. CHANGES-315.txt');
     const dir = fs.readFileSync(path.join(ROOT, 'director277-data.js'), 'utf8');
     check(/career315:'answer'/.test(dir) && /stage315:12/.test(dir) && /'Сцена позади'/.test(dir) && /'Травма на репетиции'/.test(dir) && /'Травма осталась'/.test(dir), '0. классы окна, записей и мыслей — строками в director277-data.js');

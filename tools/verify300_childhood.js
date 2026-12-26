@@ -136,7 +136,7 @@ async function page(browser, { seed = 300, country = 'nl', gender = 'f', viewpor
     check(/life-offline-(299|30\d|3[1-9]\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. кэш life-offline-300 (или новее)');
     const lb = ['childhood300.js', 'childhood300-data.js', 'childhood300-win.js', 'director277-data.js'].filter(f => /\(\?<[!=]/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')));
     check(!lb.length, '0. без lookbehind', lb);
-    const md = fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8');
+    const md = fs.readFileSync(path.join(ROOT, 'docs/CLAUDE-full.md'), 'utf8');
     check(/childhood300/.test(md) && /(Текущая сборка —|до неё) 300/.test(md) /* 299 вышла после 300 */, '0. CLAUDE.md: абзац о 300 и шапка');
     check(fs.existsSync(path.join(ROOT, 'CHANGES-300.txt')), '0. CHANGES-300.txt');
     check(/childhood300-data\.js/.test(fs.readFileSync(path.join(ROOT, 'tools/text_audit.py'), 'utf8')), '0. text_audit.py: childhood300-data.js в LIVE_DATA');

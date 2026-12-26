@@ -122,7 +122,7 @@ async function page(browser, { country = 'de', seed = 368, gender = 'f', index =
       check(BASE || NEW.every(id => P290.profs[id] && !P290.profs[id].later) && P290.profs.principal.x && P290.profs.principal.x.years === 5, '0. словарь 290: новые — в игре, у директора стаж 5 лет');
       const src = BASE ? '' : D('prof368.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src) && !/\(\?<[!=]/.test(D('prof368-data.js')), '0. новый код случайных чисел игры не бросает, без lookbehind');
-      check(BASE || /368/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-368.txt')), '0. CLAUDE.md, CHANGES-368.txt');
+      check(BASE || /368/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-368.txt')), '0. CLAUDE.md, CHANGES-368.txt');
       const data = BASE ? null : eval(D('prof368-data.js').replace(/^'use strict';/, '') + ';({P:prof368Profs,L:prof368Ladder,O:prof368Org})');
       check(BASE || JSON.stringify(data.P.map(r => r[0])) === JSON.stringify(NEW), '0. prof368Profs — ровно 7 профессий «позже» педагогики', data && data.P.map(r => r[0]));
       check(BASE || NEW.every(id => data.L[id] && data.O[id]), '0. у каждой — лестница и работодатель');

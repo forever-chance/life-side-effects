@@ -86,7 +86,7 @@ const close = () => { for (let i = 0; i < 6 && $('#modal').open; i++) closeModal
     const v = Object.fromEntries(scripts);
     check(v['pets475.js'] === '475' && v['pets475-data.js'] === '475' && v['pets475-win.js'] === '475', '0. ?v=475', v);
     check(/pendingClass277\.old475/.test(D('director277-data.js')) && /fn:'pets475s'/.test(D('director277-data.js')), '0. director277-data: окно и записи 475');
-    check(/(Текущая сборка —|до неё) 475 «Питомцы II»/.test(D('CLAUDE.md').split('\n## ')[0]), '0. CLAUDE.md: сборка 475 наверху');
+    check(/(Текущая сборка —|до неё) 475 «Питомцы II»/.test(D('docs/CLAUDE-full.md').split('\n## ')[0]), '0. CLAUDE.md: сборка 475 наверху');
     check(fs.existsSync(path.join(ROOT, 'CHANGES-475.txt')), '0. CHANGES-475.txt');
     check(/pets475-data\.js/.test(D('tools/text_audit.py')), '0. тексты 475 в text_audit');
     check(/build414=\{name:'(4[7-9]\d|[5-9]\d\d)'/.test(D('launch414-data.js')), '0. build414 — 475 и новее');

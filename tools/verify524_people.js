@@ -108,7 +108,7 @@ const { execFileSync } = require('child_process');
       check(!/Math\.random\(\)/.test(c), '0. people524.js сам Math.random не зовёт (кроме копии parentAnnualOutcome143 — тот же бросок)'); }
     check(+((/people524:\s*(\d+)/.exec(fs.readFileSync(path.join(ROOT, 'tools/order_check.js'), 'utf8'))||[])[1]||0) >= 524, '0. LATE.people524 не меньше 524');
     check(/LIVE_DATA = \{[^}]*'people524-data\.js'/.test(fs.readFileSync(path.join(ROOT, 'tools/text_audit.py'), 'utf8')), '0. people524-data.js — в LIVE_DATA');
-    check(/(Текущая сборка —|до неё) 524/.test(fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8').split('\n## ')[0]), '0. CLAUDE.md: 524 в верхней строке');
+    check(/(Текущая сборка —|до неё) 524/.test(fs.readFileSync(path.join(ROOT, 'docs/CLAUDE-full.md'), 'utf8').split('\n## ')[0]), '0. CLAUDE.md: 524 в верхней строке');
     { // pao524 — копия parentAnnualOutcome143 из events54.js с множителем F: при F=1 текст функции тот же
       const strip = t => t.replace(/\s+/g, '').replace(/\*F/g, '').replace(/[()]/g, '');
       const orig = fs.readFileSync(path.join(ROOT, 'events54.js'), 'utf8').match(/function parentAnnualOutcome143\(p\)\{[^]*?\n\}\n/)[0].replace('function parentAnnualOutcome143(p)', '');

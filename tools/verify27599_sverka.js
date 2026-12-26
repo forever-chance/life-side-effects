@@ -135,7 +135,7 @@ async function page(browser, { country = 'es', seed = 1717, age = '18', gender =
       check(['fixes351.js', 'fixes351-data.js', 'fixes353.js', 'fixes353-data.js', 'idol354.js', 'idol354-data.js', 'fixes350.js', 'followups352-data.js', 'windows273.js', 'display269.js', 'fixes27310.js', 'fixes27310-data.js'].every(x => new RegExp(x.replace(/\./g, '\\.') + '\\?v=(27599|3[5-9]\\d|[4-9]\\d\\d)\\b').test(INDEX0)), '0. ?v=27599 у правленых файлов');
       const src = D('fixes27599.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(!/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src) && !/^(let|var)\s/m.test(src), '0. новый код случайных чисел игры не бросает, без lookbehind и верхних let/var');
-      check(/Сверка №19 с 275\.99/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-275.99.txt')), '0. CLAUDE.md и CHANGES-275.99.txt');
+      check(/Сверка №19 с 275\.99/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-275.99.txt')), '0. CLAUDE.md и CHANGES-275.99.txt');
       check(!fs.existsSync(path.join(ROOT, 'atkc.out')) && !fs.existsSync(path.join(ROOT, 'atke.out')), '0. atkc.out и atke.out убраны из репозитория');
       const rs = D('docs/handoff/release-suite.sh');
       check(['verify350_background', 'verify351_changes', 'verify352_followups', 'verify354_idol', 'verify27599_sverka'].every(x => rs.includes('tools/' + x + '.js')), '0. release-suite: 350, 351, 352, 354 и 275.99');

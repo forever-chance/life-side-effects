@@ -133,7 +133,7 @@ const IDS = ['E0120', 'E0121', 'E0122', 'E0123', 'E0124', 'E0125', 'E0126', 'E01
       check(BASE || require('./lib/ver454').cache(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8'), 359), '0. кэш 317.359 и новее');
       const src = BASE ? '' : fs.readFileSync(path.join(ROOT, 'events500.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random/.test(src) && !/\(\?<[!=]/.test(src) && !/^(let|var) /m.test(src), '0. без Math.random, lookbehind и верхних let/var');
-      const md = fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8');
+      const md = fs.readFileSync(path.join(ROOT, 'docs/CLAUDE-full.md'), 'utf8');
       check(BASE || /События профессий с 500/.test(md) && fs.existsSync(path.join(ROOT, 'CHANGES-500.txt')), '0. CLAUDE.md и CHANGES-500.txt');
     }
 

@@ -130,7 +130,7 @@ const PREP = () => {
       const src = BASE ? '' : D('mirror324.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src), '0. новый код случайных чисел игры не бросает, без lookbehind');
       check(BASE || /delete F\.mirror324/.test(src), '0. продолжение 274 снимает s.mirror324');
-      check(BASE || /mirror324/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-324.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/mirror/scenes-324.md')) && fs.existsSync(path.join(ROOT, 'docs/plans/mirror/texts-324.md')), '0. CLAUDE.md, CHANGES-324.txt, scenes-324.md, texts-324.md');
+      check(BASE || /mirror324/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-324.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/mirror/scenes-324.md')) && fs.existsSync(path.join(ROOT, 'docs/plans/mirror/texts-324.md')), '0. CLAUDE.md, CHANGES-324.txt, scenes-324.md, texts-324.md');
     }
 
     // ---------- 1–4, 8. Герой-ребёнок: родитель решает ----------

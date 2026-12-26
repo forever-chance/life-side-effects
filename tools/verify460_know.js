@@ -118,7 +118,7 @@ const PREP = () => {
     const src = BASE ? '' : ['know460.js', 'know460-data.js'].map(f => D(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')).join('\n');
     check(BASE || src && !/Math\.random/.test(src) && !/^(let|var)\s/m.test(src) && !/\(\?<[!=]/.test(src), '0. без Math.random, верхних let/var и lookbehind');
     check(BASE || /delete F\.know460/.test(D('know460.js')), '0. продолжение 274 снимает s.know460');
-    check(BASE || /460/.test(D('CLAUDE.md').split('\n## ')[0]) && fs.existsSync(path.join(ROOT, 'CHANGES-460.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/people/texts-460.md')) && /'460'/.test(D('ui453-data.js')), '0. CLAUDE.md, CHANGES-460.txt, тексты, «Что нового»');
+    check(BASE || /460/.test(D('docs/CLAUDE-full.md').split('\n## ')[0]) && fs.existsSync(path.join(ROOT, 'CHANGES-460.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/people/texts-460.md')) && /'460'/.test(D('ui453-data.js')), '0. CLAUDE.md, CHANGES-460.txt, тексты, «Что нового»');
   }
 
   const browser = await chromium.launch();

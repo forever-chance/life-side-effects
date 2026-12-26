@@ -145,7 +145,7 @@ function SETUP() {
       check(BASE || /delete F\.turn379/.test(src), '0. продолжение 274 снимает s.turn379');
       const dd = D('director277-data.js');
       check(BASE || /pendingClass277\.turn379='answer'/.test(dd) && /\['important',\{fn:'turn379'\}\]/.test(dd) && /thought277\.own\.turn379/.test(dd) && /freqTable277\.turn379/.test(dd) && require('./lib/ver454').dv(INDEX0, 149), '0. классы окна, записей, мысли и частоты — director277-data.js (?v=317.149)');
-      check(BASE || /turn379/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-379.txt')) && /verify379_turn/.test(D('docs/handoff/release-suite.sh')), '0. CLAUDE.md, CHANGES-379.txt, release-suite');
+      check(BASE || /turn379/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-379.txt')) && /verify379_turn/.test(D('docs/handoff/release-suite.sh')), '0. CLAUDE.md, CHANGES-379.txt, release-suite');
     }
 
     if (want(1)) {

@@ -109,7 +109,7 @@ const NAMES = ['fixes431.js', 'fixes431-data.js'];
       check(BASE || +b[1] >= 431 && +b[2] >= 271, '0. build414 — 431 и новее', b.slice(1));
       const src = BASE ? '' : fs.readFileSync(path.join(ROOT, 'fixes431.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random/.test(src) && !/\(\?<[!=]/.test(src) && !/^(let|var) /m.test(src), '0. без Math.random, lookbehind и верхних let/var');
-      const md = fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8');
+      const md = fs.readFileSync(path.join(ROOT, 'docs/CLAUDE-full.md'), 'utf8');
       check(BASE || /Родня и отношения: хвосты с 431/.test(md) && fs.existsSync(path.join(ROOT, 'CHANGES-431.txt')), '0. CLAUDE.md и CHANGES-431.txt');
     }
 

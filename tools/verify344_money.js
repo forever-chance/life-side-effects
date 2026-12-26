@@ -111,7 +111,7 @@ async function page(browser, { country = 'es', seed = 344, gender = 'f', flag = 
       check(!BASE && ['LIVE_DATA', 'MARKUP_FILES'].every(n => new RegExp(n + " = \\{[^}]*'money344-data\\.js'").test(ta)), '0. money344-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
       const src = BASE ? '' : D('money344.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(!BASE && !/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src) && /delete F\.money344/.test(src), '0. без Math.random и lookbehind; продолжение 274 снимает s.money344');
-      check(!BASE && /money344/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-344.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/money/plan-344.md')), '0. CLAUDE.md, CHANGES-344.txt, plan-344.md');
+      check(!BASE && /money344/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-344.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/money/plan-344.md')), '0. CLAUDE.md, CHANGES-344.txt, plan-344.md');
       const tab = BASE ? {} : (() => { try { return new Function(D('money344-data.js') + ';return money344Country;')(); } catch (e) { return {}; } })();
       const ALL = require('./lib/countries').ALL.slice() /* 357: реестр — готовые страны */;
       check(!BASE && ALL.every(cc => tab[cc] && [0, 1].includes(tab[cc].rent) && tab[cc].prem > 0 && /^[ABC]$/.test(tab[cc].c) && tab[cc].src), '0. money344Country — все 25 стран с rent, prem, c, src');

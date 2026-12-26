@@ -116,7 +116,7 @@ async function page(browser, { country = 'ru', seed = 459, gender = 'f', on = tr
     check(BASE || /rel459:\s*459/.test(D('tools/order_check.js')), '0. order_check: LATE.rel459');
     const src = BASE ? '' : ['rel459.js', 'rel459-win.js', 'rel459-data.js'].map(f => D(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/Math\.random = (keep|function)/g, '')).join('\n');
     check(BASE || src && !/Math\.random\(\)/.test(src) && !/^(let|var)\s/m.test(src) && !/\(\?<[!=]/.test(src), '0. без вызовов Math.random, верхних let/var и lookbehind');
-    check(BASE || /459/.test(D('CLAUDE.md').split('\n## ')[0]) && fs.existsSync(path.join(ROOT, 'CHANGES-459.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/people/texts-459.md')) && /'459'/.test(D('ui453-data.js')), '0. CLAUDE.md, CHANGES-459.txt, тексты, «Что нового»');
+    check(BASE || /459/.test(D('docs/CLAUDE-full.md').split('\n## ')[0]) && fs.existsSync(path.join(ROOT, 'CHANGES-459.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/people/texts-459.md')) && /'459'/.test(D('ui453-data.js')), '0. CLAUDE.md, CHANGES-459.txt, тексты, «Что нового»');
   }
 
   const browser = await chromium.launch();

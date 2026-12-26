@@ -59,7 +59,7 @@ const LEFT = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCat
     check(/life-offline-317\.(13[6-9]|1[4-9]\d|[2-9]\d\d)'/.test(rd('offline-worker.js') || ''), '0. кэш life-offline-317.136 или новее');
     const look = game.filter(f => /\(\?<[=!]/.test(rd(f) || ''));
     check(!look.length, '0. правленые файлы — без lookbehind', look);
-    const claude = rd('CLAUDE.md') || '';
+    const claude = rd('docs/CLAUDE-full.md') || '';
     check(/370 «Кения, Д2»/.test(claude.split('\n## ')[0] /* 380: весь верхний абзац — цепочка «до неё» растёт */) && /Кения, Д2 с 370/.test(claude), '0. CLAUDE.md: сборка 370 наверху и раздел «Кения, Д2»');
     check(!!rd('CHANGES-370.txt'), '0. CHANGES-370.txt');
     check(/verify370_ke/.test(rd('docs/handoff/release-suite.sh') || ''), '0. release-suite: verify370_ke');

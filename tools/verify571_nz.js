@@ -58,7 +58,7 @@ const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCa
     check(V.cache(rd('offline-worker.js') || '', 444), '0. кэш life-offline-317.444 или новее');
     const look = game.filter(f => /\(\?<[=!]/.test(rd(f) || ''));
     check(!look.length, '0. правленые файлы — без lookbehind', look);
-    const claude = rd('CLAUDE.md') || '';
+    const claude = rd('docs/CLAUDE-full.md') || '';
     check(/571 «Новая Зеландия, К0 и Д1»/.test(claude.split('\n## ')[0]) && /Новая Зеландия, основа с 571/.test(claude), '0. CLAUDE.md: сборка 571 и раздел «Новая Зеландия, основа»');
     check(!!rd('CHANGES-571.txt'), '0. CHANGES-571.txt');
     const ta = BASE ? { ok: false, out: '' } : sh('python3 tools/text_audit.py');

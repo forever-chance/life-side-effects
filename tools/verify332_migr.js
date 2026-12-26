@@ -117,7 +117,7 @@ const R8 = () => {
       check(BASE || /LIVE_DATA = \{[^}]*'migr332-data\.js'/.test(ta) && /MARKUP_FILES = \{[^}]*'migr332-data\.js'/.test(ta), '0. migr332-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
       const src = BASE ? '' : (D('migr332.js') + D('migr332-data.js')).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src), '0. новый код случайных чисел игры не бросает, без lookbehind');
-      check(BASE || /migr332/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-332.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/migrants/texts-332.md')), '0. CLAUDE.md, CHANGES-332.txt, docs/plans/migrants/texts-332.md');
+      check(BASE || /migr332/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-332.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/migrants/texts-332.md')), '0. CLAUDE.md, CHANGES-332.txt, docs/plans/migrants/texts-332.md');
     }
 
     // ---------- 1–3, 5–8: взрослая жизнь в Германии ----------

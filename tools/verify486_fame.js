@@ -127,7 +127,7 @@ async function helpers(pg) {
       check(BASE || /fn:'fame486'/.test(D('director277-data.js')) && /fame486-data\.js/.test(D('tools/text_audit.py')) && /fame486: 486/.test(D('tools/order_check.js')), '0. director277-data, text_audit, order_check');
       const src = BASE ? '' : D('fame486.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random/.test(src) && !/\(\?<[!=]/.test(src) && !/^(let|var) /m.test(src), '0. без Math.random, lookbehind и верхних let/var');
-      check(BASE || /Известность не только у творцов с 486/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-486.txt')), '0. CLAUDE.md, CHANGES-486.txt');
+      check(BASE || /Известность не только у творцов с 486/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-486.txt')), '0. CLAUDE.md, CHANGES-486.txt');
     }
 
     // ---------- 1. Без флага — побайтово ----------

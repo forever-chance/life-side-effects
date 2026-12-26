@@ -107,7 +107,7 @@ async function page(browser, { country = 'de', seed = 499, age = '18', gender = 
     check(/dogs499: (499|5\d\d)\b/.test(oc) && /adopt499: (499|5\d\d)\b/.test(oc), '0. LATE.dogs499 и LATE.adopt499 — не меньше 499');
     const dd = fs.readFileSync(path.join(ROOT, 'director277-data.js'), 'utf8');
     check(/fn:'dog499'/.test(dd) && /fn:'adopt499'/.test(dd) && /pendingClass277\.adopt499='answer'/.test(dd), '0. записи и окно 499 — строками в director277-data.js');
-    check(/(Текущая сборка —|до неё) 499/.test(fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8').split('\n## ')[0]), '0. 499 в верхней строке CLAUDE.md');
+    check(/(Текущая сборка —|до неё) 499/.test(fs.readFileSync(path.join(ROOT, 'docs/CLAUDE-full.md'), 'utf8').split('\n## ')[0]), '0. 499 в верхней строке CLAUDE.md');
     check(/\['499',/.test(fs.readFileSync(path.join(ROOT, 'ui453-data.js'), 'utf8')), '0. строка 499 в whatsNew453');
   }
   const browser = await chromium.launch();

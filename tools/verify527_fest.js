@@ -117,7 +117,7 @@ async function page(browser, { country = 'ru', seed = 527, gender = 'f', on = tr
     const known = require('./lib/countries.js').KNOWN || require('./lib/countries.js').ALL;
     const badRow = r => !Array.isArray(r) || !r[0] || !(typeof r[1] === 'number' && r[1] >= 0 && r[1] <= 11 || ['eid', 'kurb', 'cny'].includes(r[1])) || !/^[ABC]$/.test(r[2]) || !String(r[3]).split(' ').filter(Boolean).every(c => c === '*' || known.includes(c));
     check(BASE || [...all].every(o => rows[o] && !badRow(rows[o])), '0. fest527Origin — все происхождения игры, месяц и уверенность', [...all].filter(o => !rows[o] || badRow(rows[o])));
-    check(BASE || /(Текущая сборка —|до неё) 527/.test(D('CLAUDE.md').split('\n## ')[0]) && /Праздники мигрантской семьи с 527/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-527.txt')), '0. CLAUDE.md, CHANGES-527.txt');
+    check(BASE || /(Текущая сборка —|до неё) 527/.test(D('docs/CLAUDE-full.md').split('\n## ')[0]) && /Праздники мигрантской семьи с 527/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-527.txt')), '0. CLAUDE.md, CHANGES-527.txt');
   }
 
   const browser = await chromium.launch();

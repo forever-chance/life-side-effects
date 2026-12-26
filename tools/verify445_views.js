@@ -92,7 +92,7 @@ async function page(browser, { country = 'ru', seed = 445, gender = 'm', on = tr
     check(BASE || /views445:\s*445/.test(D('tools/order_check.js')), '0. order_check: LATE.views445');
     const src = BASE ? '' : ['views445.js', 'views445-win.js', 'views445-data.js'].map(f => D(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/Math\.random = (keep|function)/g, '')).join('\n');
     check(BASE || src && !/Math\.random\(\)/.test(src) && !/^(let|var)\s/m.test(src) && !/\(\?<[!=]/.test(src), '0. без вызовов Math.random, верхних let/var и lookbehind');
-    check(BASE || /445/.test(D('CLAUDE.md').split('\n## ')[0]) && fs.existsSync(path.join(ROOT, 'CHANGES-445.txt')) && /verify445_views/.test(D('docs/handoff/release-suite.sh')) && fs.existsSync(path.join(ROOT, 'docs/plans/views/texts-445.md')), '0. CLAUDE.md, CHANGES-445.txt, release-suite, тексты');
+    check(BASE || /445/.test(D('docs/CLAUDE-full.md').split('\n## ')[0]) && fs.existsSync(path.join(ROOT, 'CHANGES-445.txt')) && /verify445_views/.test(D('docs/handoff/release-suite.sh')) && fs.existsSync(path.join(ROOT, 'docs/plans/views/texts-445.md')), '0. CLAUDE.md, CHANGES-445.txt, release-suite, тексты');
   }
 
   const browser = await chromium.launch();

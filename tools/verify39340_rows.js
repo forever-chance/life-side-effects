@@ -115,7 +115,7 @@ async function windows(pg) {
     const src = BASE ? '' : D('oil39340.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
     check(!BASE && src && !/Math\.random/.test(src) && !/\(\?<[!=]/.test(src) && !/^(let|var) /m.test(src) && !/\bs\.[a-zA-Z_$]+\s*=[^=]/.test(src), '0. oil39340.js: без Math.random, lookbehind, верхних let/var и записи в s');
     check(!BASE && /@media \(min-width:761px\)/.test(D('oil39340.css')), '0. раскладка в ряд — только шире 760 px');
-    check(!BASE && fs.existsSync(path.join(ROOT, 'CHANGES-393.40.txt')) && /393\.40/.test(D('CLAUDE.md').split('\n## ')[0]), '0. CHANGES-393.40.txt и верхняя строка CLAUDE.md');
+    check(!BASE && fs.existsSync(path.join(ROOT, 'CHANGES-393.40.txt')) && /393\.40/.test(D('docs/CLAUDE-full.md').split('\n## ')[0]), '0. CHANGES-393.40.txt и верхняя строка CLAUDE.md');
   }
   const browser = await chromium.launch();
   try {

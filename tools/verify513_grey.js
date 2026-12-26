@@ -95,7 +95,7 @@ async function page(browser, { country = 'ru', seed = 512, gender = 'f', on = tr
     check(BASE || src && !/Math\.random\s*\(/.test(src.replace(/Math\.random\s*=\s*function/g, '')) && !/^(let|var) /m.test(src) && /delete F\.grey513/.test(src), '0. без Math.random и верхних let/var; продолжение 274 снимает s.grey513');
     const dd = D('director277-data.js');
     check(BASE || /pendingClass277\.grey513='answer'/.test(dd) && /\['must',\{fn:'grey513m'\}\]/.test(dd) && require('./lib/ver454').dv(INDEX0, 378), '0. классы в director277-data.js');
-    const cl = D('CLAUDE.md');
+    const cl = D('docs/CLAUDE-full.md');
     check(BASE || /513 «Серый заработок: последствия»/.test(cl.split('\n## ')[0]) && /Серый заработок: последствия с 513/.test(cl) && fs.existsSync(path.join(ROOT, 'CHANGES-513.txt')) && /\['513',/.test(D('ui453-data.js')), '0. CLAUDE.md, CHANGES-513.txt, «Что нового»');
     const out = require('child_process').spawnSync('python3', ['tools/text_audit.py'], { cwd: ROOT });
     check(out.status === 0 && !/grey513/.test(String(out.stdout)), '0. text_audit — выход 0, grey513 без замечаний');

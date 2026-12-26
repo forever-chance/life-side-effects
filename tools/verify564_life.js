@@ -108,7 +108,7 @@ async function page(browser, { on = true, base = false } = {}) {
     const ver = require('./lib/ver454');
     check(BASE || ver.cache(D('offline-worker.js'), 436), '0. кэш life-offline-317.436 или новее');
     const b414 = /const build414=\{name:'(\d+)',title:'([^']*)',cache:'317\.(\d+)'\}/.exec(D('launch414-data.js'));
-    check(BASE || b414 && (+b414[1] >= 564 || (n => { const top = (require('fs').readFileSync(require('path').join(__dirname, '..', 'CLAUDE.md'), 'utf8').match(/Текущая сборка — (\d+)[^;]*?выходит после (\d+)/) || []); return top[1] === n && +top[2] >= 564; })(b414[1])) /* 562: сборка с меньшим номером, вышедшая после — по верхней строке CLAUDE.md */ && /\['564','Пожизненное/.test(D('ui453-data.js')), '0. build414 — сборка 564 и новее, строка в whatsNew453', b414 && b414[0]);
+    check(BASE || b414 && (+b414[1] >= 564 || (n => { const top = (require('fs').readFileSync(require('path').join(__dirname, '..', 'docs/CLAUDE-full.md'), 'utf8').match(/Текущая сборка — (\d+)[^;]*?выходит после (\d+)/) || []); return top[1] === n && +top[2] >= 564; })(b414[1])) /* 562: сборка с меньшим номером, вышедшая после — по верхней строке CLAUDE.md */ && /\['564','Пожизненное/.test(D('ui453-data.js')), '0. build414 — сборка 564 и новее, строка в whatsNew453', b414 && b414[0]);
     check(BASE || /\['answer',\{fn:'life564'\}\]/.test(D('director277-data.js')) && ver.dv(INDEX0, 436), '0. director277-data.js: записи life564, ?v=317.436 или новее');
     const TA = D('tools/text_audit.py');
     check(BASE || /LIVE_DATA = \{[^}]*'life564-data\.js'/.test(TA) && /MARKUP_FILES = \{[^}]*'life564-data\.js'/.test(TA), '0. life564-data.js — в LIVE_DATA и MARKUP_FILES');
@@ -120,7 +120,7 @@ async function page(browser, { on = true, base = false } = {}) {
       const ALL = require('./lib/countries.js').ALL, miss = ALL.filter(cc => !C.cfg564.rcc[cc]);
       check(!miss.length && ALL.every(cc => /^[ABC]$/.test(C.cfg564.rcc[cc].c) && C.cfg564.rcc[cc].src), '0. пересмотр пожизненного — строка у каждой страны реестра', miss);
     }
-    check(BASE || /Пожизненное и продолжение за заключённого с 564/.test(D('CLAUDE.md')) && /(Текущая сборка — |до неё )564/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-564.txt')), '0. CLAUDE.md, CHANGES-564.txt');
+    check(BASE || /Пожизненное и продолжение за заключённого с 564/.test(D('docs/CLAUDE-full.md')) && /(Текущая сборка — |до неё )564/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-564.txt')), '0. CLAUDE.md, CHANGES-564.txt');
   }
 
   const browser = await chromium.launch();

@@ -74,7 +74,7 @@ async function page(browser, { seed = 27547, country = 'de', age = '18', gender 
       const m = /'life-offline-(3\d\d|[\d.]+)'/.exec(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8'));
       check(!!m && ver(m[1]) >= ver('275.47'), '0. кэш life-offline не ниже 275.47', m && m[1]);
       for (const f of ['fixes27547.js', 'fixes27547-data.js']) check(!/\(\?<[!=]/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')), '0. без lookbehind: ' + f);
-      check(/275\.47/.test(fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8')) && /fixes27547/.test(fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8')), '0. CLAUDE.md: абзац о 275.47');
+      check(/275\.47/.test(fs.readFileSync(path.join(ROOT, 'docs/CLAUDE-full.md'), 'utf8')) && /fixes27547/.test(fs.readFileSync(path.join(ROOT, 'docs/CLAUDE-full.md'), 'utf8')), '0. CLAUDE.md: абзац о 275.47');
       check(/^СБОРКА 275\.47/m.test(fs.readFileSync(path.join(ROOT, 'CHANGES-275.txt'), 'utf8')), '0. CHANGES-275.txt: раздел 275.47');
       check(/divorceAt27547/.test(fs.readFileSync(path.join(ROOT, 'social68.js'), 'utf8')), '0. social68.js: порог развода через divorceAt27547');
       check(/fixes27547-data\.js/.test(fs.readFileSync(path.join(ROOT, 'tools/text_audit.py'), 'utf8')), '0. text_audit.py: fixes27547-data.js в LIVE_DATA');

@@ -121,7 +121,7 @@ async function page(browser, { country = 'ru', seed = 502, gender = 'f', on = tr
     check(BASE || /idol502:\s*(50[2-9]|5[1-9]\d)\b/.test(D('tools/order_check.js')), '0. order_check: LATE.idol502');
     const src = BASE ? '' : D('idol502.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
     check(BASE || src && !/Math\.random/.test(src) && !/\(\?<[!=]/.test(src) && !/\(\?<[!=]/.test(D('idol502-data.js')) && !/^(let|var) /m.test(src), '0. новый код случайных чисел игры не бросает, без lookbehind и верхних let/var');
-    check(BASE || /idol502/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-502.txt')), '0. CLAUDE.md, CHANGES-502.txt');
+    check(BASE || /idol502/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-502.txt')), '0. CLAUDE.md, CHANGES-502.txt');
     const T = BASE ? null : eval(D('idol502-data.js').replace(/^'use strict';/, '') + ';idol502T');
     check(BASE || Object.keys(T.sc).length === 8 && Object.values(T.sc).every(v => v.t && v.x && v.b.length >= 2 && v.r.length >= 1 && v.th.length === 2), '0. 8 сцен: заголовок, текст, кнопки, записи, две мысли');
     // Откат: прежняя сборка без idol502*.js не ведёт сольный договор как группу и не трогает переезд (fixes27590-q.js).

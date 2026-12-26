@@ -130,7 +130,7 @@ const EXTRA = () => {
       check(BASE || /LIVE_DATA = \{[^}]*'wedding359-data\.js'/.test(ta) && /MARKUP_FILES = \{[^}]*'wedding359-data\.js'/.test(ta), '0. wedding359-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
       const src = BASE ? '' : ['wedding359.js', 'wedding359-win.js'].map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random/.test(src) && !/\(\?<[!=]/.test(src), '0. новый код случайных чисел игры не тратит, без lookbehind');
-      check(BASE || /wedding359/.test(fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8')) && fs.existsSync(path.join(ROOT, 'CHANGES-359.txt')) && /verify359_wedding/.test(fs.readFileSync(path.join(ROOT, 'docs/handoff/release-suite.sh'), 'utf8')) && fs.existsSync(path.join(ROOT, 'docs/plans/wedding/texts-359.md')), '0. CLAUDE.md, CHANGES-359.txt, release-suite.sh, тексты для владелицы');
+      check(BASE || /wedding359/.test(fs.readFileSync(path.join(ROOT, 'docs/CLAUDE-full.md'), 'utf8')) && fs.existsSync(path.join(ROOT, 'CHANGES-359.txt')) && /verify359_wedding/.test(fs.readFileSync(path.join(ROOT, 'docs/handoff/release-suite.sh'), 'utf8')) && fs.existsSync(path.join(ROOT, 'docs/plans/wedding/texts-359.md')), '0. CLAUDE.md, CHANGES-359.txt, release-suite.sh, тексты для владелицы');
       if (!BASE) {
         const c = {}; new Function('ctx', fs.readFileSync(path.join(ROOT, 'wedding359-data.js'), 'utf8') + ';ctx.W=wed359Country;ctx.D=wed359Def;')(c);
         const CC = require('./lib/countries').ALL.slice();

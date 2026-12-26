@@ -125,7 +125,7 @@ async function setup(browser, opt = {}) { const r = await page(browser, opt); aw
     check(/LIVE_DATA = \{[^}]*'trips477-data\.js'/.test(ta) && /MARKUP_FILES = \{[^}]*'trips477-data\.js'/.test(ta), '0. trips477-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
     check(/trips477: 477/.test(fs.readFileSync(path.join(ROOT, 'tools/order_check.js'), 'utf8')), '0. LATE.trips477 = 477');
     check(/fn:'trips477'/.test(fs.readFileSync(path.join(ROOT, 'director277-data.js'), 'utf8')), '0. записи 477 — строкой в director277-data.js');
-    check(/(Текущая сборка —|до неё) 477/.test(fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8').split('\n## ')[0]), '0. 477 в верхней строке CLAUDE.md');
+    check(/(Текущая сборка —|до неё) 477/.test(fs.readFileSync(path.join(ROOT, 'docs/CLAUDE-full.md'), 'utf8').split('\n## ')[0]), '0. 477 в верхней строке CLAUDE.md');
     check(fs.existsSync(path.join(ROOT, 'docs/plans/trips/texts-477.md')), '0. копия текстов — docs/plans/trips/texts-477.md');
     check(/delete s\.trips477/.test(fs.readFileSync(path.join(ROOT, 'trips477.js'), 'utf8')), '0. продолжение 274 снимает s.trips477');
   }

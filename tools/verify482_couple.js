@@ -133,7 +133,7 @@ function PREP() {
       const src = BASE ? '' : D('couple482.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src) && !/^(let|var) /m.test(src), '0. без Math.random, lookbehind и верхних let/var');
       check(BASE || /delete F\.couple482/.test(src) && /thought277\.own\.couple482/.test(D('director277-data.js')) && /couple482: 482/.test(D('tools/order_check.js')), '0. продолжение 274, мысль 277.1, LATE');
-      check(BASE || /couple482/.test(D('CLAUDE.md').split('\n## ')[0]) && fs.existsSync(path.join(ROOT, 'CHANGES-482.txt')), '0. CLAUDE.md и CHANGES-482.txt');
+      check(BASE || /couple482/.test(D('docs/CLAUDE-full.md').split('\n## ')[0]) && fs.existsSync(path.join(ROOT, 'CHANGES-482.txt')), '0. CLAUDE.md и CHANGES-482.txt');
     }
     // ---------- 1. без флага — побайтово ----------
     if (want(1)) {

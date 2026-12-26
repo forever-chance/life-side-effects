@@ -111,7 +111,7 @@ async function page(browser, { country = 'de', seed = 352, gender = 'f', on = tr
       const src = BASE ? '' : D('followups352.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random\s*\(/.test(src) && !/\bchance\(|\bpick\(|\brnd\(/.test(src) && !/\(\?<[!=]/.test(src) && !/\(\?<[!=]/.test(D('followups352-data.js')), '0. новый код случайных чисел игры не бросает, lookbehind нет');
       check(BASE || /delete F\.fu352/.test(src), '0. продолжение 274 снимает s.fu352');
-      check(BASE || /followups352/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-352.txt')), '0. CLAUDE.md, CHANGES-352.txt');
+      check(BASE || /followups352/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-352.txt')), '0. CLAUDE.md, CHANGES-352.txt');
     }
 
     if (want(1)) {

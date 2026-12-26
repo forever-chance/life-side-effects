@@ -139,7 +139,7 @@ async function page(browser, { country = 'es', seed = 1717, age = '18', gender =
       check(['taxes266.js', 'fixes27514.js', 'circles347-data.js', 'circles347.js', 'admission345.js', 'fixes27590-q.js'].every(x => { const m = INDEX0.match(new RegExp(x.replace(/\./g, '\\.') + '\\?v=([\\d.]+)')); return m && +m[1].split('.')[0] >= (m[1].startsWith('275') ? 27597 : 300); }), '0. ?v= не ниже 27597 у правленых файлов'); /* 369: версия растёт со сборками */
       const src = D('fixes27597.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(!/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src) && !/\(\?<[!=]/.test(D('fixes27597-data.js')), '0. новый код случайных чисел игры не бросает, без lookbehind');
-      check(/Сверка №18 с 275\.97/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-27597.txt')), '0. CLAUDE.md и CHANGES-27597.txt');
+      check(/Сверка №18 с 275\.97/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-27597.txt')), '0. CLAUDE.md и CHANGES-27597.txt');
       const qsrc = D('fixes27590-q.js');
       check(/licOk305 = function/.test(qsrc) && /status16\.waitlist/.test(qsrc) && !/=>|\?\.|\?\?/.test(qsrc), '0. шим отката: экзамен после ординатуры 346 и «Лист ожидания», без нового синтаксиса');
       check(/'\{его\|её\} <однокурсник\|однокурсница>'/.test(D('circles347-data.js')) && !/работает в \{W\}/.test(D('circles347-data.js')) && /<Ушёл\|Ушла> из круга/.test(D('circles347-data.js')), '0. 347: «его однокурсница», без «в {W}», «Ушла из круга»');

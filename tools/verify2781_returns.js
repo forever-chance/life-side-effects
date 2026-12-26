@@ -111,7 +111,7 @@ async function page(browser, { country = 'es', seed = 2781, age = '18', gender =
       check(BASE || /LIVE_DATA = \{[^}]*'where2781-data\.js'/.test(ta) && /MARKUP_FILES = \{[^}]*'where2781-data\.js'/.test(ta), '0. where2781-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
       const src = BASE ? '' : ['where2781.js', 'where2781-win.js'].map(D).join('\n').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src), '0. новый код случайных чисел игры не тратит, без lookbehind');
-      check(BASE || /where2781/.test(D('CLAUDE.md')) && /278\.1/.test(D('CHANGES-278.txt')) && /verify2781_returns/.test(D('docs/handoff/release-suite.sh')), '0. CLAUDE.md, CHANGES-278.txt (278.1), release-suite.sh');
+      check(BASE || /where2781/.test(D('docs/CLAUDE-full.md')) && /278\.1/.test(D('CHANGES-278.txt')) && /verify2781_returns/.test(D('docs/handoff/release-suite.sh')), '0. CLAUDE.md, CHANGES-278.txt (278.1), release-suite.sh');
       const dd = D('director277-data.js');
       check(BASE || /kid2781:'answer',move2781:'answer'/.test(dd) && /back2781:\d/.test(dd) && /personKey277=\/\^\([^)]*Вернулся\|Вернулась/.test(dd) /* 275.96: в начало списка ключей дописывали поздние сборки */, '0. director277-data.js: окна kid2781/move2781 — ответ, мысль back2781, ключ записи по человеку');
     }

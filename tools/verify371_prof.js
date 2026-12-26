@@ -123,7 +123,7 @@ async function page(browser, { country = 'de', seed = 371, gender = 'f', index =
       check(BASE || (P290.specs.psychology.g || []).some(([g]) => g === 'schoolpsych') && (P290.specs.socialwork.g || []).some(([g]) => g === 'guardianship') && (P290.specs.socialped.g || []).some(([g]) => g === 'guardianship'), '0. «Психология» выпускает школьного психолога, «Социальная работа» и «Социальная педагогика» — специалиста опеки');
       const src = BASE ? '' : D('prof371.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src) && !/\(\?<[!=]/.test(D('prof371-data.js')), '0. новый код случайных чисел игры не бросает, без lookbehind');
-      check(BASE || /371/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-371.txt')), '0. CLAUDE.md, CHANGES-371.txt');
+      check(BASE || /371/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-371.txt')), '0. CLAUDE.md, CHANGES-371.txt');
       const data = BASE ? null : eval(D('prof371-data.js').replace(/^'use strict';/, '') + ';({P:prof371Profs,L:prof371Ladder,O:prof371Org})');
       check(BASE || JSON.stringify(data.P.map(r => r[0])) === JSON.stringify(NEW), '0. prof371Profs — ровно 4 профессии', data && data.P.map(r => r[0]));
       check(BASE || NEW.every(id => data.L[id] && data.O[id]), '0. у каждой — лестница и работодатель');

@@ -137,7 +137,7 @@ function SETUP() {
       const src = BASE ? '' : D('move537.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src) && !/^(let|var) /m.test(src), '0. без Math.random, lookbehind и верхних let/var');
       check(BASE || /move537: 537/.test(D('tools/order_check.js')), '0. order_check: LATE.move537');
-      check(BASE || /move537/.test(D('CLAUDE.md').split('\n## ')[0]) && /на «немного» и маршрут с 537/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-537.txt')), '0. CLAUDE.md и CHANGES-537.txt');
+      check(BASE || /move537/.test(D('docs/CLAUDE-full.md').split('\n## ')[0]) && /на «немного» и маршрут с 537/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-537.txt')), '0. CLAUDE.md и CHANGES-537.txt');
       check(BASE || /name:'(53[7-9]|5[4-9]\d|[6-9]\d\d)'/.test(D('launch414-data.js')) && /\['537',/.test(D('ui453-data.js')), '0. build414 и «Что нового» — 537');
     }
     if (want(1)) {

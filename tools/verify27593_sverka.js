@@ -78,7 +78,7 @@ async function page(browser, { country = 'de', gender = 'f', origin = null, mobi
       check(/LIVE_DATA = \{[^}]*'fixes27593-data\.js'/.test(D('tools/text_audit.py')), '0. fixes27593-data.js — в LIVE_DATA text_audit');
       const src = D('fixes27593.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(!/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src), '0. новый код случайных чисел игры не бросает, без lookbehind');
-      check(/275\.93/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-275.93.txt')), '0. CLAUDE.md и CHANGES-275.93.txt');
+      check(/275\.93/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-275.93.txt')), '0. CLAUDE.md и CHANGES-275.93.txt');
       for (const f of ['habits2811-data.js', 'country331-data.js', 'migr332-data.js', 'migr332.js'])
         check(new RegExp('<script src="' + f.replace(/\./g, '\\.') + '\\?v=(275\\.93(\\.\\d+)?|3[5-9]\\d|[4-9]\\d\\d)"') /* 358: или новее */.test(INDEX0), '0. ?v=275.93 у ' + f);
       const m2 = D('migr332-data.js'), c3 = D('country331-data.js');

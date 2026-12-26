@@ -140,7 +140,7 @@ function SETUP() {
       const vOf = f => (INDEX0.match(new RegExp('src="' + f.replace(/\./g, '\\.') + '\\?v=([^"]*)"')) || [])[1] || '';
       const badV = mine.filter(f => f === 'director277-data.js' ? !/^317\.(15[6-9]|1[6-9]\d|[2-9]\d\d)/.test(vOf(f)) : !(parseFloat(vOf(f)) >= 383));
       check(BASE || (mine.length >= 3 && !badV.length), '0. ?v=383 у правленых самой 383 (по её коммитам; director277-data.js — 317.x)', mine.map(f => f + '=' + vOf(f)));
-      check(BASE || /view383/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-383.txt')) && /verify383_view/.test(D('docs/handoff/release-suite.sh')), '0. CLAUDE.md, CHANGES-383.txt, release-suite');
+      check(BASE || /view383/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-383.txt')) && /verify383_view/.test(D('docs/handoff/release-suite.sh')), '0. CLAUDE.md, CHANGES-383.txt, release-suite');
     }
 
     if (want(1)) {

@@ -69,8 +69,8 @@ async function page(browser, { index = INDEX, country = 'de', seed = 391, width 
     check(ORD.major('country391.js') === 391, '0. LATE.country391 = 391');
     const src = D('country391.js') + D('country391-data.js');
     check(!/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src), '0. без Math.random и lookbehind');
-    const top = D('CLAUDE.md').split('\n## ')[0];
-    check(/391 «Жизнь в стране»/.test(top) && /Жизнь в стране с 391/.test(D('CLAUDE.md')), '0. CLAUDE.md: сборка наверху и раздел');
+    const top = D('docs/CLAUDE-full.md').split('\n## ')[0];
+    check(/391 «Жизнь в стране»/.test(top) && /Жизнь в стране с 391/.test(D('docs/CLAUDE-full.md')), '0. CLAUDE.md: сборка наверху и раздел');
   }
   const browser = await chromium.launch();
   try {

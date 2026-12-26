@@ -110,7 +110,7 @@ const SVC = `window.__svc = (m = 12, cc = s.country) => { const st = s.news333; 
     check(BASE || +((/army551:\s*(\d+)/.exec(D('tools/order_check.js')) || [])[1] || 0) >= 551, '0. order_check: LATE.army551');
     const src = BASE ? '' : ['army551.js', 'army551-data.js', 'army551-win.js'].map(f => D(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')).join('\n');
     check(BASE || src && !/Math\.random\(\)/.test(src.replace(/Math\.random=function\(\)/g, '')) && !/^(let|var)\s/m.test(src) && !/\(\?<[!=]/.test(src), '0. без Math.random игры, верхних let/var и lookbehind');
-    check(BASE || /Служба II с 551/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-551.txt')), '0. CLAUDE.md, CHANGES-551.txt');
+    check(BASE || /Служба II с 551/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-551.txt')), '0. CLAUDE.md, CHANGES-551.txt');
   }
 
   const browser = await chromium.launch();

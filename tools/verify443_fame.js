@@ -109,7 +109,7 @@ async function famous(pg, lv) {
     check(BASE || /fame443:\s*443/.test(D('tools/order_check.js')), '0. order_check: LATE.fame443');
     const src = BASE ? '' : ['fame443.js', 'fame443-win.js', 'fame443-data.js'].map(f => D(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')).join('\n');
     check(BASE || src && !/Math\.random/.test(src) && !/^(let|var)\s/m.test(src) && !/\(\?<[!=]/.test(src), '0. без Math.random, верхних let/var и lookbehind');
-    check(BASE || /443/.test(D('CLAUDE.md').split('\n## ')[0]) && fs.existsSync(path.join(ROOT, 'CHANGES-443.txt')) && /verify443_fame/.test(D('docs/handoff/release-suite.sh')) && fs.existsSync(path.join(ROOT, 'docs/plans/fame/texts-443.md')), '0. CLAUDE.md, CHANGES-443.txt, release-suite, тексты для владелицы');
+    check(BASE || /443/.test(D('docs/CLAUDE-full.md').split('\n## ')[0]) && fs.existsSync(path.join(ROOT, 'CHANGES-443.txt')) && /verify443_fame/.test(D('docs/handoff/release-suite.sh')) && fs.existsSync(path.join(ROOT, 'docs/plans/fame/texts-443.md')), '0. CLAUDE.md, CHANGES-443.txt, release-suite, тексты для владелицы');
   }
 
   const browser = await chromium.launch();

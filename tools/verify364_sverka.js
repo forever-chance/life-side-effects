@@ -74,7 +74,7 @@ async function page(browser, country = 'ru', age = '30') {
     const ta = rd('tools/text_audit.py') || '';
     check(!BASE && /LIVE_DATA = \{[^}]*'fixes364-data\.js'/.test(ta) && /MARKUP_FILES = \{[^}]*'fixes364-data\.js'/.test(ta), '0. fixes364-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
     check(!BASE && /fixes364: 364/.test(rd('tools/order_check.js') || '') && /verify364_sverka/.test(rd('docs/handoff/release-suite.sh') || ''), '0. order_check LATE и release-suite');
-    check(!BASE && fs.existsSync(path.join(ROOT, 'CHANGES-364.txt')) && /Сверка №20/.test(rd('CLAUDE.md') || ''), '0. CHANGES-364.txt и раздел в CLAUDE.md');
+    check(!BASE && fs.existsSync(path.join(ROOT, 'CHANGES-364.txt')) && /Сверка №20/.test(rd('docs/CLAUDE-full.md') || ''), '0. CHANGES-364.txt и раздел в CLAUDE.md');
     const src = (rd('fixes364.js') || '') + (rd('fixes364-data.js') || '');
     check(!BASE && !/\(\?<[=!]/.test(src) && !/Math\.random/.test(src) && !/^(let|var) /m.test(rd('fixes364.js') || ''), '0. без lookbehind, Math.random и верхних let/var');
     check(!BASE && /'ca2696e4'/.test(rd('tools/verify360_kz.js') || '') && /'e2430ca2'/.test(rd('tools/verify362_kz.js') || ''), '0. verify360 и verify362 сравнивают со сборкой до себя (не с origin/main)');

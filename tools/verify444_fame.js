@@ -113,7 +113,7 @@ async function family(pg) {
     check(BASE || /fame444:\s*444/.test(D('tools/order_check.js')), '0. order_check: LATE.fame444');
     const src = BASE ? '' : ['fame444.js', 'fame444-data.js'].map(f => D(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')).join('\n');
     check(BASE || src && !/Math\.random/.test(src) && !/^(let|var)\s/m.test(src) && !/\(\?<[!=]/.test(src), '0. без Math.random, верхних let/var и lookbehind');
-    check(BASE || /444/.test(D('CLAUDE.md').split('\n## ')[0]) && fs.existsSync(path.join(ROOT, 'CHANGES-444.txt')) && /verify444_fame/.test(D('docs/handoff/release-suite.sh')) && fs.existsSync(path.join(ROOT, 'docs/plans/fame/texts-444.md')), '0. CLAUDE.md, CHANGES-444.txt, release-suite, тексты для владелицы');
+    check(BASE || /444/.test(D('docs/CLAUDE-full.md').split('\n## ')[0]) && fs.existsSync(path.join(ROOT, 'CHANGES-444.txt')) && /verify444_fame/.test(D('docs/handoff/release-suite.sh')) && fs.existsSync(path.join(ROOT, 'docs/plans/fame/texts-444.md')), '0. CLAUDE.md, CHANGES-444.txt, release-suite, тексты для владелицы');
   }
 
   const browser = await chromium.launch();

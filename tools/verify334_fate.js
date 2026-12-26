@@ -124,7 +124,7 @@ async function page(browser, { country = 'de', seed = 334, gender = 'f', on = tr
       const src = BASE ? '' : D('fate334.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src) && !/\(\?<[!=]/.test(D('fate334-data.js')), '0. новый код случайных чисел игры не бросает, без lookbehind');
       check(BASE || /delete F\.fate334/.test(src), '0. продолжение 274 снимает s.fate334');
-      check(BASE || /fate334/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-334.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/fate/texts-334.md')), '0. CLAUDE.md, CHANGES-334.txt, texts-334.md');
+      check(BASE || /fate334/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-334.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/fate/texts-334.md')), '0. CLAUDE.md, CHANGES-334.txt, texts-334.md');
     }
 
     // ---------- 1. Под webdriver без флага — выключено ----------

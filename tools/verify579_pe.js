@@ -56,7 +56,7 @@ if (on(0)) {
   check(/fixes579-data\.js'/.test(rd('tools/text_audit.py') || '') && /business579-data\.js'/.test(rd('tools/text_audit.py') || ''), '0. text_audit: fixes579-data.js и business579-data.js в LIVE_DATA');
   check(/\(\?<[=!]/.test((rd('fixes579.js') || '') + (rd('fixes579-data.js') || '') + (rd('business579-data.js') || '')) === false, '0. новые файлы — без lookbehind');
   check(BASE || (local('CHANGES-579.txt') || '').length > 500, '0. CHANGES-579.txt');
-  const claude = local('CLAUDE.md') || '';
+  const claude = local('docs/CLAUDE-full.md') || '';
   check(BASE || (/Перу, Д2 и Д3: культура и открытие с 579/.test(claude) && /579 «Перу, Д2 и Д3/.test(claude.split('\n## ')[0])), '0. CLAUDE.md: 579 наверху и раздел в «Как устроен код»');
   const rs = local('docs/handoff/release-suite.sh') || '';
   check(BASE || (/verify579_pe/.test(rs) && /CC=pe REF=\w+ node tools\/verify_newcountry\.js/.test(rs)), '0. release-suite.sh гоняет verify579_pe и verify_newcountry для pe');

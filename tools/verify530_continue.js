@@ -142,7 +142,7 @@ async function fam(browser, o = {}) { const P = await page(browser, o); const id
       check(BASE || /LIVE_DATA = \{[^}]*'continue530-data\.js'/.test(ta), '0. continue530-data.js — в LIVE_DATA text_audit');
       const src = BASE ? '' : fs.readFileSync(path.join(ROOT, 'continue530.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random/.test(src) && !/\(\?<[!=]/.test(src) && !/^(let|var) /m.test(src), '0. continue530.js: без Math.random, lookbehind и верхних let/var');
-      const cl = fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8');
+      const cl = fs.readFileSync(path.join(ROOT, 'docs/CLAUDE-full.md'), 'utf8');
       check(BASE || /continue530/.test(cl) && fs.existsSync(path.join(ROOT, 'CHANGES-530.txt')), '0. CLAUDE.md и CHANGES-530.txt');
       const L = fs.readFileSync(path.join(ROOT, 'launch414-data.js'), 'utf8');
       check(BASE || /name:'(\d+)'/.test(L) && Number(/name:'(\d+)'/.exec(L)[1]) >= 530, '0. build414 — не меньше 530');

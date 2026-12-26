@@ -47,7 +47,7 @@ if (on(0)) {
   check(/fixes387-data\.js'/.test(rd('tools/text_audit.py') || '') && /business387-data\.js'/.test(rd('tools/text_audit.py') || ''), '0. text_audit: fixes387-data.js и business387-data.js в LIVE_DATA');
   check(/\(\?<[=!]/.test((rd('fixes387.js') || '') + (rd('fixes387-data.js') || '') + (rd('business387-data.js') || '')) === false, '0. новые файлы — без lookbehind');
   check(BASE || (local('CHANGES-387.txt') || '').length > 500, '0. CHANGES-387.txt');
-  const claude = local('CLAUDE.md') || '';
+  const claude = local('docs/CLAUDE-full.md') || '';
   check(BASE || (/ОАЭ, Д2 и Д3: культура и открытие с 387/.test(claude) && /387 «ОАЭ, Д2 и Д3/.test(claude.split('\n## ')[0])), '0. CLAUDE.md: 387 наверху и раздел в «Как устроен код»');
   const rs = local('docs/handoff/release-suite.sh') || '';
   check(BASE || (/verify387_ae/.test(rs) && /CC=ae REF=\w+ node tools\/verify_newcountry\.js/.test(rs)), '0. release-suite.sh гоняет verify387_ae и verify_newcountry для ae');

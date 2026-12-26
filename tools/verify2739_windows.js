@@ -80,7 +80,7 @@ async function page(browser, { seed = 27390, country = 'de', age = '18', gender 
       check(/LIVE_DATA = \{[^}]*'fixes2739-data\.js'/.test(au) && /MARKUP_FILES = \{[^}]*'fixes2739-data\.js'/.test(au), '0. text_audit: fixes2739-data.js в LIVE_DATA и MARKUP_FILES');
       const dd = fs.readFileSync(path.join(ROOT, 'director277-data.js'), 'utf8');
       check(/\['sketch',\{g:'Между делами'\}\]/.test(dd) && /habit78:6/.test(dd), '0. director277-data.js: «Между делами» — зарисовка, habit78 раз в полгода');
-      check(/273\.9/.test(fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8')) && /fixes2739/.test(fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8')) && /273\.9/.test(fs.readFileSync(path.join(ROOT, 'CHANGES-273.txt'), 'utf8')), '0. CLAUDE.md и CHANGES-273.txt');
+      check(/273\.9/.test(fs.readFileSync(path.join(ROOT, 'docs/CLAUDE-full.md'), 'utf8')) && /fixes2739/.test(fs.readFileSync(path.join(ROOT, 'docs/CLAUDE-full.md'), 'utf8')) && /273\.9/.test(fs.readFileSync(path.join(ROOT, 'CHANGES-273.txt'), 'utf8')), '0. CLAUDE.md и CHANGES-273.txt');
       check(/verify2739_windows/.test(fs.readFileSync(path.join(ROOT, 'docs/handoff/release-suite.sh'), 'utf8')), '0. release-suite.sh: verify2739_windows');
       const src = ['life23.js', 'notices270.js', 'family17.js', 'health284.js'].map(x => fs.readFileSync(path.join(ROOT, x), 'utf8'));
       check(src.every(t => /illLeft2739/.test(t) && /273\.9/.test(t)), '0. точечные правки 273.9 в life23, notices270, family17, health284');

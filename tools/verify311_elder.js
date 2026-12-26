@@ -118,7 +118,7 @@ async function page(browser, { seed = 311, country = 'nl', gender = 'm', viewpor
     check(!lb.length && files.every(f => fs.existsSync(path.join(ROOT, f))), '0. файлы есть, без lookbehind', lb);
     const src = fs.existsSync(path.join(ROOT, 'elder311.js')) ? fs.readFileSync(path.join(ROOT, 'elder311.js'), 'utf8') : '';
     check(src && !/Math\.random\(|Date\.now|[^a-z]chance\(|[^a-zA-Z]pick\(/.test(src), '0. elder311.js не зовёт случайные числа и часы (кроме подмены в calm311)');
-    check(/elder311/.test(fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8')), '0. CLAUDE.md: абзац о 311');
+    check(/elder311/.test(fs.readFileSync(path.join(ROOT, 'docs/CLAUDE-full.md'), 'utf8')), '0. CLAUDE.md: абзац о 311');
     check(fs.existsSync(path.join(ROOT, 'CHANGES-311.txt')), '0. CHANGES-311.txt');
     const dd = fs.readFileSync(path.join(ROOT, 'director277-data.js'), 'utf8');
     check(/el311:'answer'/.test(dd) && /end311:'answer'/.test(dd) && /old311:'ordinary'/.test(dd) && /elder311:\{tempo:true/.test(dd) && /elder311:8,end311:6/.test(dd) && /'Номер в списке','Продолжаете разговор'/.test(dd), '0. director277-data.js: классы окон, частота, мысли, записи');

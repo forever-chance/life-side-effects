@@ -96,8 +96,8 @@ async function page(browser, { country = 'ru', seed = 478, gender = 'f', on = tr
     check(BASE || /fixes478:\s*478/.test(D('tools/order_check.js')), '0. order_check: LATE.fixes478');
     const src = BASE ? '' : ['fixes478.js', 'fixes478-data.js'].map(f => D(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')).join('\n');
     check(BASE || src && !/Math\.random/.test(src) && !/^(let|var)\s/m.test(src) && !/\(\?<[!=]/.test(src), '0. без Math.random, верхних let/var и lookbehind');
-    const head = D('CLAUDE.md').split('\n## ')[0];
-    check(BASE || /(Текущая сборка —|до неё) 478/.test(head) && /Сверка №30 с 478/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-478.txt')) && /verify478_sverka/.test(D('docs/handoff/release-suite.sh')), '0. CLAUDE.md, CHANGES-478.txt, release-suite');
+    const head = D('docs/CLAUDE-full.md').split('\n## ')[0];
+    check(BASE || /(Текущая сборка —|до неё) 478/.test(head) && /Сверка №30 с 478/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-478.txt')) && /verify478_sverka/.test(D('docs/handoff/release-suite.sh')), '0. CLAUDE.md, CHANGES-478.txt, release-suite');
     // Прокладки отката 448/455/456 вместе: самостоятельные, ES5.
     let es5 = true, acorn = null; try { acorn = require('acorn'); } catch (e) { acorn = require('/opt/node-tools/node_modules/acorn'); } try { acorn.parse(D('fixes27590-q.js'), { ecmaVersion: 5 }); } catch (e) { es5 = String(e.message); }
     check(es5 === true, '0. fixes27590-q.js (прокладки 448, 455, 456) — ES5', es5);

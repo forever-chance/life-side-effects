@@ -83,7 +83,7 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.m
       const raw = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), off = JSON.parse(raw);
       check(BASE || ['prof305-data.js', 'prof305.js', 'jobs305-data.js', 'jobs305.js'].every(f => off.includes(f)) && JSON.stringify(off) === raw && !/\n/.test(raw) && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: файлы 305, одна строка, по алфавиту');
       check(BASE || /life-offline-(30[5-9]|3[1-9]\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. имя кэша поднято (life-offline-305 или новее)');
-      const md = fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8');
+      const md = fs.readFileSync(path.join(ROOT, 'docs/CLAUDE-full.md'), 'utf8');
       check(BASE || /prof305/.test(md) && /jobs305/.test(md) && fs.existsSync(path.join(ROOT, 'CHANGES-305.txt')), '0. CLAUDE.md: абзац о 305; CHANGES-305.txt');
       check(BASE || /'prof305-data\.js'/.test(fs.readFileSync(path.join(ROOT, 'tools/text_audit.py'), 'utf8')) && /'jobs305-data\.js'/.test(fs.readFileSync(path.join(ROOT, 'tools/text_audit.py'), 'utf8')), '0. data-файлы 305 — в LIVE_DATA text_audit');
       const strip = f => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');

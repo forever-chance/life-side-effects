@@ -128,7 +128,7 @@ const fcShow = r => r && r.F ? r.F.map((f, i) => f.label + ' прогноз ' + 
       check(BASE || src && !/^(let|var) /m.test(src), '0. верхних let/var нет (проба 351 их не знает)');
       check(BASE || /invest378Cfg/.test(D('fixes27590-q.js')) && (+((/fixes27590-q\.js\?v=(\d+)/.exec(INDEX0)||[])[1]||0) >= 378), '0. прокладка отката в fixes27590-q.js (?v=378)');
       check(BASE || /Деньги из вложений\|Автопополнение\|Помощь с жильём/.test(D('director277-data.js')) && /thought277\.own\.invest378/.test(D('director277-data.js')) && require('./lib/ver454').dv(INDEX0, 148), '0. классы записей и мысль — director277-data.js (?v=317.148)');
-      check(BASE || /invest378/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-378.txt')) && /verify378_invest/.test(D('docs/handoff/release-suite.sh')), '0. CLAUDE.md, CHANGES-378.txt, release-suite');
+      check(BASE || /invest378/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-378.txt')) && /verify378_invest/.test(D('docs/handoff/release-suite.sh')), '0. CLAUDE.md, CHANGES-378.txt, release-suite');
     }
 
     if (want(1)) {

@@ -113,7 +113,7 @@ const EXTRA = () => {
       check(BASE || ['fixes416.js', 'fixes416-data.js', 'fixes416.css'].every(x => off.includes(x)) && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: файлы есть, по алфавиту');
       const src = BASE ? '' : fs.readFileSync(path.join(ROOT, 'fixes416.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random/.test(src) && !/\(\?<[!=]/.test(src) && !/^(let|var) /m.test(src), '0. без Math.random, lookbehind и верхних let/var');
-      check(BASE || /heroAway416/.test(fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8')) && fs.existsSync(path.join(ROOT, 'CHANGES-416.txt')), '0. CLAUDE.md и CHANGES-416.txt');
+      check(BASE || /heroAway416/.test(fs.readFileSync(path.join(ROOT, 'docs/CLAUDE-full.md'), 'utf8')) && fs.existsSync(path.join(ROOT, 'CHANGES-416.txt')), '0. CLAUDE.md и CHANGES-416.txt');
     }
 
     // ---------- 1. Флаг выключен: s побайтово как без файлов ----------

@@ -109,7 +109,7 @@ const EXTRA = () => {
       check(BASE || /name:'(?:4[2-9]\d|[5-9]\d\d)',title:'[^']+',cache:'317\.(26[5-9]|2[7-9]\d|[3-9]\d\d)'/.test(fs.readFileSync(path.join(ROOT, 'launch414-data.js'), 'utf8')), '0. build414 — 425');
       const src = BASE ? '' : fs.readFileSync(path.join(ROOT, 'fixes425.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random/.test(src) && !/\(\?<[!=]/.test(src) && !/^(let|var) /m.test(src), '0. без Math.random, lookbehind и верхних let/var');
-      const md = fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8');
+      const md = fs.readFileSync(path.join(ROOT, 'docs/CLAUDE-full.md'), 'utf8');
       check(BASE || /События: хвосты с 425/.test(md) && fs.existsSync(path.join(ROOT, 'CHANGES-425.txt')), '0. CLAUDE.md и CHANGES-425.txt');
     }
 

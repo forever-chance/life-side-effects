@@ -98,7 +98,7 @@ async function page(browser, { country = 'ru', seed = 429, gender = 'f', on = tr
     check(BASE || src && !/^(let|var) /m.test(src), '0. верхних let/var нет');
     let audit = ''; try { audit = cp.execSync('python3 tools/text_audit.py', { cwd: ROOT, encoding: 'utf8' }); } catch (e) { audit = String(e.stdout || e); }
     check(BASE || !/fixes429/.test(audit), '0. text_audit: по fixes429 — 0', (audit.match(/.*fixes429.*/g) || []).slice(0, 4));
-    check(BASE || /429 «Деньги и жильё: хвосты»/.test(D('CLAUDE.md').split('\n## ')[0]) && /хвосты с 429/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-429.txt')) && /verify429_money/.test(D('docs/handoff/release-suite.sh')), '0. CLAUDE.md (наверху и раздел), CHANGES-429.txt, release-suite');
+    check(BASE || /429 «Деньги и жильё: хвосты»/.test(D('docs/CLAUDE-full.md').split('\n## ')[0]) && /хвосты с 429/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-429.txt')) && /verify429_money/.test(D('docs/handoff/release-suite.sh')), '0. CLAUDE.md (наверху и раздел), CHANGES-429.txt, release-suite');
   }
 
   // 6. Ряды 294 в песочнице (как verify2942_fx): привязка валюты.

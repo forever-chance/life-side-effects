@@ -89,7 +89,7 @@ const errs = pg => pg.__errors.filter(e => !KNOWN_ERRORS.test(e));
     check(m && +m[1] >= 295, '0. кэш offline-worker.js не ниже 317.295', m && m[0]);
     const L = fs.readFileSync(path.join(ROOT, 'launch414-data.js'), 'utf8'), bm = /build414=\{name:'(\d+)'[^}]*cache:'317\.(\d+)'/.exec(L);
     check(bm && +bm[1] >= 439 && m && bm[2] === m[1], '0. build414 — 439 или новее, кэш как в offline-worker.js', bm && bm[0]);
-    const top = fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8').split('\n## ')[0];
+    const top = fs.readFileSync(path.join(ROOT, 'docs/CLAUDE-full.md'), 'utf8').split('\n## ')[0];
     check(/439 «Вернуться к развилке»/.test(top), '0. сборка 439 — в верхнем абзаце CLAUDE.md');
     check(/fork439-data\.js/.test(fs.readFileSync(path.join(ROOT, 'tools/text_audit.py'), 'utf8')), '0. fork439-data.js — в LIVE_DATA text_audit');
     const src = fs.readFileSync(path.join(ROOT, 'fork439.js'), 'utf8');

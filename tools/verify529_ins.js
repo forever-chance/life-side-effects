@@ -119,7 +119,7 @@ const fcShow = r => r && r.F ? r.F.map((f, i) => f.label + ' прогноз ' + 
       check(BASE || src && !/^(let|var) /m.test(src), '0. верхних let/var нет (проба 351)');
       check(BASE || /delete F\.ins529/.test(src), '0. продолжение 274 снимает s.ins529');
       check(BASE || /recordRules277\.unshift\(\['must',\{fn:'ins529m'\}\],\['answer',\{fn:'ins529'\}\]\)/.test(src), '0. классы записей (ins529 — ответ, жизнь — обязательная)');
-      check(BASE || /ins529/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-529.txt')) && /'529'/.test(D('ui453-data.js')), '0. CLAUDE.md, CHANGES-529.txt, «Что нового»');
+      check(BASE || /ins529/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-529.txt')) && /'529'/.test(D('ui453-data.js')), '0. CLAUDE.md, CHANGES-529.txt, «Что нового»');
       { // Копия justiceNewTheft91 (ins529.js, между «copy{» и «}copy») без вставок /*529{*/…/*}529*/ — побайтово прежняя
         // функция из justice91.js без пробелов: правка прежней функции без правки копии — FAIL.
         const strip = t => t.replace(/\s+/g, '');

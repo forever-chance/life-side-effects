@@ -110,7 +110,7 @@ async function page(browser, { country = 'kr', seed = 494, gender = 'm', on = tr
       check(BASE || /fn:'exam494'/.test(D('director277-data.js')) && /exam494-data\.js/.test(D('tools/text_audit.py')) && /exam494: 494/.test(D('tools/order_check.js')), '0. director277-data, text_audit, order_check');
       const src = BASE ? '' : D('exam494.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random/.test(src) && !/\(\?<[!=]/.test(src) && !/^(let|var) /m.test(src), '0. без Math.random, lookbehind и верхних let/var');
-      check(BASE || /Госэкзамен как судьба с 494/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-494.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/exam/texts-494.md')), '0. CLAUDE.md, CHANGES-494.txt, тексты для владелицы');
+      check(BASE || /Госэкзамен как судьба с 494/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-494.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/exam/texts-494.md')), '0. CLAUDE.md, CHANGES-494.txt, тексты для владелицы');
       check(BASE || ['kr', 'cn', 'jp', 'in'].every(cc => { const t = D('exam494-data.js'); return new RegExp('\\n  ' + cc + ':\\{c:\'[ABC]\'').test(t); }), '0. таблица стран kr, cn, jp, in — с уверенностью');
     }
 

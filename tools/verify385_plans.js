@@ -128,7 +128,7 @@ function SETUP() {
       check(BASE || /\['answer',\{fn:'plans385'\}\]/.test(D('director277-data.js')) && require('./lib/ver454').dv(INDEX0, 161), '0. запись — ответ (источник plans385), director277-data.js ?v поднят');
       check(BASE || /\['plans385','Свои планы'\]/.test(D('fixes351-data.js')), '0. «Что изменилось» 351 — подпись «Свои планы»');
       check(BASE || /plans385: 385/.test(D('tools/order_check.js')), '0. order_check: LATE.plans385');
-      check(BASE || /plans385/.test(D('CLAUDE.md').split('\n## ')[0]) && fs.existsSync(path.join(ROOT, 'CHANGES-385.txt')), '0. CLAUDE.md и CHANGES-385.txt');
+      check(BASE || /plans385/.test(D('docs/CLAUDE-full.md').split('\n## ')[0]) && fs.existsSync(path.join(ROOT, 'CHANGES-385.txt')), '0. CLAUDE.md и CHANGES-385.txt');
     }
     // ---------- 1. без флага — побайтово ----------
     if (want(1)) {

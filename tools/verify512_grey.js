@@ -97,7 +97,7 @@ async function page(browser, { country = 'ru', seed = 512, gender = 'f', on = tr
     check(BASE || /delete F\.grey512/.test(src) && /noTry351: true/.test(src) && /dec382_512\(\)/.test(src), '0. продолжение 274 снимает s.grey512; варианты — noTry351; решение 382 не берётся');
     const dd = D('director277-data.js');
     check(BASE || /pendingClass277\.grey512='answer'/.test(dd) && /\['answer',\{fn:'grey512'\}\]/.test(dd) && /\['must',\{fn:'grey512m'\}\]/.test(dd) && /freqTable277\.grey512/.test(dd) && require('./lib/ver454').dv(INDEX0, 377), '0. классы — в director277-data.js (?v поднят)');
-    const cl = D('CLAUDE.md');
+    const cl = D('docs/CLAUDE-full.md');
     check(BASE || /512 «Серый заработок»/.test(cl.split('\n## ')[0]) && /Серый заработок с 512/.test(cl) && fs.existsSync(path.join(ROOT, 'CHANGES-512.txt')), '0. CLAUDE.md (наверху и раздел), CHANGES-512.txt');
     check(BASE || +(/name:'(\d+)'/.exec(D('launch414-data.js'))||[])[1] >= 512 && /\['512','Серый заработок'/.test(D('ui453-data.js')), '0. build414 и «Что нового»');
     const out = require('child_process').spawnSync('python3', ['tools/text_audit.py'], { cwd: ROOT });

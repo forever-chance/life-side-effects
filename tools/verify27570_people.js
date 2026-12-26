@@ -103,7 +103,7 @@ async function page(browser, { seed = 27570, country = 'de', age = '18', gender 
       check(!!m && ver(m[1]) > ver('317'), '0. кэш life-offline новее 317', m && m[1]);
       check(!/\(\?<[!=]/.test(fs.readFileSync(path.join(ROOT, 'fixes27570.js'), 'utf8')), '0. без lookbehind');
       check(/^СБОРКА 275\.70/m.test(fs.readFileSync(path.join(ROOT, 'CHANGES-275.txt'), 'utf8')), '0. CHANGES-275.txt: раздел 275.70');
-      check(/fixes27570/.test(fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8')), '0. CLAUDE.md: абзац о 275.70');
+      check(/fixes27570/.test(fs.readFileSync(path.join(ROOT, 'docs/CLAUDE-full.md'), 'utf8')), '0. CLAUDE.md: абзац о 275.70');
     }
 
     // ---------- 1. Общая память ----------

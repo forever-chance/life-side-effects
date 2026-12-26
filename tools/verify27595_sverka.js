@@ -84,7 +84,7 @@ async function page(browser, { country = 'de', gender = 'f', flags = {}, keepSav
       check(/'fixes27595-data\.js'/.test(D('tools/text_audit.py')), '0. fixes27595-data.js — в LIVE_DATA text_audit');
       const src = D('fixes27595.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(!/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src), '0. новый код случайных чисел игры не бросает, без lookbehind');
-      check(/275\.95/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-27595.txt')), '0. CLAUDE.md и CHANGES-27595.txt');
+      check(/275\.95/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-27595.txt')), '0. CLAUDE.md и CHANGES-27595.txt');
       // тексты
       const c37 = D('career337-data.js');
       check(!/back:'Закрыть'/.test(c37) && /back:\{title:'Место ждёт/.test(c37) && /close:'Закрыть'/.test(c37), 'C1. career337T: один ключ back (сцена), «Закрыть» — close');

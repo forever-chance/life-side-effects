@@ -121,7 +121,7 @@ async function page(browser, { country = 'de', seed = 506, gender = 'f', on = tr
       check(BASE || /college506:\s*(5[0-9]\d)/.test(D('tools/order_check.js')), '0. order_check: LATE.college506');
       const src = BASE ? '' : D('college506.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src) && !/^(let|var)\s/m.test(src), '0. без Math.random, lookbehind и верхних let/var');
-      check(BASE || /Колледж → работа и вуз/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-506.txt')), '0. CLAUDE.md, CHANGES-506.txt');
+      check(BASE || /Колледж → работа и вуз/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-506.txt')), '0. CLAUDE.md, CHANGES-506.txt');
     }
 
     if (want(1)) {

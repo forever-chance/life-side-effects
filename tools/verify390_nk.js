@@ -102,7 +102,7 @@ async function page(browser, { country = 'kr', seed = 390, gender = 'f', on = tr
       check(BASE || /noTry351: true/.test(src), '0. варианты с броском — noTry351');
       const dd = D('director277-data.js');
       check(BASE || /pendingClass277\.nk390='answer'/.test(dd) && /\['answer',\{fn:'nk390'\}\]/.test(dd) && /thought277\.own\.nk390/.test(dd) && /freqTable277\.nk390/.test(dd) && require('./lib/ver454').dv(INDEX0, 158), '0. классы окна, записей, мысли и частоты — director277-data.js (?v=317.158)');
-      check(BASE || /390 «Семьи с Севера»/.test(D('CLAUDE.md').split('\n## ')[0]) && fs.existsSync(path.join(ROOT, 'CHANGES-390.txt')), '0. CLAUDE.md (390 наверху), CHANGES-390.txt');
+      check(BASE || /390 «Семьи с Севера»/.test(D('docs/CLAUDE-full.md').split('\n## ')[0]) && fs.existsSync(path.join(ROOT, 'CHANGES-390.txt')), '0. CLAUDE.md (390 наверху), CHANGES-390.txt');
       const ta = require('child_process').execSync('python3 tools/text_audit.py', { cwd: ROOT }).toString();
       const n = re => +((ta.match(re) || [])[1] || 0);
       check(BASE || n(/разметка рода без пары: (\d+)/) === 0 && n(/имя после предлога: (\d+)/) === 0 && n(/ты в повествовании: (\d+)/) === 0 && !/nk390/.test(ta), '0. text_audit: nk390 без замечаний', ta.split('\n').filter(l => /nk390/.test(l)).join(' | '));

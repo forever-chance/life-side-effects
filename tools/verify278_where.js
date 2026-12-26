@@ -113,7 +113,7 @@ async function page(browser, { country = 'es', seed = 278, age = '18', gender = 
       check(BASE || /LIVE_DATA = \{[^}]*'where278-data\.js'/.test(ta) && /MARKUP_FILES = \{[^}]*'where278-data\.js'/.test(ta), '0. where278-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
       const src = BASE ? '' : D('where278.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src), '0. новый код случайных чисел игры не тратит, без lookbehind');
-      check(BASE || /where278/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-278.txt')) && /verify278_where/.test(D('docs/handoff/release-suite.sh')), '0. CLAUDE.md, CHANGES-278.txt, release-suite.sh');
+      check(BASE || /where278/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-278.txt')) && /verify278_where/.test(D('docs/handoff/release-suite.sh')), '0. CLAUDE.md, CHANGES-278.txt, release-suite.sh');
       if (!BASE) {
         const data = D('where278-data.js');
         const cc = require('./lib/countries').ALL.slice() /* 357: реестр — готовые страны */;

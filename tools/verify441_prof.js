@@ -124,7 +124,7 @@ async function page(browser, { country = 'de', seed = 441, gender = 'f', index =
       const src = BASE ? '' : D('prof441.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src) && !/\(\?<[!=]/.test(D('prof441-data.js')), '0. новый код случайных чисел игры не бросает, без lookbehind');
       check(BASE || !/^(let|var) /m.test(D('prof441.js')), '0. верхних let/var нет');
-      check(BASE || /441/.test(D('CLAUDE.md').split('\n## ')[0]) && /Профессии, шаг 4 — рабочие с 441/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-441.txt')), '0. CLAUDE.md (верхняя строка и раздел), CHANGES-441.txt');
+      check(BASE || /441/.test(D('docs/CLAUDE-full.md').split('\n## ')[0]) && /Профессии, шаг 4 — рабочие с 441/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-441.txt')), '0. CLAUDE.md (верхняя строка и раздел), CHANGES-441.txt');
       check(BASE || /build414=\{name:'(?:4(4[1-9]|[5-9]\d)|[5-9]\d\d)'/.test(D('launch414-data.js')), '0. build414 — 441, кэш 317.301');
       const data = BASE ? null : eval(D('prof441-data.js').replace(/^'use strict';/, '') + ';({P:prof441Profs,L:prof441Ladder,O:prof441Org,C:circleProjects441,W:prof441Where})');
       check(BASE || JSON.stringify(data.P.map(r => r[0])) === JSON.stringify(NEW), '0. prof441Profs — ровно 16 профессий', data && data.P.map(r => r[0]));

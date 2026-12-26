@@ -127,7 +127,7 @@ async function page(browser, { seed = 307, country = 'nl', gender = 'm', viewpor
     check(!lb.length && files.every(f => fs.existsSync(path.join(ROOT, f))), '0. файлы есть, без lookbehind', lb);
     const src = fs.existsSync(path.join(ROOT, 'camps307.js')) ? fs.readFileSync(path.join(ROOT, 'camps307.js'), 'utf8').replace(/function calm307[\s\S]*?\n}\n/, '') : '';
     check(src && !/Math\.random\(|Date\.now|[^a-z]chance\(|[^a-zA-Z.]pick\(|[^a-zA-Z]rnd\(/.test(src), '0. camps307.js не зовёт случайные числа и часы (кроме подмены в calm307)');
-    check(/camps307/.test(fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8')), '0. CLAUDE.md: абзац о 307');
+    check(/camps307/.test(fs.readFileSync(path.join(ROOT, 'docs/CLAUDE-full.md'), 'utf8')), '0. CLAUDE.md: абзац о 307');
     check(fs.existsSync(path.join(ROOT, 'CHANGES-307.txt')) && /Выбрано по умолчанию/.test(fs.readFileSync(path.join(ROOT, 'CHANGES-307.txt'), 'utf8')), '0. CHANGES-307.txt с «Выбрано по умолчанию»');
     check(fs.existsSync(path.join(ROOT, 'docs/plans/camps/texts-camps.md')), '0. тексты владелице — docs/plans/camps/texts-camps.md');
     const dd = fs.readFileSync(path.join(ROOT, 'director277-data.js'), 'utf8');

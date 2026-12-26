@@ -142,7 +142,7 @@ if (process.env.DOCS === '1') { docs(); process.exit(0); }
       check(BASE || +(/name:'(\d+)'/.exec(fs.readFileSync(path.join(ROOT, 'launch414-data.js'), 'utf8')) || [0, 0])[1] >= 450, '0. build414 — 450 и новее'); /* 541: без потолка кэша */
       const src = BASE ? '' : fs.readFileSync(path.join(ROOT, 'events450.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random/.test(src) && !/\(\?<[!=]/.test(src) && !/^(let|var) /m.test(src), '0. без Math.random, lookbehind и верхних let/var');
-      const md = fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8');
+      const md = fs.readFileSync(path.join(ROOT, 'docs/CLAUDE-full.md'), 'utf8');
       check(BASE || /События каталога II с 450/.test(md) && fs.existsSync(path.join(ROOT, 'CHANGES-450.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/events/texts-450.md')), '0. CLAUDE.md, CHANGES-450.txt и копия текстов');
     }
 

@@ -135,7 +135,7 @@ const okDiff = w => { const d = diffs(w); return d.length === 6 && d.every(x => 
     check(!BASE && src && !/Math\.random\(\)/.test(src) && !/\(\?<[!=]/.test(src) && !/^(let|var) /m.test(src), '0. новый код: без Math.random(), без lookbehind, без верхних let/var');
     const dir = fs.readFileSync(path.join(ROOT, 'director277-data.js'), 'utf8');
     check(!BASE && /fn:'divorce3971'/.test(dir) && /fn:'divorce3971m'/.test(dir) && /Брак признан недействительным/.test(dir), '0. классы записей — строками в director277-data.js');
-    const claude = fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8');
+    const claude = fs.readFileSync(path.join(ROOT, 'docs/CLAUDE-full.md'), 'utf8');
     check(!BASE && /397\.1 «Нет развода»/.test(claude.split('\n## ')[0]) && /Нет развода с 397\.1/.test(claude) && fs.existsSync(path.join(ROOT, 'CHANGES-397.1.txt')), '0. CLAUDE.md (сборка наверху и раздел) и CHANGES-397.1.txt');
     const au = BASE ? { ok: false, out: '' } : sh('python3 tools/text_audit.py');
     check(!BASE && au.ok, '0. text_audit.py — без ошибок', au.out.slice(-400));

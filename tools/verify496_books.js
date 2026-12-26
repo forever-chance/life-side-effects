@@ -126,7 +126,7 @@ async function helpers(pg) {
       // calm496 подменяет Math.random своим генератором на время вызова (как calm348) — его не считаем.
       const src0 = src && src.replace(/\nfunction calm496\([\s\S]*?\n\}\n/, '\n');
       check(BASE || src && !/Math\.random/.test(src0) && !/\(\?<[!=]/.test(src) && !/^(let|var) /m.test(src), '0. без Math.random, lookbehind и верхних let/var');
-      check(BASE || /Творчество II с 496/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-496.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/creative/texts-496.md')), '0. CLAUDE.md, CHANGES-496.txt, texts-496.md');
+      check(BASE || /Творчество II с 496/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-496.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/creative/texts-496.md')), '0. CLAUDE.md, CHANGES-496.txt, texts-496.md');
     }
 
     // ---------- 1. Без флага — побайтово ----------

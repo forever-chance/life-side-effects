@@ -42,9 +42,9 @@ const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok
     const ch = ['elder338.js', 'fixes27310.js', 'fixes2738.js', 'circles347.js', 'nk390-data.js', 'move377-data.js', 'business272.js', 'moments59.js', 'navigation24.js', 'finance35.js', 'chance436.js', 'chance436-data.js'];
     check(ch.every(f => v[f] === '436'), '0. ?v=436 у правленых файлов', ch.filter(f => v[f] !== '436').map(f => f + '=' + v[f]));
     check(/build414=\{name:'(\d+)'/.test(D('launch414-data.js')) && +D('launch414-data.js').match(/build414=\{name:'(\d+)'/)[1] >= 436, '0. build414 — 436 и новее');
-    const top = D('CLAUDE.md').split('\n## ')[0];
+    const top = D('docs/CLAUDE-full.md').split('\n## ')[0];
     check(/(Текущая сборка —|до неё) 436 «Общий помощник шанса/.test(top) && /до неё 430 «Айдол после службы»/.test(top) && /395\.15 «Новые портреты VIII»/.test(top), '0. CLAUDE.md: 436 наверху, цепочка «до неё» сохранена');
-    check(/chance436/.test(D('CLAUDE.md').split('\n## ').slice(1).join('')), '0. CLAUDE.md: раздел о помощниках');
+    check(/chance436/.test(D('docs/CLAUDE-full.md').split('\n## ').slice(1).join('')), '0. CLAUDE.md: раздел о помощниках');
     check(fs.existsSync(path.join(ROOT, 'CHANGES-436.txt')), '0. CHANGES-436.txt');
     check(/'chance436-data\.js'/.test(D('tools/text_audit.py')), '0. chance436-data.js — в LIVE_DATA text_audit');
     const hlp = D('chance436.js');

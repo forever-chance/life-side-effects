@@ -98,7 +98,7 @@ const BAD = () => { const bad = []; const seen = new WeakSet(); const walk = (o,
     check(!BASE && src.length > 200 && !/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src) && !/^(let|var)\s/m.test(src), '0. fixes400: без Math.random, lookbehind и верхних let/var');
     let lateOk = false; try { lateOk = /fixes400:\s*409/.test(D('tools/order_check.js')); } catch (e) {}
     check(lateOk, '0. order_check: LATE.fixes400 = 409 (номер меньше, вышла после 409)');
-    check(!BASE && /Сверка №26 с 400/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-400.txt')), '0. CLAUDE.md (раздел «Сверка №26 с 400») и CHANGES-400.txt');
+    check(!BASE && /Сверка №26 с 400/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-400.txt')), '0. CLAUDE.md (раздел «Сверка №26 с 400») и CHANGES-400.txt');
     check(/verify400_sverka/.test(D('docs/handoff/release-suite.sh')), '0. verify400 — в release-suite.sh');
   }
   const browser = await chromium.launch();

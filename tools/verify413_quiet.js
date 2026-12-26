@@ -131,7 +131,7 @@ const EXTRA = () => {
       check(BASE || require('./lib/ver454').cache(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8'), 247), '0. имя кэша поднято (317.247 или новее)');
       const src = BASE ? '' : fs.readFileSync(path.join(ROOT, 'fixes413.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random/.test(src) && !/\(\?<[!=]/.test(src) && !/^(let|var) /m.test(src), '0. без Math.random, lookbehind и верхних let/var');
-      check(BASE || /Тихие поздравления с 413/.test(fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8')) && fs.existsSync(path.join(ROOT, 'CHANGES-413.txt')) && /verify413_quiet/.test(fs.readFileSync(path.join(ROOT, 'docs/handoff/release-suite.sh'), 'utf8')), '0. CLAUDE.md, CHANGES-413.txt, release-suite.sh');
+      check(BASE || /Тихие поздравления с 413/.test(fs.readFileSync(path.join(ROOT, 'docs/CLAUDE-full.md'), 'utf8')) && fs.existsSync(path.join(ROOT, 'CHANGES-413.txt')) && /verify413_quiet/.test(fs.readFileSync(path.join(ROOT, 'docs/handoff/release-suite.sh'), 'utf8')), '0. CLAUDE.md, CHANGES-413.txt, release-suite.sh');
     }
 
     // ---------- 1. Флаг выключен: s побайтово как без файла ----------

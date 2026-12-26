@@ -94,7 +94,7 @@ const INF_OFF = process.env.INF === 'off';
     const cache = +(/life-offline-317\.(\d+)/.exec(D('offline-worker.js')) || [0, 0])[1];
     check(BASE || ver.cache(D('offline-worker.js'), 438), '0. кэш life-offline-317.438 или новее', cache);
     const b414 = /const build414=\{name:'(\d+)',title:'([^']*)',cache:'317\.(\d+)'\}/.exec(D('launch414-data.js'));
-    check(BASE || b414 && (+b414[1] >= 566 || (x => { const top = (require('fs').readFileSync(require('path').join(__dirname, '..', 'CLAUDE.md'), 'utf8').match(/Текущая сборка — (\d+)[^;]*?выходит после (\d+)/) || []); return top[1] === x && +top[2] >= 566; })(b414[1])) /* 562: меньший номер, вышедший после */ && +b414[3] === cache, '0. build414 — сборка 566 и новее, кэш как у offline-worker.js', b414 && b414[0]);
+    check(BASE || b414 && (+b414[1] >= 566 || (x => { const top = (require('fs').readFileSync(require('path').join(__dirname, '..', 'docs/CLAUDE-full.md'), 'utf8').match(/Текущая сборка — (\d+)[^;]*?выходит после (\d+)/) || []); return top[1] === x && +top[2] >= 566; })(b414[1])) /* 562: меньший номер, вышедший после */ && +b414[3] === cache, '0. build414 — сборка 566 и новее, кэш как у offline-worker.js', b414 && b414[0]);
     check(BASE || /inflation294\.js\?v=(56[6-9]|5[7-9]\d|[6-9]\d\d)/.test(INDEX0), '0. inflation294.js — ?v поднят до 566');
     check(BASE || /\['566','Хвосты: валюта, чтение, наследник',/.test(D('ui453-data.js')), '0. «Что нового» 453: строка 566');
     check(BASE || /LIVE_DATA = \{[^}]*'fixes566-data\.js'/.test(D('tools/text_audit.py')), '0. fixes566-data.js — в LIVE_DATA text_audit');
@@ -105,7 +105,7 @@ const INF_OFF = process.env.INF === 'off';
     // старого сохранения (после первой отрисовки) и смена «Будущего» 333 (по нему год перехода) не оставляют их со
     // старыми рядами до перезагрузки.
     check(BASE || /I\.b429\/\* 429 \*\/\+'\|'\+I\.b566\+'\|'\+JSON\.stringify\(s\?\.news333\?\.runs/.test(D('news333.js')) && /st\.b429\/\* 429 \*\/\+'\|'\+st\.b566\+'\|'\+JSON\.stringify\([^)]*news333\.runs/.test(D('invest378.js')), '0. ключи кэшей shocks333 и ser378 — с годом правил 566 и «Будущим» 333');
-    check(BASE || fs.existsSync(path.join(ROOT, 'CHANGES-566.txt')) && /566/.test(D('CLAUDE.md').split('\n## ')[0]), '0. CHANGES-566.txt и верхняя строка CLAUDE.md');
+    check(BASE || fs.existsSync(path.join(ROOT, 'CHANGES-566.txt')) && /566/.test(D('docs/CLAUDE-full.md').split('\n## ')[0]), '0. CHANGES-566.txt и верхняя строка CLAUDE.md');
   }
 
   const browser = await chromium.launch();

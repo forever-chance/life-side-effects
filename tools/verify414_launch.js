@@ -87,7 +87,7 @@ async function page(browser, { country = 'de', seed = 1414, age = '18', gender =
       const cacheW = (D('offline-worker.js').match(/const offlineCache = 'life-offline-([\d.]+)'/) || [])[1];
       const data = D('launch414-data.js'), cacheD = (data.match(/cache:'([\d.]+)'/) || [])[1];
       check(cacheW && cacheW === cacheD, '0. build414.cache = кэш offline-worker.js', { cacheW, cacheD });
-      const topBuild = (D('CLAUDE.md').match(/Текущая сборка — (\d[\d.]*)/) || [])[1], name = (data.match(/name:'([\d.]+)'/) || [])[1];
+      const topBuild = (D('docs/CLAUDE-full.md').match(/Текущая сборка — (\d[\d.]*)/) || [])[1], name = (data.match(/name:'([\d.]+)'/) || [])[1];
       check(name && topBuild && name === topBuild, '0. build414.name = текущая сборка в CLAUDE.md', { name, topBuild });
       check(/'launch414-data\.js'/.test(D('tools/text_audit.py')), '0. LIVE_DATA text_audit');
       check(/launch414/.test(D('tools/order_check.js')), '0. LATE в order_check');

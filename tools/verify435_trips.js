@@ -109,7 +109,7 @@ async function page(browser, { country = 'es', seed = 435, gender = 'f', fix = t
     check(BASE || /fixes435:\s*435/.test(D('tools/order_check.js')), '0. order_check: LATE.fixes435');
     const src = BASE ? '' : D('fixes435.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
     check(BASE || src && !/Math\.random/.test(src) && !/^(let|var)\s/m.test(src) && !/\(\?<[!=]/.test(src), '0. без Math.random, верхних let/var и lookbehind');
-    check(BASE || /435/.test(D('CLAUDE.md').split('\n## ')[0]) && fs.existsSync(path.join(ROOT, 'CHANGES-435.txt')) && /verify435_trips/.test(D('docs/handoff/release-suite.sh')), '0. CLAUDE.md, CHANGES-435.txt, release-suite');
+    check(BASE || /435/.test(D('docs/CLAUDE-full.md').split('\n## ')[0]) && fs.existsSync(path.join(ROOT, 'CHANGES-435.txt')) && /verify435_trips/.test(D('docs/handoff/release-suite.sh')), '0. CLAUDE.md, CHANGES-435.txt, release-suite');
   }
 
   const browser = await chromium.launch();

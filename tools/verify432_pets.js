@@ -86,7 +86,7 @@ const close = () => { for (let i = 0; i < 6 && $('#modal').open; i++) closeModal
     const v = Object.fromEntries(scripts);
     check(v['fixes432.js'] === '432' && v['fixes432-data.js'] === '432' && v['fixes432-win.js'] === '432' && /^317\.(27[89]|2[89]\d|[3-9]\d\d)$/.test(v['director277-data.js']), '0. ?v=432 (у director277-data — номер кэша)', v);
     check(/pendingClass277\.petEnd432/.test(D('director277-data.js')) && /fn:'pet432m'/.test(D('director277-data.js')), '0. director277-data: окна и записи 432');
-    check(/(Текущая сборка —|до неё) 432 «Питомцы: хвосты»/.test(D('CLAUDE.md').split('\n## ')[0]), '0. CLAUDE.md: сборка 432 наверху');
+    check(/(Текущая сборка —|до неё) 432 «Питомцы: хвосты»/.test(D('docs/CLAUDE-full.md').split('\n## ')[0]), '0. CLAUDE.md: сборка 432 наверху');
     check(fs.existsSync(path.join(ROOT, 'CHANGES-432.txt')), '0. CHANGES-432.txt');
     check(/fixes432-data\.js/.test(D('tools/text_audit.py')), '0. тексты 432 в text_audit');
   }

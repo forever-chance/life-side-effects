@@ -116,7 +116,7 @@ const CCS = require('./lib/countries').ALL.slice() /* 357: реестр — го
       const src = BASE ? '' : D('country331.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src), '0. новый код случайных чисел игры не бросает, без lookbehind');
       check(BASE || /delete F\.country331/.test(src), '0. продолжение 274 снимает s.country331');
-      check(BASE || /country331/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-331.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/countries/texts-331.md')) && fs.existsSync(path.join(ROOT, 'docs/plans/countries/check-331.md')), '0. CLAUDE.md, CHANGES-331.txt, texts-331.md, check-331.md');
+      check(BASE || /country331/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-331.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/countries/texts-331.md')) && fs.existsSync(path.join(ROOT, 'docs/plans/countries/check-331.md')), '0. CLAUDE.md, CHANGES-331.txt, texts-331.md, check-331.md');
     }
 
     // ---------- 1. Профиль ----------
@@ -420,7 +420,7 @@ const CCS = require('./lib/countries').ALL.slice() /* 357: реестр — го
       const idx = D('index.html');
       check(['jobs305-data.js', 'jobs305.js', 'camps307-data.js', 'wallets308-data.js', 'where278-data.js'].every(f => new RegExp(f.replace(/\./g, '\\.') + '\\?v=(331\\.1|27\\d{3}|3[3-9]\\d(\\.\\d+)?)"').test(idx)) /* 275.97: позже файлы правились — ?v новее */, '7. ?v=331.1 у правленых файлов');
       check(require('./lib/ver454').cache(D('offline-worker.js'), 82), '7. кэш поднят (life-offline-317.82 или новее)');
-      check(fs.existsSync(path.join(ROOT, 'CHANGES-331.1.txt')) && /331\.1/.test(D('CLAUDE.md')) && /331\.1/.test(D('docs/plans/countries/check-331.md')), '7. CHANGES-331.1.txt, CLAUDE.md и check-331.md');
+      check(fs.existsSync(path.join(ROOT, 'CHANGES-331.1.txt')) && /331\.1/.test(D('docs/CLAUDE-full.md')) && /331\.1/.test(D('docs/plans/countries/check-331.md')), '7. CHANGES-331.1.txt, CLAUDE.md и check-331.md');
       const { pg, ctx, errors } = await page(browser, { country: 'es' });
       const r = await ev(pg, () => {
         if (typeof fixed305 !== 'function') return { none: true };

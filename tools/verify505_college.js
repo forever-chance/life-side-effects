@@ -116,7 +116,7 @@ async function page(browser, { country = 'de', seed = 505, gender = 'f', on = tr
       const src = BASE ? '' : D('college505.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src) && !/\(\?<[!=]/.test(D('college505-data.js')) && !/^(let|var)\s/m.test(src), '0. без Math.random, lookbehind и верхних let/var');
       check(BASE || /c505/.test(D('fixes27590-q.js')), '0. прокладка отката в fixes27590-q.js знает cc-c505-…');
-      check(BASE || /Колледжи по странам/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-505.txt')), '0. CLAUDE.md, CHANGES-505.txt');
+      check(BASE || /Колледжи по странам/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-505.txt')), '0. CLAUDE.md, CHANGES-505.txt');
     }
 
     if (want(1)) {

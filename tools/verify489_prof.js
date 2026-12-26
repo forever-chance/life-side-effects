@@ -116,7 +116,7 @@ async function page(browser, { country = 'de', seed = 489, gender = 'f', index =
       const src = BASE ? '' : D('prof489.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src) && !/\(\?<[!=]/.test(D('prof489-data.js')), '0. новый код случайных чисел игры не бросает, без lookbehind');
       check(BASE || !/^(let|var) /m.test(D('prof489.js')) && !/^(let|var) /m.test(D('prof489-data.js')), '0. верхних let/var нет');
-      check(BASE || /489/.test(D('CLAUDE.md').split('\n## ')[0]) && /Профессии, шаг 4 — транспорт с 489/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-489.txt')), '0. CLAUDE.md (верхняя строка и раздел), CHANGES-489.txt');
+      check(BASE || /489/.test(D('docs/CLAUDE-full.md').split('\n## ')[0]) && /Профессии, шаг 4 — транспорт с 489/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-489.txt')), '0. CLAUDE.md (верхняя строка и раздел), CHANGES-489.txt');
       check(BASE || /build414=\{name:'489'/.test(D('launch414-data.js')) || /build414=\{name:'(49\d|[5-9]\d\d)'/.test(D('launch414-data.js')), '0. build414 — 489');
       check(BASE || /\['489',/.test(D('ui453-data.js')), '0. «Что нового» — строка 489');
       const data = BASE ? null : eval(D('prof489-data.js').replace(/^'use strict';/, '') + ';({P:prof489Profs,L:prof489Ladder,O:prof489Org,C:circleProjects489,A:prof489Age,Dr:prof489Drive})');

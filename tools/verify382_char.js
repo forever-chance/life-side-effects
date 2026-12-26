@@ -191,7 +191,7 @@ function SETUP() {
       // Черты: у каждого ключа char.* один знак (275.65 — пар не нужно).
       const T = BASE ? {} : new Function(D('char382-data.js') + ';return char382Traits;')();
       check(BASE || Object.values(T).length >= 6 && Object.values(T).every(v => Object.values(v.fx).every(x => x > 1)), '0. ключи черт char.* — один знак');
-      check(BASE || /char382/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-382.txt')) && /verify382_char/.test(D('docs/handoff/release-suite.sh')), '0. CLAUDE.md, CHANGES-382.txt, release-suite');
+      check(BASE || /char382/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-382.txt')) && /verify382_char/.test(D('docs/handoff/release-suite.sh')), '0. CLAUDE.md, CHANGES-382.txt, release-suite');
     }
 
     if (want(1)) {

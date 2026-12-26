@@ -111,7 +111,7 @@ async function page(browser, { country = 'ru', seed = 527, gender = 'f', on = tr
     if (!BASE) { vm.runInContext(D('politics540-data.js') + ';this.C=cfg540;this.DI=diet540;', cx); cc = cx.C.cc; }
     const known = require('./lib/countries.js').KNOWN;
     check(BASE || known.every(k => cc[k] && cc[k].term >= 2 && /^[ABC]$/.test(cc[k].c)), '0. cfg540.cc — на все страны реестра', known.filter(k => !cc[k]));
-    check(BASE || /(Текущая сборка —|до неё) 540/.test(D('CLAUDE.md').split('\n## ')[0]) && /Политика как карьера и кухня по вере с 540/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-540.txt')), '0. CLAUDE.md, CHANGES-540.txt');
+    check(BASE || /(Текущая сборка —|до неё) 540/.test(D('docs/CLAUDE-full.md').split('\n## ')[0]) && /Политика как карьера и кухня по вере с 540/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-540.txt')), '0. CLAUDE.md, CHANGES-540.txt');
   }
 
   if (want(6) && !BASE) {

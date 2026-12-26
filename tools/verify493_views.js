@@ -99,7 +99,7 @@ async function page(browser, { country = 'ru', seed = 493, gender = 'm', on = tr
     check(BASE || /views493:\s*493/.test(D('tools/order_check.js')), '0. order_check: LATE.views493');
     const src = BASE ? '' : ['views493.js', 'views493-data.js'].map(f => D(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')).join('\n');
     check(BASE || src && !/Math\.random\(\)/.test(src) && !/^(let|var)\s/m.test(src) && !/\(\?<[!=]/.test(src), '0. без вызовов Math.random, верхних let/var и lookbehind');
-    check(BASE || /493/.test(D('CLAUDE.md').split('\n## ')[0]) && fs.existsSync(path.join(ROOT, 'CHANGES-493.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/views/texts-493.md')), '0. CLAUDE.md, CHANGES-493.txt, тексты для владелицы');
+    check(BASE || /493/.test(D('docs/CLAUDE-full.md').split('\n## ')[0]) && fs.existsSync(path.join(ROOT, 'CHANGES-493.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/views/texts-493.md')), '0. CLAUDE.md, CHANGES-493.txt, тексты для владелицы');
   }
 
   const browser = await chromium.launch();

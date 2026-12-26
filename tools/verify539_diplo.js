@@ -133,7 +133,7 @@ const fcShow = r => r && r.F ? r.F.map((f, i) => f.label + ' ' + Math.round(f.ca
       check(BASE || /delete F\.diplo539/.test(src), '0. продолжение 274 снимает s.diplo539');
       check(BASE || /diplo539: (539|5[4-9][0-9])/.test(D('tools/order_check.js')), '0. order_check: LATE.diplo539');
       check(BASE || /name:'(539|5[4-9][0-9])'/.test(D('launch414-data.js')) && /\['539',/.test(D('ui453-data.js')), '0. build414 и «Что нового» — 539');
-      check(BASE || fs.existsSync(path.join(ROOT, 'CHANGES-539.txt')) && /Ротация дипломатов с 539/.test(D('CLAUDE.md')), '0. CHANGES-539.txt и раздел CLAUDE.md');
+      check(BASE || fs.existsSync(path.join(ROOT, 'CHANGES-539.txt')) && /Ротация дипломатов с 539/.test(D('docs/CLAUDE-full.md')), '0. CHANGES-539.txt и раздел CLAUDE.md');
     }
     if (want(1)) {
       const run = async (index, on) => {

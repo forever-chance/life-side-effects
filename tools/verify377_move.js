@@ -126,7 +126,7 @@ const fcShow = r => r && r.F ? r.F.map((f, i) => f.label + ' прогноз ' + 
       check(BASE || /delete F\.move377/.test(src), '0. продолжение 274 снимает s.move377');
       check(BASE || /destPartner377/.test(D('fixes27590-q.js')) && require('./lib/ver454').fv(INDEX0, 'fixes27590-q.js', 377), '0. прокладка отката в fixes27590-q.js (?v=377 или новее)');
       check(BASE || /Переезд к партнёру\|Теперь живёте вместе\|Пока порознь\|Переезд отменён/.test(D('director277-data.js')) && require('./lib/ver454').dv(INDEX0, 147), '0. классы записей — director277-data.js (?v=317.147)');
-      check(BASE || /move377/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-377.txt')) && /verify377_move/.test(D('docs/handoff/release-suite.sh')), '0. CLAUDE.md, CHANGES-377.txt, release-suite');
+      check(BASE || /move377/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-377.txt')) && /verify377_move/.test(D('docs/handoff/release-suite.sh')), '0. CLAUDE.md, CHANGES-377.txt, release-suite');
     }
 
     if (want(1)) {

@@ -110,7 +110,7 @@ const fcEq = (fc, upto) => !!fc && !fc.error && fc.F.slice(0, upto).every((f, i)
     check(BASE || /\['answer',\{fn:'money411'\}\]/.test(dd) && require('./lib/ver454').dv(INDEX0, 243), '0. класс записи — строкой в director277-data.js, ?v поднят');
     let audit = ''; try { audit = require('child_process').execSync('python3 tools/text_audit.py', { cwd: ROOT, encoding: 'utf8' }); } catch (e) { audit = String(e.stdout || e); }
     check(BASE || !/money411/.test(audit), '0. text_audit: по money411 — 0', (audit.match(/.*money411.*/g) || []).slice(0, 4));
-    check(BASE || /411 «Деньги: хвосты»/.test(D('CLAUDE.md').split('\n## ')[0]) && /Деньги: хвосты с 411/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-411.txt')) && /verify411_money/.test(D('docs/handoff/release-suite.sh')), '0. CLAUDE.md (наверху и раздел), CHANGES-411.txt, release-suite');
+    check(BASE || /411 «Деньги: хвосты»/.test(D('docs/CLAUDE-full.md').split('\n## ')[0]) && /Деньги: хвосты с 411/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-411.txt')) && /verify411_money/.test(D('docs/handoff/release-suite.sh')), '0. CLAUDE.md (наверху и раздел), CHANGES-411.txt, release-suite');
   }
 
   const browser = [1, 2, 3, 4, 5, 6, 7, 8].some(want) ? await chromium.launch() : null;

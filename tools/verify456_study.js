@@ -119,7 +119,7 @@ async function setup(browser, opt = {}) { const r = await page(browser, opt); aw
     const ta = fs.readFileSync(path.join(ROOT, 'tools/text_audit.py'), 'utf8');
     check(/LIVE_DATA = \{[^}]*'study456-data\.js'/.test(ta) && /MARKUP_FILES = \{[^}]*'study456-data\.js'/.test(ta), '0. study456-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
     check(/study456: 456/.test(fs.readFileSync(path.join(ROOT, 'tools/order_check.js'), 'utf8')), '0. LATE.study456 = 456');
-    check(/(Текущая сборка —|до неё) 456/.test(fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8').split('\n## ')[0]), '0. 456 в верхней строке CLAUDE.md');
+    check(/(Текущая сборка —|до неё) 456/.test(fs.readFileSync(path.join(ROOT, 'docs/CLAUDE-full.md'), 'utf8').split('\n## ')[0]), '0. 456 в верхней строке CLAUDE.md');
     const reg = require('./lib/countries.js').ALL;
     const D = (() => { const sb = {}; new Function('window', fs.readFileSync(path.join(ROOT, 'study456-data.js'), 'utf8') + ';window.cfg456=cfg456;window.T456=T456;')(sb); return sb; })();
     for (const k of ['dep', 'sys', 'phd']) { const miss = reg.filter(cc => !D.cfg456[k][cc]); check(!miss.length, '0. cfg456.' + k + ' — строка на каждую страну реестра', miss); }

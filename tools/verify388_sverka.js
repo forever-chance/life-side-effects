@@ -117,7 +117,7 @@ async function page(browser, { country = 'ru', seed = 388, gender = 'f', lvl = '
       const src = BASE ? '' : D('fixes388.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/\(\?<[!=]/.test(src) && !/\(\?<[!=]/.test(D('fixes388-data.js')) && !/\(\?<[!=]/.test(D('char382.js')), '0. без lookbehind');
       check(BASE || src && !/^(let|var) /m.test(src), '0. верхних let/var нет (проба 351 их не знает)');
-      check(BASE || /388 «Сверка №24»/.test(D('CLAUDE.md').split('\n## ')[0]) && fs.existsSync(path.join(ROOT, 'CHANGES-388.txt')) && /verify388_sverka/.test(D('docs/handoff/release-suite.sh')), '0. CLAUDE.md (388 наверху), CHANGES-388.txt, release-suite');
+      check(BASE || /388 «Сверка №24»/.test(D('docs/CLAUDE-full.md').split('\n## ')[0]) && fs.existsSync(path.join(ROOT, 'CHANGES-388.txt')) && /verify388_sverka/.test(D('docs/handoff/release-suite.sh')), '0. CLAUDE.md (388 наверху), CHANGES-388.txt, release-suite');
       // 30 (п. 10). names271-data.js — ровно то, что собирает tools/names271_build.py (источники, а не правка руками).
       if (!BASE) {
         const nf = path.join(ROOT, 'names271-data.js'), was = fs.readFileSync(nf);

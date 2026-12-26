@@ -54,7 +54,7 @@ if (on(0)) {
   check(/fixes399-data\.js'/.test(rd('tools/text_audit.py') || '') && /business399-data\.js'/.test(rd('tools/text_audit.py') || ''), '0. text_audit: fixes399-data.js и business399-data.js в LIVE_DATA');
   check(/\(\?<[=!]/.test((rd('fixes399.js') || '') + (rd('fixes399-data.js') || '') + (rd('business399-data.js') || '')) === false, '0. новые файлы — без lookbehind');
   check(BASE || (local('CHANGES-399.txt') || '').length > 500, '0. CHANGES-399.txt');
-  const claude = local('CLAUDE.md') || '';
+  const claude = local('docs/CLAUDE-full.md') || '';
   check(BASE || (/Филиппины, Д3: культура и открытие с 399/.test(claude) && /399 «Филиппины, Д3/.test(claude.split('\n## ')[0])), '0. CLAUDE.md: 399 наверху и раздел в «Как устроен код»');
   const rs = local('docs/handoff/release-suite.sh') || '';
   check(BASE || (/verify399_ph/.test(rs) && /CC=ph REF=\w+ node tools\/verify_newcountry\.js/.test(rs)), '0. release-suite.sh гоняет verify399_ph и verify_newcountry для ph');

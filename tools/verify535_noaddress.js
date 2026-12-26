@@ -133,7 +133,7 @@ function SETUP() {
       check(BASE || src && !/^(let|var) /m.test(src), '0. верхних let/var нет (проба 351 их не знает)');
       check(BASE || /delete F\.plans535/.test(src), '0. продолжение 274 снимает s.plans535');
       check(BASE || /plans535: (53[5-9]|5[4-9][0-9])/.test(D('tools/order_check.js')), '0. order_check: LATE.plans535');
-      check(BASE || /535/.test(D('CLAUDE.md').split('\n## ')[0]) && fs.existsSync(path.join(ROOT, 'CHANGES-535.txt')), '0. CLAUDE.md и CHANGES-535.txt');
+      check(BASE || /535/.test(D('docs/CLAUDE-full.md').split('\n## ')[0]) && fs.existsSync(path.join(ROOT, 'CHANGES-535.txt')), '0. CLAUDE.md и CHANGES-535.txt');
     }
     // ---------- 1. без флага — побайтово ----------
     if (want(1)) {

@@ -152,7 +152,7 @@ function docs() {
       const src = BASE ? '' : fs.readFileSync(path.join(ROOT, 'gift401.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random/.test(src) && !/\(\?<[!=]/.test(src) && !/^(let|var) /m.test(src), '0. новый код случайных чисел игры не тратит, без lookbehind и верхних let/var');
       check(BASE || /delete F\.gift401/.test(src), '8. продолжение 274 снимает s.gift401 (обёртка transformLife274)');
-      check(BASE || /gift401/.test(fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8')) && fs.existsSync(path.join(ROOT, 'CHANGES-401.txt')) && /verify401_gift/.test(fs.readFileSync(path.join(ROOT, 'docs/handoff/release-suite.sh'), 'utf8')) && fs.existsSync(path.join(ROOT, 'docs/plans/birthday/texts-401.md')), '0. CLAUDE.md, CHANGES-401.txt, release-suite.sh, тексты для владелицы');
+      check(BASE || /gift401/.test(fs.readFileSync(path.join(ROOT, 'docs/CLAUDE-full.md'), 'utf8')) && fs.existsSync(path.join(ROOT, 'CHANGES-401.txt')) && /verify401_gift/.test(fs.readFileSync(path.join(ROOT, 'docs/handoff/release-suite.sh'), 'utf8')) && fs.existsSync(path.join(ROOT, 'docs/plans/birthday/texts-401.md')), '0. CLAUDE.md, CHANGES-401.txt, release-suite.sh, тексты для владелицы');
       if (!BASE) {
         const c = {}; new Function('ctx', fs.readFileSync(path.join(ROOT, 'gift401-data.js'), 'utf8') + ';ctx.I=gift401Items;ctx.T=gift401T;ctx.C=gift401Cfg;')(c);
         const all = JSON.stringify([c.T, c.I]);

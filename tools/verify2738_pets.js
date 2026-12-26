@@ -91,7 +91,7 @@ async function page(browser, { seed = 27380, country = 'de', age = '18', gender 
       check(/'fixes2738-data\.js'/.test(fs.readFileSync(path.join(ROOT, 'tools/text_audit.py'), 'utf8')), '0. text_audit: fixes2738-data.js в LIVE_DATA');
       const dd = fs.readFileSync(path.join(ROOT, 'director277-data.js'), 'utf8');
       check(/273\.8/.test(dd) && /Незапланированный помёт/.test(dd) && /Питомцы на время курсов/.test(dd), '0. director277-data.js: классы записей 273.8');
-      check(/fixes2738/.test(fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8')) && /273\.8/.test(fs.readFileSync(path.join(ROOT, 'CHANGES-273.txt'), 'utf8')), '0. CLAUDE.md и CHANGES-273.txt');
+      check(/fixes2738/.test(fs.readFileSync(path.join(ROOT, 'docs/CLAUDE-full.md'), 'utf8')) && /273\.8/.test(fs.readFileSync(path.join(ROOT, 'CHANGES-273.txt'), 'utf8')), '0. CLAUDE.md и CHANGES-273.txt');
       check(/verify2738_pets/.test(fs.readFileSync(path.join(ROOT, 'docs/handoff/release-suite.sh'), 'utf8')), '0. release-suite.sh: verify2738_pets');
     }
 

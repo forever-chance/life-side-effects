@@ -89,8 +89,8 @@ async function page(browser, { country = 'ru', seed = 485, gender = 'f', on = tr
     check(BASE || /fixes485:\s*485/.test(D('tools/order_check.js')), '0. order_check: LATE.fixes485');
     const src = BASE ? '' : ['fixes485.js', 'fixes485-data.js'].map(f => D(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')).join('\n');
     check(BASE || src && !/Math\.random/.test(src) && !/^(let|var)\s/m.test(src) && !/\(\?<[!=]/.test(src), '0. без Math.random, верхних let/var и lookbehind');
-    const head = D('CLAUDE.md').split('\n## ')[0];
-    check(BASE || /(Текущая сборка —|до неё) 485/.test(head) && /Мёртвые окна III с 485/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-485.txt')), '0. CLAUDE.md и CHANGES-485.txt');
+    const head = D('docs/CLAUDE-full.md').split('\n## ')[0];
+    check(BASE || /(Текущая сборка —|до неё) 485/.test(head) && /Мёртвые окна III с 485/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-485.txt')), '0. CLAUDE.md и CHANGES-485.txt');
   }
 
   const browser = await chromium.launch();

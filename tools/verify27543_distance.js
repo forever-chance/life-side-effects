@@ -86,7 +86,7 @@ window.__far = (p, cc, city) => { p.country = cc || s.country; p.city18 = city |
       const assets = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), list = JSON.parse(assets);
       check(list.includes('fixes27543.js') && !/\s/.test(assets.trim()) && JSON.stringify(list) === JSON.stringify([...list].sort()), '0. offline-assets.json: fixes27543.js, одна строка, по алфавиту');
       check(!/\(\?<[!=]/.test(fs.readFileSync(path.join(ROOT, 'fixes27543.js'), 'utf8')), '0. без lookbehind');
-      const cm = fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8');
+      const cm = fs.readFileSync(path.join(ROOT, 'docs/CLAUDE-full.md'), 'utf8');
       check(/275\.43/.test(cm) && /fixes27543/.test(cm), '0. CLAUDE.md: абзац о 275.43');
       const ch = fs.readFileSync(path.join(ROOT, 'CHANGES-275.txt'), 'utf8');
       check(/^СБОРКА 275\.43/m.test(ch) /* 275.41: выше могут стоять другие */, '0. CHANGES-275.txt: раздел 275.43');

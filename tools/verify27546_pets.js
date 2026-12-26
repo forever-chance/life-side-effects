@@ -79,7 +79,7 @@ async function page(browser, { seed = 27536, country = 'de', age = '18', gender 
       check(list.includes('fixes27546.js') && !/\s/.test(assets) && JSON.stringify(list) === JSON.stringify([...list].sort()), '0. offline-assets.json: fixes27546.js, одна строка, по алфавиту, без \\n');
       check(/'life-offline-(275\.(4[6-9]|[5-9]\d)|2[89]\d|3\d\d)(\.\d+)*'/ /* и новее, с точкой (287.2) */.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. кэш life-offline-275.46');
       check(!/\(\?<[!=]/.test(fs.readFileSync(path.join(ROOT, 'fixes27546.js'), 'utf8')), '0. без lookbehind');
-      const cm = fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8');
+      const cm = fs.readFileSync(path.join(ROOT, 'docs/CLAUDE-full.md'), 'utf8');
       check(/275\.46/.test(cm) && /fixes27546/.test(cm), '0. CLAUDE.md: абзац о 275.46');
       const ch = fs.readFileSync(path.join(ROOT, 'CHANGES-275.txt'), 'utf8');
       check(/^СБОРКА 275\.46/m.test(ch), '0. CHANGES-275.txt: раздел 275.46');

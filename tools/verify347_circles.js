@@ -105,7 +105,7 @@ async function page(browser, { country = 'de', seed = 347, gender = 'f', flag = 
       check(!BASE && ['LIVE_DATA', 'MARKUP_FILES'].every(n => new RegExp(n + " = \\{[^}]*'circles347-data\\.js'").test(ta)), '0. circles347-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
       const src = BASE ? '' : D('circles347.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(!BASE && !/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src) && /delete F\.circ347/.test(src), '0. без Math.random и lookbehind; продолжение 274 снимает s.circ347');
-      check(!BASE && /circles347/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-347.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/circles/plan-347.md')), '0. CLAUDE.md, CHANGES-347.txt, plan-347.md');
+      check(!BASE && /circles347/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-347.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/circles/plan-347.md')), '0. CLAUDE.md, CHANGES-347.txt, plan-347.md');
       let audit = '';
       try { audit = require('child_process').execFileSync('python3', [path.join(ROOT, 'tools/text_audit.py'), '--examples'], { encoding: 'utf8' }); } catch (e) { audit = String(e.stdout || ''); }
       check(!BASE && !/circles347-data\.js/.test(audit), '0. text_audit: в circles347-data.js замечаний нет', audit.split('\n').filter(l => /circles347/.test(l)));

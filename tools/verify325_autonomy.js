@@ -121,7 +121,7 @@ const PREP = () => {
       const src = BASE ? '' : D('autonomy325.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src), '0. новый код случайных чисел игры не бросает, без lookbehind');
       check(BASE || /transformLife274=function/.test(src), '0. продолжение 274 — своя обёртка');
-      check(BASE || /autonomy325/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-325.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/autonomy/plan-325.md')) && fs.existsSync(path.join(ROOT, 'docs/plans/autonomy/texts-325.md')), '0. CLAUDE.md, CHANGES-325.txt, plan-325.md, texts-325.md');
+      check(BASE || /autonomy325/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-325.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/autonomy/plan-325.md')) && fs.existsSync(path.join(ROOT, 'docs/plans/autonomy/texts-325.md')), '0. CLAUDE.md, CHANGES-325.txt, plan-325.md, texts-325.md');
     }
 
     // ---------- 1–6, 8 ----------

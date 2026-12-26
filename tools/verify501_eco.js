@@ -103,7 +103,7 @@ function head(t) {
     check(BASE || /eco501:\s*501/.test(D('tools/order_check.js')), '0. order_check: LATE.eco501');
     const src = BASE ? '' : ['eco501.js', 'eco501-win.js', 'eco501-data.js'].map(f => D(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')).join('\n');
     check(BASE || src && !/Math\.random/.test(src) && !/^(let|var)\s/m.test(src) && !/\(\?<[!=]/.test(src), '0. без Math.random, верхних let/var и lookbehind');
-    check(BASE || /501/.test(D('CLAUDE.md').split('\n## ')[0]) && fs.existsSync(path.join(ROOT, 'CHANGES-501.txt')) && /verify501_eco/.test(D('docs/handoff/release-suite.sh')), '0. CLAUDE.md, CHANGES-501.txt, release-suite');
+    check(BASE || /501/.test(D('docs/CLAUDE-full.md').split('\n## ')[0]) && fs.existsSync(path.join(ROOT, 'CHANGES-501.txt')) && /verify501_eco/.test(D('docs/handoff/release-suite.sh')), '0. CLAUDE.md, CHANGES-501.txt, release-suite');
     check(BASE || /\['501',/.test(D('ui453-data.js')), '0. строка «Что нового» 501');
     if (!BASE) {
       const vm = require('vm'), c = {}; vm.createContext(c); vm.runInContext(D('eco501-data.js') + ';this.T=T501;this.C=cfg501', c);

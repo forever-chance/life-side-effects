@@ -122,7 +122,7 @@ async function page(browser, { country = 'de', seed = 334, gender = 'f', on = tr
       const src = BASE ? '' : D('career337.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src) && !/\(\?<[!=]/.test(D('career337-data.js')), '0. новый код случайных чисел игры не бросает, без lookbehind');
       check(BASE || /delete F\.career337/.test(src), '0. продолжение 274 снимает s.career337');
-      check(BASE || /career337/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-337.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/career-gap/plan-337.md')), '0. CLAUDE.md, CHANGES-337.txt, plan-337.md');
+      check(BASE || /career337/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-337.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/career-gap/plan-337.md')), '0. CLAUDE.md, CHANGES-337.txt, plan-337.md');
       const rows = BASE ? null : eval(D('career337-data.js').replace(/^'use strict';/, '') + ';career337Country');
       const ccs = require('./lib/countries').ALL.slice() /* 357: реестр — готовые страны */;
       check(BASE || ccs.every(cc => rows[cc] && ['cl', 'read', 'kid', 'cut', 'back', 'c', 'src'].every(k => rows[cc][k] !== undefined)), '0. career337Country — все 25 стран, у каждой уверенность и источник');

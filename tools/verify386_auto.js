@@ -114,7 +114,7 @@ function SETUP() {
       check(BASE || /delete F\.auto386/.test(src), '0. продолжение снимает s.auto386');
       check(BASE || /\['answer',\{fn:'auto386'\}\]/.test(D('director277-data.js')) && require('./lib/ver454').dv(INDEX0, 193), '0. записи — director277-data.js');
       check(BASE || /auto386: 386/.test(D('tools/order_check.js')), '0. order_check LATE');
-      check(BASE || /386/.test(D('CLAUDE.md').split('\n## ')[0]) && fs.existsSync(path.join(ROOT, 'CHANGES-386.txt')), '0. CLAUDE.md и CHANGES-386.txt');
+      check(BASE || /386/.test(D('docs/CLAUDE-full.md').split('\n## ')[0]) && fs.existsSync(path.join(ROOT, 'CHANGES-386.txt')), '0. CLAUDE.md и CHANGES-386.txt');
     }
     if (want(1)) {
       const run = async (index) => {

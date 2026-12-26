@@ -230,7 +230,7 @@ const ALLOWED = [/^s\.ui05(\.|$)/, /^s\.path16\.view(\.|$)/, /^s\.clock\.(runnin
     check(!BASE && !/Math\.random/.test(src) && !/\(\?<[!=]/.test(src) && !/^(let|var) /m.test(src) && !/\bs\.[a-zA-Z_$]+\s*=[^=]/.test(src), '0. без Math.random, lookbehind, верхних let/var и записи в s');
     check(!BASE && /'learn407-data\.js'/.test(D('tools/text_audit.py')), '0. тексты — в LIVE_DATA text_audit');
     check(!BASE && /verify407_learn/.test(D('docs/handoff/release-suite.sh')), '0. тест — в release-suite');
-    check(!BASE && fs.existsSync(path.join(ROOT, 'CHANGES-407.txt')) && /Вторая волна обучения с 407/.test(D('CLAUDE.md')), '0. CHANGES-407.txt и раздел CLAUDE.md');
+    check(!BASE && fs.existsSync(path.join(ROOT, 'CHANGES-407.txt')) && /Вторая волна обучения с 407/.test(D('docs/CLAUDE-full.md')), '0. CHANGES-407.txt и раздел CLAUDE.md');
     const Q = box.faq407Q, all = [...box.faq404Q, ...Q], ids = all.map(q => q.id), texts = all.map(q => q.q);
     const cats = Object.assign({}, box.faq404Cats, box.faq407Cats);
     const known = new Set([...ids, ...box.age405Q.map(q => q.id), ...box.event406Q.map(q => q.id)]);

@@ -99,7 +99,7 @@ async function page(browser, { country = 'kr', seed = 333, gender = 'm', age = '
       check(BASE || /LIVE_DATA = \{[^}]*'news333-data\.js'/.test(ta) && /MARKUP_FILES = \{[^}]*'news333-data\.js'/.test(ta), '0. news333-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
       const src = BASE ? '' : (D('news333.js') + D('news333-data.js') + D('news333-win.js')).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src) && !/Date\.now/.test(src), '0. новый код не бросает Math.random, не читает Date.now, без lookbehind');
-      check(BASE || /news333/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-333.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/news/texts-333.md')), '0. CLAUDE.md, CHANGES-333.txt, docs/plans/news/texts-333.md');
+      check(BASE || /news333/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-333.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/news/texts-333.md')), '0. CLAUDE.md, CHANGES-333.txt, docs/plans/news/texts-333.md');
     }
 
     // ---------- 1–5, 8, 9: Южная Корея, мальчик 17 лет ----------

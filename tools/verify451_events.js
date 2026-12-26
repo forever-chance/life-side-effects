@@ -144,7 +144,7 @@ const IDS = ['E0105', 'E0106', 'E0107', 'E0108', 'E0109', 'E0110', 'E0111', 'E01
       check(BASE || +(/name:'(\d+)'/.exec(fs.readFileSync(path.join(ROOT, 'launch414-data.js'), 'utf8')) || [0, 0])[1] >= 451, '0. build414 — 451 и новее'); /* 541: без потолка кэша */
       const src = BASE ? '' : fs.readFileSync(path.join(ROOT, 'events451.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random/.test(src) && !/\(\?<[!=]/.test(src) && !/^(let|var) /m.test(src), '0. без Math.random, lookbehind и верхних let/var');
-      const md = fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8');
+      const md = fs.readFileSync(path.join(ROOT, 'docs/CLAUDE-full.md'), 'utf8');
       check(BASE || /События каталога III с 451/.test(md) && fs.existsSync(path.join(ROOT, 'CHANGES-451.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/events/texts-451.md')), '0. CLAUDE.md, CHANGES-451.txt и копия текстов');
     }
 

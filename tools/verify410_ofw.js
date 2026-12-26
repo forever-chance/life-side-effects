@@ -138,7 +138,7 @@ async function page(browser, { country = 'ph', seed = 410, gender = 'f', on = tr
     check(BASE || /delete F\.ofw410/.test(src) && /noTry351: true/.test(src), '0. продолжение 274 снимает s.ofw410; варианты — noTry351');
     const dd = D('director277-data.js');
     check(BASE || /pendingClass277\.ofw410='answer'/.test(dd) && /\['answer',\{fn:'ofw410'\}\]/.test(dd) && /\['must',\{fn:'ofw410m'\}\]/.test(dd) && /thought277\.own\.ofw410/.test(dd) && /freqTable277\.ofw410/.test(dd) && /personKey277=\/\^\(На заработках\|/.test(dd) && require('./lib/ver454').dv(INDEX0, 238), '0. классы окна, записей, мысли и частота — в director277-data.js (?v поднят)');
-    check(BASE || /410 «Родня на заработках»/.test(D('CLAUDE.md').split('\n## ')[0]) && /Родня на заработках с 410/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-410.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/ofw/texts-410.md')), '0. CLAUDE.md (410 наверху и раздел), CHANGES-410.txt, docs/plans/ofw/texts-410.md');
+    check(BASE || /410 «Родня на заработках»/.test(D('docs/CLAUDE-full.md').split('\n## ')[0]) && /Родня на заработках с 410/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-410.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/ofw/texts-410.md')), '0. CLAUDE.md (410 наверху и раздел), CHANGES-410.txt, docs/plans/ofw/texts-410.md');
     check(BASE || /verify410_ofw/.test(D('docs/handoff/release-suite.sh')), '0. тест — в release-suite.sh');
     const out = require('child_process').execSync('python3 tools/text_audit.py', { cwd: ROOT }).toString();
     check(BASE || !/ofw410/.test(out), '0. text_audit: ofw410 без замечаний', out.split('\n').filter(l => /ofw410/.test(l)).slice(0, 5));

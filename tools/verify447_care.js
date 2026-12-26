@@ -138,7 +138,7 @@ async function setup(browser, opt = {}) { const r = await page(browser, opt); aw
     check(/'care447-data\.js'/.test(fs.readFileSync(path.join(ROOT, 'tools/text_audit.py'), 'utf8')), '0. care447-data.js — в LIVE_DATA text_audit');
     check(/care447: 447/.test(fs.readFileSync(path.join(ROOT, 'tools/order_check.js'), 'utf8')), '0. LATE.care447 = 447');
     check(/fn:'care447'/.test(fs.readFileSync(path.join(ROOT, 'director277-data.js'), 'utf8')), '0. записи 447 — строкой в director277-data.js');
-    check(/(Текущая сборка —|до неё) 447/.test(fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8').split('\n## ')[0]), '0. 447 в верхней строке CLAUDE.md');
+    check(/(Текущая сборка —|до неё) 447/.test(fs.readFileSync(path.join(ROOT, 'docs/CLAUDE-full.md'), 'utf8').split('\n## ')[0]), '0. 447 в верхней строке CLAUDE.md');
   }
   const browser = await chromium.launch();
   try {

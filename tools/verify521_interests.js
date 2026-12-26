@@ -89,7 +89,7 @@ async function page(browser, { country = 'de', seed = 521, gender = 'm', on = tr
       check(BASE || /fn:'int521'/.test(D('director277-data.js')) && /interests521-data\.js/.test(D('tools/text_audit.py')) && /interests521: 521/.test(D('tools/order_check.js')), '0. director277-data, text_audit, order_check');
       const src = BASE ? '' : D('interests521.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random/.test(src) && !/\(\?<[!=]/.test(src) && !/^(let|var) /m.test(src), '0. без Math.random, lookbehind и верхних let/var');
-      check(BASE || /Интересы и вкусы с 521/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-521.txt')), '0. CLAUDE.md, CHANGES-521.txt');
+      check(BASE || /Интересы и вкусы с 521/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-521.txt')), '0. CLAUDE.md, CHANGES-521.txt');
     }
     const setup = () => {
       window.__new = h => { const i = h ? s.log.indexOf(h) : -1; return i >= 0 ? s.log.slice(0, i) : s.log.slice(); };

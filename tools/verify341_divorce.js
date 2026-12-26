@@ -134,7 +134,7 @@ const okDiff = (w, n = 6) => { const d = diffs(w); return d.length === n && d.ev
       check(!BASE && all("sh:[.\\d]+,kid:[.\\d]+,c:'[ABC]'") && all("min:[.\\d]+,(minW:[.\\d]+,)?adv:[.\\d]+,ban:[01],c:'[ABC]'") && all("sp:\\[[.\\d]+,[.\\d]+\\],ch:\\[[.\\d]+,[.\\d]+\\],sib:\\[[.\\d]+,[.\\d]+\\],ot:\\[[.\\d]+,[.\\d]+\\],c:'[ABC]'"), '0. три таблицы — все 25 стран с уверенностью');
       const dir = fs.readFileSync(path.join(ROOT, 'director277-data.js'), 'utf8');
       check(!BASE && /Раздел жилья\|Взыскание алиментов/.test(dir) && /noticeClass277\.prop341/.test(dir), '0. классы записей и пункта — строками в director277-data.js');
-      check(!BASE && /divorce341/.test(fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8')) && fs.existsSync(path.join(ROOT, 'CHANGES-341.txt')) && /divorce341/.test(fs.readFileSync(path.join(ROOT, 'tools/order_check.js'), 'utf8')), '0. CLAUDE.md, CHANGES-341.txt, order_check');
+      check(!BASE && /divorce341/.test(fs.readFileSync(path.join(ROOT, 'docs/CLAUDE-full.md'), 'utf8')) && fs.existsSync(path.join(ROOT, 'CHANGES-341.txt')) && /divorce341/.test(fs.readFileSync(path.join(ROOT, 'tools/order_check.js'), 'utf8')), '0. CLAUDE.md, CHANGES-341.txt, order_check');
     }
 
     // ---------- 1. Раздел жилья ----------

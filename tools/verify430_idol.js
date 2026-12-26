@@ -143,7 +143,7 @@ async function scen(pg) { await pg.evaluate(SCEN); }
     check(BASE || /fixes430:\s*430/.test(D('tools/order_check.js')), '0. order_check: LATE.fixes430');
     const src = BASE ? '' : D('fixes430.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
     check(BASE || src && !/Math\.random/.test(src) && !/^(let|var)\s/m.test(src) && !/\(\?<[!=]/.test(src), '0. без Math.random, верхних let/var и lookbehind');
-    check(BASE || /430/.test(D('CLAUDE.md').split('\n## ')[0]) && fs.existsSync(path.join(ROOT, 'CHANGES-430.txt')) && /verify430_idol/.test(D('docs/handoff/release-suite.sh')), '0. CLAUDE.md, CHANGES-430.txt, release-suite');
+    check(BASE || /430/.test(D('docs/CLAUDE-full.md').split('\n## ')[0]) && fs.existsSync(path.join(ROOT, 'CHANGES-430.txt')) && /verify430_idol/.test(D('docs/handoff/release-suite.sh')), '0. CLAUDE.md, CHANGES-430.txt, release-suite');
   }
 
   const browser = await chromium.launch();

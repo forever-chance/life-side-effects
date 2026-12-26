@@ -116,7 +116,7 @@ const fcShow = r => r && r.F ? r.F.map((f, i) => f.label + ' прогноз ' + 
       check(BASE || src && !/^(let|var) /m.test(src), '0. верхних let/var нет (проба 351)');
       check(BASE || /cfg455/.test(D('fixes27590-q.js')) && (+((/fixes27590-q\.js\?v=(\d+)/.exec(INDEX0)||[])[1]||0) >= 455), '0. прокладка отката в fixes27590-q.js (?v=455)');
       check(BASE || /fn:'money455'/.test(D('director277-data.js')) && /thought277\.own\.money455/.test(D('director277-data.js')), '0. классы записей и мысль — director277-data.js');
-      check(BASE || /money455/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-455.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/money/texts-455.md')), '0. CLAUDE.md, CHANGES-455.txt, копия текстов');
+      check(BASE || /money455/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-455.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/money/texts-455.md')), '0. CLAUDE.md, CHANGES-455.txt, копия текстов');
     }
 
     // Общая заготовка: сдаваемое жильё (без объявления — аренда 0,4% стоимости), с простоем в месяц T+vk и ремонтом в T+rk.

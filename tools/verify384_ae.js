@@ -71,7 +71,7 @@ function self384() { try { cp.execSync('git cat-file -e d146637b^{commit}', { cw
     check(/life-offline-317\.(15[2-9]|1[6-9]\d|[2-9]\d\d)'/.test(rd('offline-worker.js') || ''), '0. кэш life-offline-317.152 или новее');
     const look = game.filter(f => /\(\?<[=!]/.test(rd(f) || ''));
     check(!look.length, '0. правленые файлы — без lookbehind', look);
-    const claude = rd('CLAUDE.md') || '';
+    const claude = rd('docs/CLAUDE-full.md') || '';
     check(/384 «ОАЭ, К0 и Д1»/.test(claude.split('\n## ')[0]) && /ОАЭ, основа с 384/.test(claude), '0. CLAUDE.md: сборка 384 и раздел «ОАЭ, основа»');
     check(!!rd('CHANGES-384.txt'), '0. CHANGES-384.txt');
     const ta = BASE ? { ok: false, out: '' } : sh('python3 tools/text_audit.py');

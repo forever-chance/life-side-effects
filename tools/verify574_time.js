@@ -77,7 +77,7 @@ async function page(browser, { country = 'de', seed = 574, on = true } = {}) {
     check(assets.includes('"fixes574.js"') && assets.includes('"fixes574-data.js"'), '0: offline-assets');
     const src = (D('fixes574.js') + D('fixes574-data.js')).replace(/\/\/[^\n]*/g, '');
     check(!/Math\.random/.test(src) && !/^(let|var) /m.test(src), '0: без Math.random и верхних let/var');
-    check(/Время не встаёт/.test(D('CLAUDE.md').split('\n## ')[0]), '0: CLAUDE.md — верхняя строка');
+    check(/Время не встаёт/.test(D('docs/CLAUDE-full.md').split('\n## ')[0]), '0: CLAUDE.md — верхняя строка');
   }
   const browser = await chromium.launch();
   try {

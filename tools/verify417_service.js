@@ -132,7 +132,7 @@ const __live0 = (W, re) => (W?.o || []).some(o => re.test(o.l) && !o.d);
       check(BASE || src && !/Math\.random/.test(src) && !/\(\?<[!=]/.test(src) && !/^(let|var) /m.test(src), '0. без Math.random, lookbehind и верхних let/var');
       const ta = fs.readFileSync(path.join(ROOT, 'tools/text_audit.py'), 'utf8'), oc = fs.readFileSync(path.join(ROOT, 'tools/order_check.js'), 'utf8');
       check(BASE || /'fixes417-data\.js'/.test(ta) && /fixes417: 417/.test(oc), '0. text_audit LIVE_DATA и order_check LATE');
-      check(BASE || /onDuty417/.test(fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8')) && fs.existsSync(path.join(ROOT, 'CHANGES-417.txt')), '0. CLAUDE.md и CHANGES-417.txt');
+      check(BASE || /onDuty417/.test(fs.readFileSync(path.join(ROOT, 'docs/CLAUDE-full.md'), 'utf8')) && fs.existsSync(path.join(ROOT, 'CHANGES-417.txt')), '0. CLAUDE.md и CHANGES-417.txt');
     }
 
     // ---------- 1. Флаг выключен: s побайтово как без файлов ----------

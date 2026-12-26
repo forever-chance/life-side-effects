@@ -107,7 +107,7 @@ async function page(browser, { country = 'de', seed = 348, gender = 'f', on = tr
       const src = BASE ? '' : D('volunteer348.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src) && !/\(\?<[!=]/.test(D('volunteer348-data.js')), '0. новый код случайных чисел игры не бросает, без lookbehind');
       check(BASE || /delete F\.vol348/.test(src), '0. продолжение 274 снимает s.vol348');
-      check(BASE || /volunteer348/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-348.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/volunteer/plan-348.md')), '0. CLAUDE.md, CHANGES-348.txt, plan-348.md');
+      check(BASE || /volunteer348/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-348.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/volunteer/plan-348.md')), '0. CLAUDE.md, CHANGES-348.txt, plan-348.md');
       const data = BASE ? null : eval(D('volunteer348-data.js').replace(/^'use strict';/, '') + ';({C:vol348Country,B:vol348Blood,K:vol348Kinds,O:vol348Order,T:vol348T})');
       const ccs = require('./lib/countries').ALL.slice() /* 357: реестр — готовые страны */;
       check(BASE || ccs.every(cc => data.C[cc] && data.C[cc].sh > 0 && data.C[cc].sh < 1 && data.C[cc].cv >= 0 && data.C[cc].cv < 1 && data.C[cc].sch >= 0 && /^[ABC]$/.test(data.C[cc].c) && data.C[cc].src), '0. vol348Country — все 25 стран: доля, резюме, школа, уверенность, источник');

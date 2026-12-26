@@ -81,7 +81,7 @@ const TAKE = 'Забрать к себе, пока ищут хозяина';
       check(list.includes('fixes27539.js') && !/\s/.test(assets.trim()) && JSON.stringify(list) === JSON.stringify([...list].sort()), '0. offline-assets.json: fixes27539.js, одна строка, по алфавиту');
       const lb = ['fixes27539.js', 'pet-family79.js', 'director277-data.js'].filter(f => /\(\?<[!=]/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')));
       check(!lb.length, '0. без lookbehind', lb);
-      const cm = fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8');
+      const cm = fs.readFileSync(path.join(ROOT, 'docs/CLAUDE-full.md'), 'utf8');
       check(/275\.39/.test(cm) && /fixes27539/.test(cm), '0. CLAUDE.md: абзац о 275.39');
       const ch = fs.readFileSync(path.join(ROOT, 'CHANGES-275.txt'), 'utf8');
       check(/^СБОРКА 275\.39/m.test(ch) /* 275.42: выше могут стоять более новые */, '0. CHANGES-275.txt: раздел 275.39');

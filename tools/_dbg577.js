@@ -113,7 +113,7 @@ async function page(browser, { country = 'es', seed = 27577, age = '18', gender 
       check(BASE || /'fixes27577-data\.js'/.test(fs.readFileSync(path.join(ROOT, 'tools/text_audit.py'), 'utf8')), '0. fixes27577-data.js — в LIVE_DATA text_audit');
       const src = BASE ? '' : fs.readFileSync(path.join(ROOT, 'fixes27577.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random/.test(src) && !/\(\?<[!=]/.test(src), '0. новый код случайных чисел игры не тратит, без lookbehind');
-      check(BASE || /fixes27577/.test(fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8')) && /275\.77/.test(fs.readFileSync(path.join(ROOT, 'CHANGES-275.txt'), 'utf8')) && /verify27577_trips/.test(fs.readFileSync(path.join(ROOT, 'docs/handoff/release-suite.sh'), 'utf8')), '0. CLAUDE.md, CHANGES-275.txt, release-suite.sh');
+      check(BASE || /fixes27577/.test(fs.readFileSync(path.join(ROOT, 'docs/CLAUDE-full.md'), 'utf8')) && /275\.77/.test(fs.readFileSync(path.join(ROOT, 'CHANGES-275.txt'), 'utf8')) && /verify27577_trips/.test(fs.readFileSync(path.join(ROOT, 'docs/handoff/release-suite.sh'), 'utf8')), '0. CLAUDE.md, CHANGES-275.txt, release-suite.sh');
       let T = null;
       try { T = new Function(fs.readFileSync(path.join(ROOT, 'fixes27577-data.js'), 'utf8') + ';return {busProfs27577,busKinds27577,busFields27577};')(); } catch (e) { T = null; }
       check(BASE || T && Object.values(T.busProfs27577).every(v => v === 0 || T.busKinds27577[v]) && Object.values(T.busFields27577).every(v => T.busKinds27577[v]) && T.busProfs27577.tutor === 0 && T.busProfs27577.retail === 0, '0. таблица профессий: виды есть, у репетитора и продавца командировок нет');

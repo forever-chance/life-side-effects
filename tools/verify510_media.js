@@ -41,7 +41,7 @@ const page = (b, o = {}) => page0(b, Object.assign({ seed: 510, FLAG, INDEX, IND
       check(BASE || /LIVE_DATA = \{[^}]*'media510-data\.js'/.test(ta) && /MARKUP_FILES = \{[^}]*'media510-data\.js'/.test(ta), '0. text_audit: media510-data.js');
       const code = BASE ? '' : D('media510.js');
       check(BASE || !/Math\.random\s*\(/.test(code.replace(/\/\/.*$/gm, '')) && !/^(let|var) /m.test(code), '0. без Math.random и верхних let/var');
-      check(BASE || /media510/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-510.txt')), '0. CLAUDE.md и CHANGES-510.txt');
+      check(BASE || /media510/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-510.txt')), '0. CLAUDE.md и CHANGES-510.txt');
     }
     if (want(1)) {
       const run = async base => {

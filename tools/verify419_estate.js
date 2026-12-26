@@ -102,7 +102,7 @@ async function page(browser, { country = 'fr', seed = 4190, age = '18', gender =
       check(BASE || /fixes419: 419/.test(fs.readFileSync(path.join(ROOT, 'tools/order_check.js'), 'utf8')), '0. LATE.fixes419 = 419');
       const src = BASE ? '' : fs.readFileSync(path.join(ROOT, 'fixes419.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random/.test(src) && !/\(\?<[!=]/.test(src) && !/^(let|var) /m.test(src), '0. без Math.random, lookbehind и верхних let/var');
-      check(BASE || /fixes419/.test(fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8')) && fs.existsSync(path.join(ROOT, 'CHANGES-419.txt')), '0. CLAUDE.md и CHANGES-419.txt');
+      check(BASE || /fixes419/.test(fs.readFileSync(path.join(ROOT, 'docs/CLAUDE-full.md'), 'utf8')) && fs.existsSync(path.join(ROOT, 'CHANGES-419.txt')), '0. CLAUDE.md и CHANGES-419.txt');
     }
 
     // ---------- 1. Окно, сумма, первый экран ----------

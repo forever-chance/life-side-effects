@@ -90,7 +90,7 @@ async function page(browser, { seed = 27553, country = 'de', age = '18', gender 
       check(list.includes('fixes27553.js') && list.includes('fixes27553-data.js') && !/\s/.test(assets), '0. offline-assets.json: оба файла, одна строка');
       check(/'life-offline-(293\.[56]|29[4-9](\.\d+)?|3\d\d(\.\d+)?)'/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. кэш life-offline-293.5 или 293.6 (275.54), с 294 — life-offline-294');
       check(['fixes27553.js', 'fixes27553-data.js'].every(f => !/\(\?<[!=]/.test(fs.readFileSync(path.join(ROOT, f), 'utf8'))), '0. без lookbehind');
-      check(/275\.53/.test(fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8')) && /^СБОРКА 275\.53/m.test(fs.readFileSync(path.join(ROOT, 'CHANGES-275.txt'), 'utf8')), '0. CLAUDE.md и CHANGES-275.txt: 275.53');
+      check(/275\.53/.test(fs.readFileSync(path.join(ROOT, 'docs/CLAUDE-full.md'), 'utf8')) && /^СБОРКА 275\.53/m.test(fs.readFileSync(path.join(ROOT, 'CHANGES-275.txt'), 'utf8')), '0. CLAUDE.md и CHANGES-275.txt: 275.53');
       const ch = fs.readFileSync(path.join(ROOT, 'childhood289-data.js'), 'utf8');
       const bad = [/От куртки \{N\}/, /Вы позвали \{N\}/, /а \{N\} всё нет/, /мама вашего друга/].filter(r => r.test(ch)).map(String);
       check(!bad.length && /'Позвали домой · \{N\}'/.test(ch) && /мама твоего друга/.test(ch), 'Экран 1, 8. 289: имя не в косвенной позиции, «твоего друга»', bad);

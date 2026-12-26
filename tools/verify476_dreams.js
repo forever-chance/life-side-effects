@@ -112,7 +112,7 @@ async function page(browser, { country = 'ru', seed = 476, gender = 'f', on = tr
     const dd = D('director277-data.js');
     check(/pendingClass277\.dream476='answer'/.test(dd) && /fn:'dreams476i'/.test(dd) && /thought277\.own\.fork476/.test(dd) && /freqTable277\.dreams476/.test(dd), '0. классы окна, записей, мысли и частоты — director277-data.js');
     check(/delete F\.dreams476/.test(D('dreams476.js')), '0. продолжение 274 снимает s.dreams476');
-    check(/(Текущая сборка —|до неё) 476/.test(D('CLAUDE.md').split('\n## ')[0]) && fs.existsSync(path.join(ROOT, 'CHANGES-476.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/dreams/texts-476.md')), '0. CLAUDE.md, CHANGES-476.txt, копия текстов');
+    check(/(Текущая сборка —|до неё) 476/.test(D('docs/CLAUDE-full.md').split('\n## ')[0]) && fs.existsSync(path.join(ROOT, 'CHANGES-476.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/dreams/texts-476.md')), '0. CLAUDE.md, CHANGES-476.txt, копия текстов');
     check(/'476'/.test(D('ui453-data.js')), '0. строка в whatsNew453');
   }
   if (ONLY && [...ONLY].every(x => x === '0')) { console.log(`\n${pass} ok, ${fail} FAIL`); process.exit(fail ? 1 : 0); }

@@ -120,7 +120,7 @@ async function page(browser, { country = 'jp', seed = 520, gender = 'f', on = tr
       const src = BASE ? '' : D('care520.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src) && !/\(\?<[!=]/.test(D('care520-data.js')) && !/^(let|var)\s/m.test(src), '0. без Math.random, lookbehind и верхних let/var');
       check(BASE || /delete F\.care520/.test(src), '0. продолжение 274 снимает s.care520');
-      check(BASE || /Цена ухода за родителями/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-520.txt')), '0. CLAUDE.md, CHANGES-520.txt');
+      check(BASE || /Цена ухода за родителями/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-520.txt')), '0. CLAUDE.md, CHANGES-520.txt');
       if (!BASE) {
         const known = (/const known = \[([^\]]+)\]/.exec(D('countries-registry.js')) || [])[1].match(/'([a-z]{2})'/g).map(x => x.slice(1, 3));
         const data = D('care520-data.js');

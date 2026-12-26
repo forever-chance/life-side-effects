@@ -122,7 +122,7 @@ function SETUP() {
       const src = BASE ? '' : D('people543.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src) && !/^(let|var) /m.test(src), '0. без Math.random, lookbehind и верхних let/var');
       check(BASE || /people543: 543/.test(D('tools/order_check.js')), '0. order_check: LATE.people543');
-      check(BASE || /people543/.test(D('CLAUDE.md').split('\n## ')[0]) && /Люди и отношения с 543/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-543.txt')), '0. CLAUDE.md и CHANGES-543.txt');
+      check(BASE || /people543/.test(D('docs/CLAUDE-full.md').split('\n## ')[0]) && /Люди и отношения с 543/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-543.txt')), '0. CLAUDE.md и CHANGES-543.txt');
       check(BASE || /\['543',/.test(D('ui453-data.js')), '0. «Что нового» — 543');
     }
     if (want(1)) {

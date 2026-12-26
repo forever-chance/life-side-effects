@@ -120,7 +120,7 @@ async function page(browser, { country = 'es', seed = 342, gender = 'f', flag = 
       check(!BASE && ['LIVE_DATA', 'MARKUP_FILES', 'ROLE_FILES'].every(n => new RegExp(n + " = \\{[^}]*'mirror342-data\\.js'").test(ta)), '0. mirror342-data.js — в LIVE_DATA, MARKUP_FILES и ROLE_FILES text_audit');
       const src = BASE ? '' : D('mirror342.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(!BASE && !/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src) && /delete F\.mirror342/.test(src), '0. без Math.random и lookbehind; продолжение 274 снимает s.mirror342');
-      check(!BASE && /mirror342/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-342.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/mirror/plan-342.md')), '0. CLAUDE.md, CHANGES-342.txt, plan-342.md');
+      check(!BASE && /mirror342/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-342.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/mirror/plan-342.md')), '0. CLAUDE.md, CHANGES-342.txt, plan-342.md');
       let audit = '';
       try { audit = require('child_process').execFileSync('python3', [path.join(ROOT, 'tools/text_audit.py')], { encoding: 'utf8' }); } catch (e) { audit = String(e.stdout || ''); }
       check(!/mirror342-data\.js/.test(audit), '0. text_audit: в mirror342-data.js замечаний нет', audit.split('\n').filter(l => /mirror342/.test(l)));

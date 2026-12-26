@@ -48,7 +48,7 @@ const HIRE = () => {
       check(BASE || /LIVE_DATA = \{[^}]*'staff511-data\.js'/.test(ta) && /MARKUP_FILES = \{[^}]*'staff511-data\.js'/.test(ta), '0. text_audit: staff511-data.js');
       const code = BASE ? '' : D('staff511.js');
       check(BASE || !/Math\.random\s*\(/.test(code.replace(/\/\/.*$/gm, '')) && !/^(let|var) /m.test(code), '0. без Math.random и верхних let/var');
-      check(BASE || /staff511/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-511.txt')) && /(Текущая сборка —|до неё) 511 «Штатное место творца»/.test(D('CLAUDE.md')), '0. CLAUDE.md (511 в цепочке сборок) и CHANGES-511.txt');
+      check(BASE || /staff511/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-511.txt')) && /(Текущая сборка —|до неё) 511 «Штатное место творца»/.test(D('docs/CLAUDE-full.md')), '0. CLAUDE.md (511 в цепочке сборок) и CHANGES-511.txt');
     }
     if (want(1)) {
       const run = async base => {

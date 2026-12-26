@@ -113,7 +113,7 @@ window.__ev = (k, who) => (s.fam340?.ev || []).find(e => e.k === k && (!who || e
       const src = BASE ? '' : D('family340.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random\s*\(/.test(src.replace(/Math\.random=function/g, '')) && !/\(\?<[!=]/.test(src) && !/\(\?<[!=]/.test(D('family340-data.js')), '0. новый код случайных чисел игры не бросает, без lookbehind');
       check(BASE || /delete F\.fam340/.test(src), '0. продолжение 274 снимает s.fam340');
-      check(BASE || /family340/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-340.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/family-events/plan-340.md')), '0. CLAUDE.md, CHANGES-340.txt, plan-340.md');
+      check(BASE || /family340/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-340.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/family-events/plan-340.md')), '0. CLAUDE.md, CHANGES-340.txt, plan-340.md');
     }
 
     // ---------- 1. Выключено под webdriver без флага ----------

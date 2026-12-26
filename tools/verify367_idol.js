@@ -154,7 +154,7 @@ async function page(browser, { country = 'jp', seed = 367, gender = 'f', on = tr
     check(BASE || /idol367:\s*367/.test(D('tools/order_check.js')), '0. order_check: LATE.idol367');
     const src = BASE ? '' : D('idol367.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
     check(BASE || src && !/Math\.random/.test(src) && !/\(\?<[!=]/.test(src) && !/\(\?<[!=]/.test(D('idol367-data.js')), '0. новый код случайных чисел игры не бросает, без lookbehind');
-    check(BASE || /idol367/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-367.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/idol/texts-367.md')), '0. CLAUDE.md, CHANGES-367.txt, docs/plans/idol/texts-367.md');
+    check(BASE || /idol367/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-367.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/idol/texts-367.md')), '0. CLAUDE.md, CHANGES-367.txt, docs/plans/idol/texts-367.md');
     const C = eval(D('idol354-data.js').replace(/^'use strict';/, '') + ';idol354Country');
     check(C.jp && C.jp.path === 'yes' && C.jp.engine === 367 && C.jp.agencies.length >= 4, '0. idol354Country.jp — путь есть, движок 367');
     const T = BASE ? null : eval(D('idol367-data.js').replace(/^'use strict';/, '') + ';idol367T');

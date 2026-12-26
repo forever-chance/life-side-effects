@@ -104,7 +104,7 @@ async function page(browser, { country = 'ph', seed = 495, gender = 'f', on = tr
     check(BASE || /delete F\.ofw495/.test(src) && /noTry351: true/.test(src), '0. продолжение 274 снимает s.ofw495; варианты сцен — noTry351');
     const dd = D('director277-data.js');
     check(BASE || /pendingClass277\.ofw495='answer'/.test(dd) && /\['answer',\{fn:'ofw495'\}\]/.test(dd) && /\['must',\{fn:'ofw495m'\}\]/.test(dd) && /freqTable277\.ofw495/.test(dd) && require('./lib/ver454').dv(INDEX0, 354), '0. классы — в director277-data.js (?v поднят)');
-    const cl = D('CLAUDE.md');
+    const cl = D('docs/CLAUDE-full.md');
     check(BASE || /495 «Сам на заработках»/.test(cl.split('\n## ')[0]) && /Сам на заработках с 495/.test(cl) && fs.existsSync(path.join(ROOT, 'CHANGES-495.txt')), '0. CLAUDE.md (наверху и раздел), CHANGES-495.txt');
     check(BASE || +(/name:'(\d+)'/.exec(D('launch414-data.js'))||[])[1] >= 495 && /\['495','Сам на заработках'/.test(D('ui453-data.js')), '0. build414 и «Что нового»');
     const out = require('child_process').spawnSync('python3', ['tools/text_audit.py'], { cwd: ROOT });

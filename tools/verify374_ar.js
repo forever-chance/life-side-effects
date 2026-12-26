@@ -68,7 +68,7 @@ const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCa
     check(/life-offline-317\.(14[4-9]|1[5-9]\d|[2-9]\d\d)'/.test(rd('offline-worker.js') || ''), '0. кэш life-offline-317.144 или новее');
     const look = game.filter(f => /\(\?<[=!]/.test(rd(f) || ''));
     check(!look.length, '0. правленые файлы — без lookbehind', look);
-    const claude = rd('CLAUDE.md') || '';
+    const claude = rd('docs/CLAUDE-full.md') || '';
     check(/374 «Аргентина, К0 и Д1»/.test(claude.split('\n## ')[0] /* 380: весь верхний абзац — цепочка «до неё» растёт */) && /Аргентина, основа с 374/.test(claude), '0. CLAUDE.md: сборка 374 и раздел «Аргентина, основа»');
     check(!!rd('CHANGES-374.txt'), '0. CHANGES-374.txt');
     const ta = BASE ? { ok: false, out: '' } : sh('python3 tools/text_audit.py');

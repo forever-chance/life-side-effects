@@ -111,7 +111,7 @@ async function page(browser, { country = 'ru', seed = 452, gender = 'f', on = tr
     check(BASE || src && !/Math\.random\(\)/.test(src) && !/^(let|var)\s/m.test(src) && !/\(\?<[!=]/.test(src), '0. без вызовов Math.random, верхних let/var и lookbehind');
     const ccs = require('./lib/countries').ALL, data = BASE ? '' : D('kids452-data.js');
     check(BASE || ccs.every(cc => new RegExp('[\\s{,]' + cc + ':\\{age:\\d+,work:(true|false),c:\'[ABC]\'\\}').test(data)), '0. ранний выход из школы — все страны реестра с уверенностью');
-    check(BASE || /452/.test(D('CLAUDE.md').split('\n## ')[0]) && fs.existsSync(path.join(ROOT, 'CHANGES-452.txt')) && /verify452_kids/.test(D('docs/handoff/release-suite.sh')) && fs.existsSync(path.join(ROOT, 'docs/plans/kids/texts-452.md')), '0. CLAUDE.md, CHANGES-452.txt, release-suite, тексты');
+    check(BASE || /452/.test(D('docs/CLAUDE-full.md').split('\n## ')[0]) && fs.existsSync(path.join(ROOT, 'CHANGES-452.txt')) && /verify452_kids/.test(D('docs/handoff/release-suite.sh')) && fs.existsSync(path.join(ROOT, 'docs/plans/kids/texts-452.md')), '0. CLAUDE.md, CHANGES-452.txt, release-suite, тексты');
   }
 
   const browser = await chromium.launch();

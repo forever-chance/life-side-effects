@@ -129,7 +129,7 @@ async function page(browser, { country = 'de', seed = 27586, age = '18', gender 
       check(BASE || /LIVE_DATA = \{[^}]*'fixes27586-data\.js'/.test(ta) && /MARKUP_FILES = \{[^}]*'fixes27586-data\.js'/.test(ta), '0. fixes27586-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
       const src = BASE ? '' : ['fixes27586.js', 'fixes27586-win.js'].map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src), '0. новый код случайных чисел игры не тратит, без lookbehind');
-      check(BASE || /fixes27586/.test(fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8')) && /275\.86/.test(fs.readFileSync(path.join(ROOT, 'CHANGES-275.txt'), 'utf8')) && /verify27586_quarrels/.test(fs.readFileSync(path.join(ROOT, 'docs/handoff/release-suite.sh'), 'utf8')), '0. CLAUDE.md, CHANGES-275.txt, release-suite.sh');
+      check(BASE || /fixes27586/.test(fs.readFileSync(path.join(ROOT, 'docs/CLAUDE-full.md'), 'utf8')) && /275\.86/.test(fs.readFileSync(path.join(ROOT, 'CHANGES-275.txt'), 'utf8')) && /verify27586_quarrels/.test(fs.readFileSync(path.join(ROOT, 'docs/handoff/release-suite.sh'), 'utf8')), '0. CLAUDE.md, CHANGES-275.txt, release-suite.sh');
       check(BASE || fs.existsSync(path.join(ROOT, 'docs/plans/quarrels/texts-quarrels.md')), '0. тексты для владелицы — docs/plans/quarrels/texts-quarrels.md');
       const dd = fs.readFileSync(path.join(ROOT, 'director277-data.js'), 'utf8');
       check(BASE || /quarrel27586:'answer'/.test(dd) && /stay27586:'must'/.test(dd) && /quarrel27586:\{tempo:true/.test(dd) && /Слово не сдержано\|/.test(dd), '0. классы окон, записей и частота — строками в director277-data.js');

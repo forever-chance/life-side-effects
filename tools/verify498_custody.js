@@ -127,7 +127,7 @@ const near = (F, f, tol = 2) => Array.isArray(F) && Array.isArray(f) && F.length
     check(BASE || /custody498:\s*498/.test(D('tools/order_check.js')), '0. order_check: LATE.custody498');
     const src = BASE ? '' : ['custody498.js', 'custody498-data.js', 'custody498-win.js'].map(f => D(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')).join('\n');
     check(BASE || src && !/Math\.random\(\)/.test(src.replace(/const keep=Math\.random;[^\n]*\n[^\n]*\n[^\n]*/g, '')) && !/^(let|var)\s/m.test(src) && !/\(\?<[!=]/.test(src), '0. без Math.random игры, верхних let/var и lookbehind');
-    check(BASE || /(Текущая сборка —|до неё) 498/.test(D('CLAUDE.md').split('\n## ')[0]) && /Опека и развод II с 498/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-498.txt')), '0. CLAUDE.md, CHANGES-498.txt');
+    check(BASE || /(Текущая сборка —|до неё) 498/.test(D('docs/CLAUDE-full.md').split('\n## ')[0]) && /Опека и развод II с 498/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-498.txt')), '0. CLAUDE.md, CHANGES-498.txt');
   }
 
   const browser = await chromium.launch();

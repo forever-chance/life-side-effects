@@ -90,8 +90,8 @@ async function page(browser, { country = 'ru', seed = 576, gender = 'f', on = tr
     check(BASE || /fixes576:\s*576/.test(D('tools/order_check.js')), '0. order_check: LATE.fixes576');
     const src = BASE ? '' : ['fixes576.js', 'fixes576-data.js'].map(f => D(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')).join('\n');
     check(BASE || src && !/Math\.random/.test(src) && !/^(let|var)\s/m.test(src) && !/\(\?<[!=]/.test(src), '0. без Math.random, верхних let/var и lookbehind');
-    const head = D('CLAUDE.md').split('\n## ')[0];
-    check(BASE || /(Текущая сборка —|до неё) 576/.test(head) && /Повторы и тишина с 576/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-576.txt')), '0. CLAUDE.md и CHANGES-576.txt');
+    const head = D('docs/CLAUDE-full.md').split('\n## ')[0];
+    check(BASE || /(Текущая сборка —|до неё) 576/.test(head) && /Повторы и тишина с 576/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-576.txt')), '0. CLAUDE.md и CHANGES-576.txt');
     // Первый вариант каждого ключа — прежний текст, и он правда есть в источнике.
     if (!BASE) {
       const T = {}; eval(D('fixes576-data.js').replace(/^const (cfg576|T576)\s*=/gm, 'T.$1 ='));
