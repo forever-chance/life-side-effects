@@ -92,7 +92,7 @@ async function page(browser, { country = 'ru', seed = 548, gender = 'f', on = tr
     check(BASE || b414 && +b414[1] >= 548 && +b414[3] === cache, '0. build414 — сборка 548 и новее, кэш как у offline-worker.js', b414 && b414[0]);
     check(BASE || /\['548','Деньги и работа III',/.test(D('ui453-data.js')), '0. «Что нового» 453: строка 548');
     check(BASE || /LIVE_DATA = \{[^}]*'money548-data\.js'/.test(D('tools/text_audit.py')) && /MARKUP_FILES = \{[^}]*'money548-data\.js'/.test(D('tools/text_audit.py')), '0. money548-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
-    check(BASE || /money548:\s*548/.test(D('tools/order_check.js')), '0. order_check: LATE.money548');
+    check(BASE || +(/money548:\s*(\d+)/.exec(D('tools/order_check.js')) || [0, 0])[1] >= 548, '0. order_check: LATE.money548 (548 и новее)');
     const src = BASE ? '' : ['money548.js', 'money548-data.js'].map(f => D(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')).join('\n');
     check(BASE || src && !/Math\.random\s*\(/.test(src) && !/^(let|var)\s/m.test(src) && !/\(\?<[!=]/.test(src), '0. без вызовов Math.random, верхних let/var и lookbehind');
     check(BASE || fs.existsSync(path.join(ROOT, 'CHANGES-548.txt')), '0. CHANGES-548.txt');
