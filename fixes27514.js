@@ -278,7 +278,7 @@ function forecast27514(n=6){
   try{return at27514(k,()=>{const L=lines27514(),st=partnerStep27514();if(st)pc=st.after;return L;},cash);}finally{pt.privateCash=keep;}
  };
  const base=month(1);
- let cash=s.cash,rentTax=0;
+ let cash=s.cash,rentTax=0,debt575=0; /* 575: недостача месяца — долг, счёт не уходит в минус */
  if(typeof taxFc27597==='function')fcTax97=null; /* 275.97: рассрочка недоимки, начатая в день рождения внутри прогноза (строка — taxDue97) */
  const kids0=s.people.filter(p=>p.alive&&p.role==='Ребенок'&&p.age<18);
  for(let k=1;k<=n;k++){
@@ -301,6 +301,7 @@ function forecast27514(n=6){
    for(const p of kids0)if(p.age+rolls===18)notes.push(p.name+' — 18 лет');
    {const end=typeof workEndAge283==='function'?workEndAge283():67;/* 283 */if(s.job&&s.age<end&&s.age+rolls===end)notes.push('пенсия');}
   }
+  let short575=0;if(cash<0&&typeof clamp575==='function'&&clamp575()){short575=-cash;debt575+=short575;cash=0;} /* 575: месяц платит, сколько есть, остаток — отдельным счётом (debt575 — сколько недостало) */
   if(k>1){
    const prev=out[k-2];
    if(prev.study>0&&!L.out.some(l=>l.id==='study'))notes.push('учёба закончилась');
@@ -308,7 +309,7 @@ function forecast27514(n=6){
    if(prev.rentout>0&&!L.inc.some(l=>l.id==='rentout'))notes.push('сдача жилья закончилась');
    if(prev.nanny>0&&!L.out.some(l=>l.id==='nanny'))notes.push('няня больше не нужна');
   }
-  out.push({k,tick,inc:sum27514(L.inc),out:sum27514(L.out)+debt,left,once,tax,cash,notes,study:L.out.find(l=>l.id==='study')?.v||0,
+  out.push({k,tick,inc:sum27514(L.inc),out:sum27514(L.out)+debt,left,once,tax,cash,debt575,short575,notes,study:L.out.find(l=>l.id==='study')?.v||0,
    leave:/декрет/.test(L.inc.find(l=>l.id==='own')?.label||''),rentout:L.inc.find(l=>l.id==='rentout')?.v||0,nanny:L.out.find(l=>l.id==='nanny')?.v||0});
  }
  if(typeof taxFc27597==='function')fcTax97=null; /* 275.97 */
@@ -404,8 +405,8 @@ function budgetHTML27514(P,F){
  if(s.housing?.deposit>0)dep.push('Залог за жильё — '+money(s.housing.deposit*fxRate86(s.housing.depositCountry||s.country))+', вернут при выезде');
  for(const c of (typeof finance43==='function'?finance43().deposits:[])||[])if(c.status==='pending')dep.push('Прежний залог — '+houseMoney41(c.amount,c.country)+', '+(c.due>s.clock.ticks?'расчёт '+inMonth273(c.due):'расчёт в ближайший месяц'));
  const debts='<h4>Долги и залоги</h4><div class="options debts27514"></div>'+(dep.length?'<ul class="dep27514">'+dep.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>':'')+(!P.debts.length&&!dep.length?'<p class="none27514">Долгов и залогов нет.</p>':'');
- const rows=F.map(f=>'<li><span class="m27514">'+esc(monthName27514(f.tick))+'</span><span class="d27514">'+esc(sign27514(f.left+f.once-f.tax))+'</span><b>'+esc(f.cash>=0?money(f.cash):'не хватит '+money(-f.cash)/* 275.83: месяц не уводит счёт в минус — недостача становится долгом */)+'</b>'+(f.notes.length?'<small>'+esc(f.notes.join(' · '))+'</small>':'')+'</li>').join('');
- const low=F.find(f=>f.cash<0);
+ const rows=F.map(f=>'<li><span class="m27514">'+esc(monthName27514(f.tick))+'</span><span class="d27514">'+esc(sign27514(f.left+f.once-f.tax))+'</span><b>'+esc(f.short575>=1?'не хватит '+money(f.debt575)/* 575: в месяц, когда не хватает (проверка 575: потом — снова остаток) */:f.cash>=0?money(f.cash):'не хватит '+money(-f.cash)/* 275.83: месяц не уводит счёт в минус — недостача становится долгом */)+'</b>'+(f.notes.length?'<small>'+esc(f.notes.join(' · '))+'</small>':'')+'</li>').join('');
+ const low=F.find(f=>f.cash<0||f.short575>=1); /* 575 */
  const fc='<h4>Прогноз на полгода · на счёте в конце месяца</h4><ul class="fc27514">'+rows+'</ul><p class="fcnote27514">'+esc(low?'При нынешнем бюджете денег не хватит '+inMonth273(low.tick)+'.':'При нынешнем бюджете, без случайных событий и разовых трат.')+'</p>';
  return month+debts+fc;
 }
