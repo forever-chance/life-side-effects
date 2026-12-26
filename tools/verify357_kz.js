@@ -34,7 +34,7 @@ const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok
 /* 360: kz готова; проверки 357 «страна не готова» — в режиме window.__pending360 (страна снова не готова, только под webdriver) */
 const K360 = !require('./lib/countries').PENDING.includes('kz'); /* 365: kz готова; другие заводимые страны (ke…) — не мешают */
 // 365: страны реестра после kz (следующие новые: ke…) — их тест не проверяет, но и ломаться на них не должен.
-const ALLNOKZ = require('./lib/countries').ALL.filter(cc => cc !== 'kz' && cc !== 'ke' && cc !== 'ar' && cc !== 'ae' && cc !== 'ph') /* 387: и ae; 399: и ph */ /* 372: ke в браузере — под __pendingCountries (§3 сравнивает с REF до ke) */;
+const ALLNOKZ = require('./lib/countries').ALL.filter(cc => cc !== 'kz' && cc !== 'ke' && cc !== 'ar' && cc !== 'ae' && cc !== 'ph' && cc !== 'pe') /* 387: и ae; 399: и ph; 579 по проверке: и pe (готова с 579, в браузере — под __pendingCountries) */ /* 372: ke в браузере — под __pendingCountries (§3 сравнивает с REF до ke) */;
 const regCtx = src => { const c = vm.createContext({ window: { __pending360: ['kz'] }, navigator: { webdriver: true } }); vm.runInContext((src || '') + ';this.R=typeof countryRegistry356!=="undefined"?countryRegistry356:null;', c); return c; };
 
 (async () => {
