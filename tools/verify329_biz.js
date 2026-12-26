@@ -32,6 +32,7 @@ const ev = async (pg, fn, arg) => { try { return await pg.evaluate(fn, arg); } c
 async function open(browser) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
   await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; }, process.env.INF || '');
+  await ctx.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = '*{text-transform:none!important}'; document.head.appendChild(st); })); /* 541: проверки читают подписи без прописных «Масла» (393.11) */
   await det.install(ctx, { seed: 329 });
   await ctx.route('**/*', r => {
     const u = new URL(r.request().url());

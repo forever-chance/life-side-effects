@@ -84,15 +84,15 @@ const diff = (A, B) => { const a = JSON.parse(A), b = JSON.parse(B), out = []; c
       check(at('fixes563.js') > at('fixes561.js') && at('fixes563.js') < at('fixes27590-data.js'), '0. fixes563.js — после fixes561.js, перед fixes27590*.js');
       const assets = JSON.parse(D('offline-assets.json'));
       check(assets.includes('fixes563.js') && !/\n$/.test(D('offline-assets.json')), '0. офлайн: файл в списке, без перевода строки в конце');
-      check(require('./lib/ver454').cache(D('offline-worker.js'), 433), '0. кэш поднят (317.433+)');
-      check(/name:'563'/.test(D('launch414-data.js')) && /cache:'317\.433'/.test(D('launch414-data.js')), '0. build414: 563, кэш 317.433');
-      check(/const whatsNew453=\[\s*\['563'/.test(D('ui453-data.js')), '0. «Что нового» — строка 563 первой');
-      check(/fixes563: 563/.test(D('tools/order_check.js')) && fs.existsSync(path.join(ROOT, 'CHANGES-563.txt')), '0. LATE.fixes563, CHANGES-563.txt');
+      check(require('./lib/ver454').cache(D('offline-worker.js'), 440), '0. кэш поднят (317.440+)');
+      { const b = D('launch414-data.js').match(/name:'(\d+)'[^}]*cache:'317\.(\d+)'/); check(!!b && +b[1] >= 563 && +b[2] >= 440, '0. build414: 563 и новее, кэш 317.440+', b && b[0]); }
+      check(/\['563','Скорость клика II'/.test(D('ui453-data.js')), '0. «Что нового» — строка 563');
+      check(/fixes563: 56[3-9]/.test(D('tools/order_check.js')) && fs.existsSync(path.join(ROOT, 'CHANGES-563.txt')), '0. LATE.fixes563, CHANGES-563.txt');
       const code = D('fixes563.js');
       const bare = code.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"])\/\/.*$/gm, '$1');
       check(!/Math\.random/.test(bare) && !/^(let|var) /m.test(bare), '0. без Math.random и верхних let/var');
-      check(/Текущая сборка — 563/.test(D('CLAUDE.md').split('\n## ')[0]), '0. CLAUDE.md: текущая сборка — 563');
-      for (const f of ['launch414-data.js', 'ui453-data.js']) check(require('./lib/ver454').fileV(INDEX0, f, 563, 433), '0. ' + f + '?v поднят');
+      check(/(Текущая сборка|до неё) 563|Текущая сборка — 563/.test(D('CLAUDE.md').split('\n## ')[0]), '0. CLAUDE.md: сборка 563 в верхней строке');
+      for (const f of ['launch414-data.js', 'ui453-data.js']) check(require('./lib/ver454').fileV(INDEX0, f, 563, 440), '0. ' + f + '?v поднят');
     }
 
     if (want(1)) {

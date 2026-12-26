@@ -24,6 +24,7 @@ async function page(browser, { country = 'us', seed = 297, viewport = { width: 1
   }, seed);
   await ctx.addInitScript(() => { let d = 1764000000000; Date.now = () => d++; window.__now0 = () => { d = 1764000000000; }; });
   await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; }, inf);
+  await ctx.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = '*{text-transform:none!important}'; document.head.appendChild(st); })); /* 541: проверки читают подписи без прописных «Масла» (393.11) */
   await ctx.route('**/*', r => {
     const u = new URL(r.request().url());
     if (u.hostname !== 'game.local') return r.abort();

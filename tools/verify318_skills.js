@@ -84,7 +84,7 @@ async function born(pg, country = 'de', age = '18', seed = 318) {
     const ORD = require('./order_check'), order = ORD.scripts(html);
     const d = order.indexOf('skills318-data.js'), g = order.indexOf('skills318.js'), f = order.indexOf('forks306.js');
     check(BASE || d > order.indexOf('fixes27583.js') && d > order.indexOf('prof305.js') && d > order.indexOf('jobs299.js') && g === d + 1 && f > g && ORD.tail(order, g, f), '0. skills318-data.js и skills318.js — после 275.83, 305, 299, сразу друг за другом, перед forks306.js', order.slice(Math.max(0, d - 2), f + 1));
-    check(BASE || /skills318-data\.js\?v=(318|275\.(89|9\d)|3[2-9]\d|4\d\d)/ /* 440: и новее */ /* 441: и 4xx */ /* 275.89: тексты */.test(html) && /skills318\.js\?v=31[89]/ /* 319: правка итога практики */.test(html), '0. ?v=318');
+    check(BASE || /skills318-data\.js\?v=(318|275\.(89|9\d)|3[2-9]\d|[45]\d\d)/ /* 440: и новее */ /* 441: и 4xx */ /* 275.89: тексты */.test(html) && /skills318\.js\?v=31[89]/ /* 319: правка итога практики */.test(html), '0. ?v=318');
     const assets = JSON.parse(fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'));
     check(BASE || assets.includes('skills318.js') && assets.includes('skills318-data.js') && /life-offline-317\.(4[7-9]|[5-9]\d|1\d\d|[2-9]\d\d)|life-offline-3[1-9]\d/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. офлайн: файлы в списке, кэш поднят');
     check(BASE || /'skills318-data\.js'/.test(fs.readFileSync(path.join(ROOT, 'tools/text_audit.py'), 'utf8')), '0. text_audit видит данные (LIVE_DATA)');
@@ -501,11 +501,11 @@ async function born(pg, country = 'de', age = '18', seed = 318) {
     /* 346: новые профессии ухода — тот же застывший навык направления «Уход» */
     const careRe = /^(nurse|careworker|socialworker|pharmacyassistant|nanny54|orderly|midwife|paramedic|physio|masseur|psychologist|clinpsych|dentaltech|vetassistant|radiographer|guardianship):/; /* 371: опека — в «Уходе» */
     check(!a.none && Math.abs(a.L1.dev - a.L0.dev - .2) < .05 && Math.abs(a.L1.eng - a.L0.eng) < .05 && Math.abs(a.L1.art - a.L0.art) < .05 && Math.abs(a.L1.an - a.L0.an) < .05 && a.swe < 1 && JSON.stringify(a.diff2) === JSON.stringify(a.diff), '13. через месяц после открытия (' + kind + '): разработчик +0,2, инженер, художник, аналитик — как были; прежний навык направления не стал своим', a);
-    if (kind === 'plain') check(!a.none && a.diff.every(x => careRe.test(x)) && a.closed.length === 0 && a.opened.every(x => careRe.test(x + ':')), '13. открытие старого сохранения (навыки направлений, работа): шанс отклика сдвинулся больше чем на 2 п. п. только там, где прежний навык направления застыл ниже общей подготовки; допуск не закрылся', a);
+    if (kind === 'plain') check(!a.none && a.diff.every(x => careRe.test(x)) && a.closed.every(x => x === "diplomat") /* 490: дипломат — только гражданину */ && a.opened.every(x => careRe.test(x + ':')), '13. открытие старого сохранения (навыки направлений, работа): шанс отклика сдвинулся больше чем на 2 п. п. только там, где прежний навык направления застыл ниже общей подготовки; допуск не закрылся', a);
     else {
       // Честно открывается: профиль «Литературоведение» 55 теперь — навык «Филология» (× 0,35 ≈ 19 сверх общей подготовки)
       // и перенос 0,4 соседним специальностям медиа; остальные направления — как были.
-      const ok = !a.none && a.closed.length === 0 && a.diff.every(x => careRe.test(x) || /^(copy|bookeditor|proofreader|staffwriter|journalist|radioeditor|podcasteditor|community|publishingassistant|literaryagent|rightsmanager|bookshop|literarytranslator|librarian|archiveassistant|archivist|illustrator|artist|tattoo):/.test(x)); /* 492: татуировщик — навык «Изобразительное искусство», как художник */
+      const ok = !a.none && a.closed.every(x => x === "diplomat") /* 490: дипломат — только гражданину */ && a.diff.every(x => careRe.test(x) || /^(copy|bookeditor|proofreader|staffwriter|journalist|radioeditor|podcasteditor|community|publishingassistant|literaryagent|rightsmanager|bookshop|literarytranslator|librarian|archiveassistant|archivist|illustrator|artist|tattoo):/.test(x)); /* 492: татуировщик — навык «Изобразительное искусство», как художник */
       check(ok, '13. старое сохранение с творческим профилем: сдвиг шанса — только у профессий медиа и профиля «Изобразительное искусство» (профиль теперь в навыке), допуск не закрывается', a);
       console.log('     сдвиг у творческого героя:', JSON.stringify(a.diff), 'открылись:', JSON.stringify(a.opened));
     }

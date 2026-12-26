@@ -83,7 +83,7 @@ async function page(browser, { country = 'ru', seed = 485, gender = 'f', on = tr
     check(BASE || V454.cache(ow, 340), '0. кэш life-offline-317.340 или новее', cache);
     const b414 = /const build414=\{name:'(\d+)',title:'([^']*)',cache:'317\.(\d+)'\}/.exec(D('launch414-data.js'));
     check(BASE || b414 && +b414[1] >= 485 && +b414[3] === cache, '0. build414 — сборка 485 и новее, кэш как у offline-worker.js', b414 && b414[0]);
-    check(BASE || V454.dv(INDEX0, cache), '0. director277-data.js — ?v по номеру кэша');
+    check(BASE || V454.dv(INDEX0, 340), '0. director277-data.js — ?v по номеру кэша');
     check(BASE || /\['485','Мёртвые окна III',/.test(D('ui453-data.js')), '0. «Что нового» 453: строка 485');
     check(BASE || /LIVE_DATA = \{[^}]*'fixes485-data\.js'/.test(D('tools/text_audit.py')), '0. fixes485-data.js — в LIVE_DATA text_audit');
     check(BASE || /fixes485:\s*485/.test(D('tools/order_check.js')), '0. order_check: LATE.fixes485');

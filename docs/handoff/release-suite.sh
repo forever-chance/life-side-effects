@@ -501,6 +501,9 @@ run verify508_crisis env INF=off node tools/verify508_crisis.js
 # 552 «Город II».
 run verify552_city.inf node tools/verify552_city.js
 run verify552_city env INF=off node tools/verify552_city.js
+# 558 «Учёба и занятия II».
+run verify558_study.inf node tools/verify558_study.js
+run verify558_study env INF=off node tools/verify558_study.js
 # 512 «Серый заработок», 513 «Серый заработок: последствия» — с индексом и INF=off.
 run verify512_grey.inf node tools/verify512_grey.js
 run verify512_grey env INF=off node tools/verify512_grey.js
@@ -559,6 +562,10 @@ run verify539_diplo.inf node tools/verify539_diplo.js
 run verify539_diplo env INF=off node tools/verify539_diplo.js
 run verify532_sverka.inf node tools/verify532_sverka.js
 run verify532_sverka env INF=off node tools/verify532_sverka.js
+run verify557_currency.inf node tools/verify557_currency.js
+run verify557_currency env INF=off node tools/verify557_currency.js
+# 541 «Интерфейс и техника»: статические проверки (без браузера).
+run verify541_tech node tools/verify541_tech.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt

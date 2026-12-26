@@ -78,15 +78,15 @@ async function page(browser, { country = 'ru', seed = 373, gender = 'f', age = 3
   if (want(0)) {
     const ORD = require('./order_check.js'), order = ORD.scripts(INDEX0);
     const i = order.indexOf('fixes373.js'), d = order.indexOf('fixes373-data.js');
-    check(!BASE && d >= 0 && i === d + 1 && order.indexOf('prof371.js') === d - 1 && order.indexOf('fixes27590-data.js') > i && require('./order_check').tail(order, i, order.indexOf('fixes27590-data.js')) /* 380: за ним — файлы 375–380 */, '0. index.html: fixes373-data.js и fixes373.js — сразу после prof371.js, перед fixes27590-data.js', order.slice(d - 1, i + 2));
+    check(!BASE && d >= 0 && i === d + 1 && order.indexOf('prof371.js') < d /* 541: между ними встали следующие пачки профессий */ && order.indexOf('fixes27590-data.js') > i && require('./order_check').tail(order, i, order.indexOf('fixes27590-data.js')) /* 380: за ним — файлы 375–380 */, '0. index.html: fixes373-data.js и fixes373.js — сразу после prof371.js, перед fixes27590-data.js', order.slice(d - 1, i + 2));
     check(!BASE && ORD.tail(order, 'fixes373.js', 'bootstrap61.js') && ORD.tail(order, 'prof371.js', 'bootstrap61.js'), '0. order_check: после fixes373 — только допустимое', ORD.bad(order, 'fixes373.js', 'bootstrap61.js'));
-    check(!BASE && /fixes373-data\.js\?v=373/.test(INDEX0) && /fixes373\.js\?v=373/.test(INDEX0) && ['elder311-data.js', 'finale309-data.js', 'fertility335.js'].every(f => new RegExp(f.replace(/\./g, '\\.') + '\\?v=3(7[3-9]|[89]\\d)').test(INDEX0)), '0. ?v=373 у новых и правленых файлов');
+    check(!BASE && /fixes373-data\.js\?v=373/.test(INDEX0) && /fixes373\.js\?v=373/.test(INDEX0) && ['elder311-data.js', 'finale309-data.js', 'fertility335.js'].every(f => require('./lib/ver454').fv(INDEX0, f, 373)) /* 541: «не меньше 373» */, '0. ?v=373 у новых и правленых файлов');
     const oa = D('offline-assets.json');
     check(!BASE && /"fixes373-data\.js"/.test(oa) && /"fixes373\.js"/.test(oa) && !/\n$/.test(oa) && /life-offline-317\.(139|1[4-9]\d|[2-9]\d\d)'/.test(D('offline-worker.js')), '0. offline-assets.json одной строкой, кэш 317.139');
     check(!BASE && /'fixes373-data\.js'/.test(D('tools/text_audit.py')), '0. text_audit: fixes373-data.js в LIVE_DATA');
     const src = D('fixes373.js') + D('fixes373-data.js');
     check(!BASE && !/Math\.random/.test(src) && !/\(\?<[!=]/.test(src), '0. fixes373 — без Math.random и lookbehind');
-    check(!BASE && /Текущая сборка — (3(7[3-9]|[89]\d)|4\d\d)/ /* 402: и четырёхсотые */.test(D('CLAUDE.md')) && /Сверка №22 с 373/.test(D('CLAUDE.md')), '0. CLAUDE.md: сборка 373 и пункт «Сверка №22 с 373»');
+    check(!BASE && /Текущая сборка — (3(7[3-9]|[89]\d)|[45]\d\d)/ /* 402: и четырёхсотые */.test(D('CLAUDE.md')) && /Сверка №22 с 373/.test(D('CLAUDE.md')), '0. CLAUDE.md: сборка 373 и пункт «Сверка №22 с 373»');
     check(!BASE && /verify373_sverka/.test(D('docs/handoff/release-suite.sh')) && /verify346_prof/.test(D('docs/handoff/release-suite.sh')), '0. release-suite: verify373 и verify346');
   }
 
@@ -126,7 +126,7 @@ async function page(browser, { country = 'ru', seed = 373, gender = 'f', age = 3
       if (!rec.roster.length) circleEncounter48(sc);
       const q = circleInvite48(sc, 'project');
       out.q = q && q.project; out.cat = projectCatalog32.schoolpsych;
-      sectionGroup67(14, 17); out.sec = $('#modal').innerText; if ($('#modal').open) closeModal();
+      sectionGroup67(14, 17); out.sec = $('#modal').textContent; /* 541: innerText сразу после show бывает только «×» (окно ещё не разложено) */ if ($('#modal').open) closeModal();
       projectMenu32(); out.menu = [...document.querySelectorAll('#modal .options button')].map(b => b.textContent).slice(0, 3); if ($('#modal').open) closeModal();
       return out;
     });

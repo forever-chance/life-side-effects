@@ -150,7 +150,7 @@ const NOW = () => ({ cash: Math.round(s.cash), t: s.clock.ticks });
       check(require('./lib/ver454').cache(D('offline-worker.js'), 150), '0. кэш офлайн-версии 317.150 (или новее)');
       check(fs.existsSync(path.join(ROOT, 'CHANGES-380.txt')), '0. CHANGES-380.txt');
       check(/verify380_sverka/.test(D('docs/handoff/release-suite.sh')), '0. verify380 — в release-suite');
-      check(/Текущая сборка — (3(8[0-9]|9[0-9])|4\d\d)/ /* 402: и четырёхсотые */.test(D('CLAUDE.md')) && /380/.test(D('CLAUDE.md').split('\n## ')[0]), '0. CLAUDE.md: текущая сборка 380 или новее (382: сборка наверху сменилась)');
+      check(/Текущая сборка — (3(8[0-9]|9[0-9])|[45]\d\d)/ /* 402: и четырёхсотые */.test(D('CLAUDE.md')) && /380/.test(D('CLAUDE.md').split('\n## ')[0]), '0. CLAUDE.md: текущая сборка 380 или новее (382: сборка наверху сменилась)');
     }
     // ---------- 1. «Пятьдесят»: «Деньги — в дело» — только без вложений ----------
     if (want(1)) {

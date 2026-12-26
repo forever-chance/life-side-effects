@@ -100,7 +100,23 @@ try{if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventLi
 function flush563(){
  if(!Z563.due)return;
  Z563.due=false;const a=Z563.args||[];Z563.args=null;
- if(B563.restorePanels){B563.restorePanels.apply(window,a);if(on563())fresh563(true);}
+ // Раскрытые блоки уже поставлены в начале (второй раз — нельзя: внешняя обёртка render могла их открыть, и прежний
+ // цикл закрыл бы их обратно). Здесь — только прокрутка, ровно как вторая половина ux05 restorePanels и правило 559.
+ const c=typeof click27564==='object'&&click27564&&!click27564.off?click27564:null;
+ if(c&&c.hold){c.due=true;return;}
+ if(c)c.due=false;
+ if(!on563()){if(B563.restorePanels)B563.restorePanels.apply(window,a);return;}
+ scrollOnly563();fresh563(true);
+}
+function scrollOnly563(){
+ if(typeof scrollMemory!=='object'||!scrollMemory)return;
+ for(const key of KEYS563){
+  const el=panel563(key);if(!el)continue;
+  const pos=scrollMemory[key==='center'?key+':'+tab:key];
+  if(!pos||(!(pos.top>0)&&!pos.anchor))continue;
+  el.scrollTop=pos.top;
+  if(pos.anchor&&el.querySelector){const an=el.querySelector('[data-event-id="'+pos.anchor.id+'"]');if(an)el.scrollTop+=an.getBoundingClientRect().top-el.getBoundingClientRect().top-pos.anchor.offset;}
+ }
 }
 if(B563.capturePanels)capturePanels=function(...a){
  if(Z563.due)flush563();

@@ -87,7 +87,7 @@ async function page(browser, { country = 'ru', seed = 479, gender = 'f', on = tr
     check(BASE || ver.cache(D('offline-worker.js'), 334), '0. кэш life-offline-317.334 или новее', cache);
     const b414 = /const build414=\{name:'(\d+)',title:'([^']*)',cache:'317\.(\d+)'\}/.exec(D('launch414-data.js'));
     check(BASE || b414 && +b414[1] >= 479 && +b414[3] === cache, '0. build414 — сборка 479 и новее, кэш как у offline-worker.js', b414 && b414[0]);
-    check(BASE || new RegExp('director277-data\\.js\\?v=317\\.' + cache + '"').test(INDEX0), '0. director277-data.js — ?v по номеру кэша');
+    check(BASE || require('./lib/ver454').dv(INDEX0, 334), '0. director277-data.js — ?v не меньше своего номера (541)');
     check(BASE || /\['479','Сверка №31',/.test(D('ui453-data.js')), '0. «Что нового» 453: строка 479');
     check(BASE || /LIVE_DATA = \{[^}]*'fixes479-data\.js'/.test(D('tools/text_audit.py')), '0. fixes479-data.js — в LIVE_DATA text_audit');
     check(BASE || /fixes479:\s*479/.test(D('tools/order_check.js')), '0. order_check: LATE.fixes479');

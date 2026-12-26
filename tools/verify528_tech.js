@@ -87,13 +87,13 @@ async function page(browser, { country = 'ru', seed = 528, gender = 'f', on = tr
     check(BASE || V454.cache(ow, 397), '0. кэш life-offline-317.397 или новее', cache);
     const b414 = /const build414=\{name:'(\d+)',title:'([^']*)',cache:'317\.(\d+)'\}/.exec(D('launch414-data.js'));
     check(BASE || b414 && +b414[1] >= 528 && +b414[3] === cache, '0. build414 — сборка 528 и новее, кэш как у offline-worker.js', b414 && b414[0]);
-    check(BASE || V454.dv(INDEX0, cache), '0. director277-data.js — ?v по номеру кэша');
+    check(BASE || V454.dv(INDEX0, 398), '0. director277-data.js — ?v не меньше своего номера (541)');
     check(BASE || /\['528','Техника: хвосты',/.test(D('ui453-data.js')), '0. «Что нового» 453: строка 528');
     check(BASE || /fixes528:\s*528/.test(D('tools/order_check.js')), '0. order_check: LATE.fixes528');
     const src = BASE ? '' : D('fixes528.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
     check(BASE || src && !/Math\.random/.test(src) && !/^(let|var)\s/m.test(src) && !/\(\?<[!=]/.test(src), '0. без Math.random, верхних let/var и lookbehind');
     const head = D('CLAUDE.md').split('\n## ')[0];
-    check(BASE || /Текущая сборка — 528/.test(head) && /Техника: хвосты с 528/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-528.txt')), '0. CLAUDE.md и CHANGES-528.txt');
+    check(BASE || /(Текущая сборка —|до неё) 528/.test(head) && /Техника: хвосты с 528/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-528.txt')), '0. CLAUDE.md и CHANGES-528.txt');
     // Мёртвые экраны 16: ни объявления, ни обёртки, ни вызова в файлах игры.
     const files = order.filter(f => fs.existsSync(path.join(ROOT, f)));
     const live = files.filter(f => /[^A-Za-z0-9_.](educationView16|applicationsView16|jobsView16)\s*[(=,}]/.test(D(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')));

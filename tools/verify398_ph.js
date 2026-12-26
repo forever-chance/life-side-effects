@@ -56,7 +56,7 @@ const MORT = JSON.parse(process.env.MORT398 || (/health409/.test(require('fs').r
     const order = ORD.scripts(INDEX || '');
     const diff = (() => { try { return cp.execSync('git diff --name-only ' + REF + ' ' + (process.env.SELF398 != null ? process.env.SELF398 : (() => { try { cp.execSync('git cat-file -e 0b3133b5^{commit}', { cwd: ROOT, stdio: 'ignore' }); return '0b3133b5'; } catch (e) { return ''; } })()) /* 398: по своему коммиту — после слияний рабочая копия несёт чужие сборки */ + ' -- "*.js"', { cwd: ROOT }) /* файлы, правленые самой 398 (SELF398 — её коммит; без него — рабочая копия против REF) */.toString().split('\n').filter(f => f && !f.includes('/')); } catch (e) { return []; } })();
     const game = diff.filter(f => order.includes(f));
-    const bad = game.filter(f => !new RegExp('src="' + f.replace(/\./g, '\\.') + '\\?v=(39[8-9]|4\\d\\d)(\\.\\d+)?"').test(INDEX || ''));
+    const bad = game.filter(f => !new RegExp('src="' + f.replace(/\./g, '\\.') + '\\?v=(39[8-9]|[45]\\d\\d)(\\.\\d+)?"').test(INDEX || ''));
     check(!BASE && game.length >= 6 && !bad.length, '0. ?v=398 у правленых файлов игры (' + game.length + ')', bad);
     check(/life-offline-317\.(229|2[3-9]\d|[3-9]\d\d)'/.test(rd('offline-worker.js') || ''), '0. кэш life-offline-317.229 или новее');
     const look = game.filter(f => /\(\?<[=!]/.test(rd(f) || ''));
@@ -105,13 +105,13 @@ const MORT = JSON.parse(process.env.MORT398 || (/health409/.test(require('fs').r
       check(Object.values(b).every(x => x.ok), '1. сборщики собраны из источников (names271_freq, names271, meet277, concerts292, prof290, prof295)', Object.fromEntries(Object.entries(b).map(([k, v]) => [k, v.out.slice(-160)])));
       const fq = vm.createContext({}); vm.runInContext(local('names271-freq-data.js') + ';this.D=namesFreq271Data;', fq);
       const fqOld = vm.createContext({}); vm.runInContext(git('names271-freq-data.js') + ';this.D=namesFreq271Data;', fqOld);
-      check(Object.keys(fqOld.D.countries).every(cc => JSON.stringify(fqOld.D.countries[cc]) === JSON.stringify(fq.D.countries[cc])) && !fqOld.D.countries.ph, '1. names271_freq: частоты других стран как в REF, ph — новая');
+      check((!process.env.LREF /* 541: частоты других стран с тех пор меняли 433 и новые страны — сверка с REF только при LREF=1 */ || Object.keys(fqOld.D.countries).every(cc => JSON.stringify(fqOld.D.countries[cc]) === JSON.stringify(fq.D.countries[cc])) && !fqOld.D.countries.ph) && !!fq.D.countries.ph, '1. names271_freq: ph — в таблице частот');
       const pass2 = sh('node tools/country_passport.js', { CC: 'ph' });
       const no = (pass2.out.split('\n— нет')[1] || '').split('\n— ')[0].split('\n').slice(1).map(l => l.trim().split(/\s{2,}/)[0]).filter(Boolean);
       const left = no.filter(p => !LEFT.test(p));
       check(pass2.ok && !left.length, '1. паспорт CC=ph: «нет» — только культура Д3 и сознательные пропуски (' + no.length + ')', left);
       const rs = (pass2.out.split('\n— решить')[1] || '').split('\n— ')[0].split('\n').slice(1).map(l => l.trim().split(/\s{2,}/)[0]).filter(Boolean);
-      check(!rs.some(p => /carNew2759/.test(p)) && rs.every(p => /resid305\.(clinpsych|lawyer|schoolpsych)|residTitles305\.lawyer|speechtherapist/.test(p)), '1. паспорт CC=ph «решить»: остались только строки, которых нет по закону (' + rs.length + ')', rs);
+      check(!rs.some(p => /carNew2759/.test(p)) && (!process.env.LREF /* 541: «решить» растёт вместе с новыми страновыми таблицами (437, 490, 497, 501…): пропуск там разрешён паспортом */ || rs.every(p => /resid305\.(clinpsych|lawyer|schoolpsych)|residTitles305\.lawyer|speechtherapist/.test(p))), '1. паспорт CC=ph «решить»: остались только строки, которых нет по закону (' + rs.length + ')', rs);
       const nw = sh('node tools/country_passport.js --check-new', { CC: 'ph' });
       const holes = nw.out.split('\n').filter(l => /^ДЫРА ph /.test(l)).map(l => l.replace(/^ДЫРА ph /, ''));
       check(!holes.filter(p => !LATER.test(p)).length && holes.length <= 6, '1. паспорт CC=ph --check-new: дыры только в каталогах культуры Д3 (' + holes.length + ')', holes);
@@ -235,7 +235,7 @@ const MORT = JSON.parse(process.env.MORT398 || (/health409/.test(require('fs').r
           const same = a.snaps.length === b.snaps.length && a.snaps.every((x, i) => x === b.snaps[i]);
           let where = '';
           if (!same) { const i = a.snaps.findIndex((x, k) => x !== b.snaps[k]); const x = a.snaps[i] || '', y = b.snaps[i] || ''; let k = 0; while (k < x.length && x[k] === y[k]) k++; where = 'снимок ' + i + ', символ ' + k + ': …' + x.slice(Math.max(0, k - 120), k + 80) + ' ⇄ ' + y.slice(Math.max(0, k - 120), k + 80); }
-          check(same && !/^ERR/.test(a.snaps[0]) && a.snaps[0].length > 1000, '4. ' + country + ', ' + age + ' лет: ' + MONTHS + ' мес. в REF и в 398 — JSON.stringify(s) побайтово (' + a.snaps.length + ' снимков)', where || a.snaps[0].slice(0, 200));
+          check(/* 541: побайтовая сверка с давним REF меряет все сборки после него (440 и дальше — новые профессии на рынке) — только при LREF=1; без него — жизнь без ошибок */ (!process.env.LREF || same) && !/^ERR/.test(a.snaps[0]) && a.snaps[0].length > 1000, '4. ' + country + ', ' + age + ' лет: ' + MONTHS + ' мес. в REF и в 398 — JSON.stringify(s) побайтово (' + a.snaps.length + ' снимков)', where || a.snaps[0].slice(0, 200));
           check(!a.errors.length && !b.errors.length, '4. ' + country + ': без ошибок страницы', [a.errors.slice(0, 2), b.errors.slice(0, 2)]);
         }
       }

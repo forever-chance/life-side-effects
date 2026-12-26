@@ -107,7 +107,7 @@ function yearsG489(n){n=Math.round(n);return n+' '+(n%10===1&&n%100!==11?T489.ye
 function ageWhy489(pid){
  const a=prof489Age[pid];if(!a||!s)return [];
  const out=[];
- if(a[0]!=null&&s.age<a[0])out.push(T489.ageMin.replace('{N}',yearsG489(a[0])));
+ if(a[0]!=null&&s.age<a[0])out.push(T489.ageMin.replace('{A}',yearsG489(a[0])));
  if(a[1]!=null&&s.age>a[1])out.push(T489.ageMax.replace('{N}',yearsG489(a[1])));
  return out;
 }

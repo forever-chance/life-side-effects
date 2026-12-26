@@ -183,7 +183,7 @@ async function walkAll(pg, key, label, opener) {
     const off = JSON.parse(D('offline-assets.json'));
     check(!BASE && ['event406-data.js', 'event406.js'].every(x => off.includes(x)) && JSON.stringify(off) === D('offline-assets.json') && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets: файлы 406, одна строка, по порядку');
     check(!BASE && require('./lib/ver454').cache(D('offline-worker.js'), 234), '0. имя кэша поднято (317.234 или новее)');
-    check(!BASE && /event406-data\.js\?v=406/.test(INDEX0) && /event406\.js\?v=406/.test(INDEX0) && /learn403\.css\?v=40[6-9]/.test(INDEX0), '0. ?v=406 у новых файлов, learn403.css — 406 или новее');
+    check(!BASE && ['event406-data.js', 'event406.js'].every(f => require('./lib/ver454').fv(INDEX0, f, 406)) && require('./lib/ver454').fv(INDEX0, 'learn403.css', 406) /* 541: «не меньше 406» */, '0. ?v=406 у новых файлов, learn403.css — 406 или новее');
     const src = BASE ? '' : (D('event406.js') + D('event406-data.js')).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
     check(!BASE && !/Math\.random/.test(src) && !/\(\?<[!=]/.test(src) && !/^(let|var) /m.test(src) && !/\bs\.[a-zA-Z_$]+\s*=[^=]/.test(src), '0. без Math.random, lookbehind, верхних let/var и записи в s');
     check(!BASE && /'event406-data\.js'/.test(D('tools/text_audit.py')), '0. тексты — в LIVE_DATA text_audit');
