@@ -559,6 +559,8 @@ run verify539_diplo.inf node tools/verify539_diplo.js
 run verify539_diplo env INF=off node tools/verify539_diplo.js
 run verify532_sverka.inf node tools/verify532_sverka.js
 run verify532_sverka env INF=off node tools/verify532_sverka.js
+run verify557_currency.inf node tools/verify557_currency.js
+run verify557_currency env INF=off node tools/verify557_currency.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
