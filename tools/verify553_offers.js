@@ -78,7 +78,8 @@ const full = o => o.length > 0 && o.every(x => x.wrap && Math.abs(x.phW - x.btnW
     let fresh = true; try { cp.execFileSync('python3', [path.join(ROOT, 'tools/houses553_crop.py'), '--check'], { stdio: 'pipe' }); } catch (e) { fresh = false; }
     check(fresh, '0. fixes553-data.js совпадает с tools/houses553_crop.py');
     const assets = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8');
-    check(BASE || ['fixes553.js', 'fixes553-data.js', 'fixes553.css'].every(f => assets.includes('"' + f + '"')), '0. файлы — в offline-assets.json');
+    const off = JSON.parse(assets);
+    check(BASE || ['fixes553.js', 'fixes553-data.js', 'fixes553.css'].every(f => off.includes(f)) && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. файлы — в offline-assets.json, по алфавиту');
   } catch (e) { check(false, '0. исключение', String(e)); }
 
   const browser = await chromium.launch();

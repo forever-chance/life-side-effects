@@ -15,7 +15,8 @@ html.oil393 :is(.left,.center) article.person-card{background:none!important;bac
 html.oil393 .center .ppl39313>article.person-card{border-bottom:0!important;border-top:1px dashed var(--line)!important}
 /* «Открыть карточку» — маленькая плашка темы со стрелкой, своей строкой под именем (не теснит имя на 390 px). */
 html.oil393 :is(.left,.center) article.person-card>.contact-name64{flex-wrap:wrap}
-html.oil393 :is(.left,.center) :not(.ppl39313)>article.person-card>.contact-name64 h3{flex:1 1 100%;min-width:0;overflow-wrap:anywhere}
+html.oil393 :is(.left,.center) article.person-card>.contact-name64 h3{flex:1 1 100%;min-width:0;overflow-wrap:anywhere}
+html.oil393 .center .ppl39313>article.person-card>.contact-name64 h3{flex:none}
 html.oil393 :is(.left,.center) article.person-card>.contact-name64>button.small{flex:0 0 auto;align-self:flex-start;display:inline-flex!important;align-items:center;gap:7px;width:auto!important;min-height:0!important;margin:5px 0 2px!important;padding:5px 12px 5px 10px!important;
  background:var(--pa)!important;color:var(--pk)!important;border:0!important;box-shadow:none!important;text-decoration:none!important;
  font:500 11.5px/1.15 Oswald,sans-serif!important;letter-spacing:.08em!important;text-transform:uppercase;font-variant-caps:normal!important;
