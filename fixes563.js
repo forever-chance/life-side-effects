@@ -58,7 +58,7 @@ function store563(data){
  for(const k of KEYS563){
   const el=panel563(k);if(!el)continue;
   const d=data(k,el);
-  if(d){Z563.rec.set(el,{data:d,tab:renderedTab,life:renderedLife});Z563.stat.rec++;}
+  if(d){guard563(el);Z563.rec.set(el,{data:d,tab:renderedTab,life:renderedLife});Z563.stat.rec++;}
   Z563.mo.observe(el,opt);
  }
  Z563.mo.observe(document.documentElement,{attributes:true});
@@ -77,6 +77,20 @@ function fresh563(own){
   return null;
  });
 }
+// Прокрутку панели можно поменять и без события scroll в этом же задании: записью scrollTop (openHistory270, тесты),
+// scrollIntoView и scrollTo у детей, focus, клавишами и колесом — тогда запись снимается сразу.
+const PT563=Object.getOwnPropertyDescriptor(Element.prototype,'scrollTop');
+function guard563(el){
+ if(!PT563||!PT563.get||!PT563.set||Object.prototype.hasOwnProperty.call(el,'scrollTop'))return;
+ Object.defineProperty(el,'scrollTop',{configurable:true,enumerable:true,get(){return PT563.get.call(this);},set(v){Z563.rec.delete(this);PT563.set.call(this,v);}});
+}
+for(const [O,k] of [[Element.prototype,'scrollIntoView'],[Element.prototype,'scrollIntoViewIfNeeded'],[Element.prototype,'scrollTo'],[Element.prototype,'scrollBy'],[Element.prototype,'scroll'],[typeof HTMLElement==='function'?HTMLElement.prototype:null,'focus']]){
+ if(!O)continue;const f=O[k];if(typeof f!=='function')continue;
+ O[k]=function(...a){if(inPanel563(this))drop563();return f.apply(this,a);};
+}
+function inPanel563(el){for(const k of KEYS563){const p=panel563(k);if(p&&p.contains&&p.contains(el))return true;}return false;}
+for(const k of ['wheel','touchmove'])document.addEventListener(k,()=>drop563(),{capture:true,passive:true});
+document.addEventListener('keydown',e=>{if(/^(Arrow|Page|Home|End| )/.test(e.key)||e.key===' ')drop563();},{capture:true,passive:true});
 function later563(){if(!Z563.raf&&typeof requestAnimationFrame==='function')Z563.raf=requestAnimationFrame(record563);}
 document.addEventListener('scroll',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.panel){Z563.stat.dscroll++;Z563.rec.delete(t);later563();}},{capture:true,passive:true});
 document.addEventListener('load',e=>{const t=e.target;if(t&&t.closest&&t.closest('[data-panel]')){Z563.stat.dload++;drop563();later563();}},true);
@@ -151,14 +165,16 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   },
   set(v){
    if(!on563()||!this.open){known=null;P.set.call(this,v);return;}
-   const n=+v;
-   if(known!==null&&Number.isFinite(n)&&Math.max(0,n)===known){Z563.stat.mskip++;return;}
+   // Запись идёт всегда: после замены содержимого браузер мог сам сдвинуть прокрутку, и «то же значение» — не то же.
    P.set.call(this,v);Z563.stat.mwrite++;
    known=P.get.call(this);
   }});
  // Прокрутка окна (и колесом, и браузером при обрезке) — запомнить сразу: в обработчике раскладка уже готова.
  d.addEventListener('scroll',()=>{known=P.get.call(d);},{capture:true,passive:true});
  window.addEventListener('resize',()=>{known=null;});
+ // Содержимое окна сменилось — запомненное больше не годится (и в этом же задании — обёртка show).
+ if(typeof MutationObserver==='function')new MutationObserver(()=>{known=null;}).observe(d,{childList:true,subtree:true,characterData:true});
+ if(typeof show==='function'){const S563=show;show=function(...a){known=null;try{return S563.apply(this,a);}finally{known=null;}};}
 })();
 
 /* ---------- 4. подпись окна ---------- */

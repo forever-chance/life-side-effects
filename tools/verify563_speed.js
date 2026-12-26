@@ -147,6 +147,10 @@ const diff = (A, B) => { const a = JSON.parse(A), b = JSON.parse(B), out = []; c
           out.top = [tOff, tOn];
           await __frame(); await __frame();
           out.after = cmp();
+          // запись scrollTop сразу после отрисовки (без события scroll в этом задании) — запомненное не годится
+          render(); el().scrollTop = 0; el().scrollTop = 240;
+          out.sync = cmp();
+          el().querySelector('[data-event-id]')?.scrollIntoView(); out.into = cmp();
           return out;
         });
         check(r.scroll?.same && r.scroll.hit === 1, '2. после прокрутки — память прокрутки та же, что прежнее чтение, и без чтения', r.scroll);
@@ -154,6 +158,8 @@ const diff = (A, B) => { const a = JSON.parse(A), b = JSON.parse(B), out = []; c
         check(r.mut2?.same && r.mut2.hit === 1, '2. в следующем кадре — снова запомнено и то же', r.mut2);
         check(r.top && r.top[0] > 100 && Math.abs(r.top[1] - r.top[0]) < 3, '2. после двух отрисовок «История» там же, где без правки', r.top);
         check(r.after?.same && r.after.hit === 1, '2. после отрисовки — запомнено то же, что прочиталось бы', r.after);
+        check(r.sync?.same, '2. запись scrollTop сразу после отрисовки — читается то, что записали', r.sync);
+        check(r.into?.same, '2. scrollIntoView внутри панели — читается то, что стало', r.into);
       }
       if (want(3)) {
         const r = await ev(pg, async () => {
@@ -177,7 +183,7 @@ const diff = (A, B) => { const a = JSON.parse(A), b = JSON.parse(B), out = []; c
         });
         check(r.read && r.read[0] === r.read[1] && r.read[1] > 300, '3. прокрутка окна читается та же, что у браузера', r.read);
         check(r.next && r.next[0] === 0 && r.next[1] === 0, '3. другое окно — с начала', r.next);
-        check(r.skip && r.skip[0] === 1 && r.skip[1] === 0, '3. запись того же значения не идёт в браузер', r.skip);
+        check(r.skip && r.skip[1] === 1, '3. запись идёт в браузер всегда (и того же значения)', r.skip);
         check(r.write && r.write[0] === r.write[1] && r.write[1] === 120, '3. запись другого — идёт', r.write);
         check(r.back && r.back[0] === r.back[1], '3. то же окно снова — как у браузера (память 275.5)', r.back);
       }
