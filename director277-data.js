@@ -1701,3 +1701,7 @@ Object.assign(windowCooldown277,{study558:0});
 recordRules277.unshift(['answer',{fn:'prison560'}],['sketch',{fn:'prison560s'}]);
 pendingClass277.prison560='answer';
 Object.assign(windowCooldown277,{prison560:0});
+
+/* 564 «Пожизненное и продолжение за заключённого» (life564.js, окно — очередь prison560, k 'review'): «Пожизненный срок»,
+   «Пересмотр срока» — источник life564, ответ; ключ — весь заголовок (cfg478.key), без «раз в полгода». */
+recordRules277.unshift(['answer',{fn:'life564'}]);
