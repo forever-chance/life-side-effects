@@ -19,7 +19,10 @@ if(B580.pensionCalc283)pensionCalc283=function(...a){
   if(out&&Array.isArray(out.parts)&&!sgLocal580()){
    let v=0;
    for(const p of out.parts)if(p&&p.cc==='sg'&&p.amount>0){v+=p.amount;p.amount=0;p.ok=false;p.sg580=1;}
-   if(v>0){
+   /* 580 по проверке: Silver Support (минимальная pensionTable283.sg.min) — тоже только гражданам и PR */
+   const fl=s&&s.country==='sg'&&out.floor>0?out.floor:0;
+   if(fl)out.floor=0;
+   if(v>0||fl){
     const cut=Number(out.cut)||0;
     out.contrib=Math.max(0,(out.contrib||0)-v);
     out.net=Math.max(0,(out.net||0)-v*(1-cut));

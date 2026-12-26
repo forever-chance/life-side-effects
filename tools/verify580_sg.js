@@ -1,7 +1,7 @@
 // Проверки сборки 580 «Сингапур, К0 и Д1»: данные Сингапура в таблицах игры, страна ещё не готова (ready:false).
 //   node tools/verify580_sg.js           — с индексом цен 294
 //   INF=off node tools/verify580_sg.js   — без индекса
-//   BASE=1 — index.html и все файлы игры из REF (по умолчанию 2ddc0233 — слияние 576, до 580): данных sg нет, проверки 0–3 падают.
+//   BASE=1 — index.html и все файлы игры из REF (по умолчанию ca4e1972 — main перед 580): данных sg нет, проверки 0–3 падают.
 //   ONLY=0,1,2,3,4 — только эти разделы; MONTHS=60 — сколько месяцев жизней (разделы 2 и 4).
 // Разделы: 0 — подключение (?v=580, кэш 317.453 и новее, CHANGES-580, CLAUDE.md, без lookbehind, text_audit);
 // 1 — данные без браузера (vm): строки основы у sg есть, страна не готова, деньги в согласованной мере
@@ -11,7 +11,7 @@
 // объявления, вузы, вакансии и выход на работу, родной английский (у китайской семьи — и китайский);
 // 3 — прогноз на год = факт на семье в Сингапуре («привычка сама» выключена);
 // 4 — жизни других стран не изменились: ru с рождения, de с 18, ph с рождения, mx с 18 — MONTHS мес. в REF и в 580 при
-// window.__pendingCountries = ['sg','pe'], JSON.stringify(s) побайтово (det27567).
+// window.__pendingCountries = ['pe', 'ng', 'jm', 'mn', 'nz', 'sg'], JSON.stringify(s) побайтово (det27567).
 'use strict';
 const fs = require('fs'), path = require('path'), cp = require('child_process'), vm = require('vm'), os = require('os');
 const { chromium } = require('playwright');
@@ -19,7 +19,7 @@ const ROOT = path.resolve(__dirname, '..');
 const det = require('./det27567.js');
 const ORD = require('./order_check');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg' };
-const BASE = process.env.BASE === '1', REF = process.env.REF || '2ddc0233' /* 580: слияние 576 — сборка перед 580, данных sg нет */, INF = process.env.INF || '';
+const BASE = process.env.BASE === '1', REF = process.env.REF || 'ca4e1972' /* 580: main перед 580 (слияние 574 поверх 569–573 и 576), данных sg нет; до слияния с main — 2ddc0233 */, INF = process.env.INF || '';
 const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null, on = n => !ONLY || ONLY.has(String(n));
 const MONTHS = +(process.env.MONTHS || 60), FC = +(process.env.FC || 12);
 const git = f => { try { return cp.execSync('git show ' + REF + ':' + f, { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 28 }).toString(); } catch (e) { return null; } };
@@ -64,7 +64,7 @@ const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCa
   if (on(0)) {
     const order = ORD.scripts(INDEX || '');
     const diff = (() => { try { return cp.execSync('git diff --name-only ' + REF + ' -- "*.js"', { cwd: ROOT }).toString().split('\n').filter(f => f && !f.includes('/')); } catch (e) { return []; } })();
-    const own = (() => { try { return cp.execSync('git log --format= --name-only ' + REF + '..HEAD --grep=580 -- "*.js"', { cwd: ROOT }).toString().split('\n'); } catch (e) { return null; } })();
+    const own = (() => { try { return cp.execSync('git log --no-merges --format= --name-only ' + REF + '..HEAD --grep=580 -- "*.js"', { cwd: ROOT }).toString().split('\n'); } catch (e) { return null; } })();
     const game = diff.filter(f => order.includes(f) && (!own || own.includes(f) || !/^fixes56[23]\.js$/.test(f)));
     const bad = game.filter(f => !new RegExp('src="' + f.replace(/\./g, '\\.') + '\\?v=(58\\d|59\\d|[6-9]\\d\\d)(\\.\\d+)?"').test(INDEX || ''));
     check(!BASE && game.length >= 60 && !bad.length, '0. ?v=580 у правленых файлов игры (' + game.length + ')', bad);
@@ -153,7 +153,7 @@ const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCa
     async function page({ old = false, seed = 580, country = 'sg', age = '0', gender = 'f', all = true, mode = '', want = '' } = {}) {
       const useOld = old || BASE;
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
-      await ctx.addInitScript(([inf, all]) => { if (inf === 'off') window.__inf294Off = true; if (all) window.__countries357All = true; else window.__health409Off = /* 400: сравнение с REF до 409 — прежний риск смерти (409 меняет его нарочно) */ window.__pendingCountries = ['sg', 'pe']; /* §4 — страна снова не готова */ }, [INF, all]);
+      await ctx.addInitScript(([inf, all]) => { if (inf === 'off') window.__inf294Off = true; if (all) window.__countries357All = true; else window.__health409Off = /* 400: сравнение с REF до 409 — прежний риск смерти (409 меняет его нарочно) */ window.__pendingCountries = ['pe', 'ng', 'jm', 'mn', 'nz', 'sg']; /* §4 — страна снова не готова */ }, [INF, all]);
       await ctx.route('**/*', r => {
         const u = new URL(r.request().url());
         if (u.hostname !== 'game.local') return r.abort();
@@ -240,9 +240,15 @@ const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCa
             out.job = s.job && { title: s.job.title, salary: s.job.salary, country: s.job.country || s.job.workplace?.country };
             for (let i = 0; i < 3; i++) __month();
             out.stillJob = !!s.job; out.cash = s.cash; out.bad = __bad();
+            /* 580 по проверке: пенсия CPF и Silver Support (минимальная) — только гражданам и PR; иностранцу без денег — 0 */
+            try { const P = s.pension283, keep = JSON.stringify(P), c0 = s.citizenships, c1 = s.citizenship, a0 = s.age, m0 = s.cash;
+              P.rec = P.rec || {}; P.rec.sg = { m: 420, p: 420, x: 420 }; s.age = 70; s.cash = 0;
+              out.penCit = pensionCalc283({ early: false }).amount; s.citizenships = ['de']; s.citizenship = 'de'; out.penFor = pensionCalc283({ early: false }).amount;
+              s.pension283 = JSON.parse(keep); s.citizenships = c0; s.citizenship = c1; s.age = a0; s.cash = m0; } catch (e) { out.penErr = e.message; }
             return out;
           }).catch(e => ({ error: String(e.message) }));
           check(!r.error && r.n > 0 && r.cc.join() === 'sg' && r.cities.includes('Сингапур') && r.employers.length > 0 && !r.err && r.job && r.job.salary > 10000 && r.job.salary < 1000000 && r.stillJob && !r.bad.length, '2. sg: вакансии в Сингапуре, выход на работу, зарплата в S$ за год (' + (r.job && r.job.salary) + ')', r);
+          check(!r.error && !r.penErr && r.penCit > 0 && r.penFor === 0, '2. пенсия в Сингапуре: гражданину CPF есть, иностранцу (и без денег) — ни CPF, ни Silver Support', [r.penCit, r.penFor, r.penErr]);
           check(!errors.length, '2. sg работа: ошибок страницы нет', errors.slice(0, 3));
           note('sg работодатели: ' + JSON.stringify(r.employers) + ' · языки вакансий ' + JSON.stringify(r.vlang));
           await ctx.close();
