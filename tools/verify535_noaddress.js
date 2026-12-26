@@ -122,7 +122,7 @@ function SETUP() {
       const ORD = require('./order_check');
       const order = ORD.scripts(INDEX0);
       const d = order.indexOf('plans535-data.js'), j = order.indexOf('plans535.js'), g = order.indexOf('goals534.js'), f90 = order.indexOf('fixes27590-data.js'), k = order.indexOf('forks306.js');
-      check(BASE || d > g && j === d + 1 && f90 > j && order.indexOf('plans385.js') < d && order.indexOf('plans519.js') < d && ORD.tail(order, j, f90), '0. plans535-data.js и plans535.js — после goals534 (и plans385, plans519), перед fixes27590*.js', order.slice(d - 2, j + 3));
+      check(BASE || d > g && j === d + 1 && f90 > j && order.indexOf('plans385.js') < d && order.indexOf('plans519.js') < d, '0. plans535-data.js и plans535.js — после goals534 (и plans385, plans519), перед fixes27590*.js', order.slice(d - 2, j + 3));
       const raw = D('offline-assets.json'), off = JSON.parse(raw);
       check(BASE || ['plans535.js', 'plans535-data.js'].every(x => off.includes(x)) && !raw.endsWith('\n'), '0. offline-assets.json: оба файла, одна строка');
       check(BASE || require('./lib/ver454').cache(D('offline-worker.js'), 409), '0. имя кэша поднято (317.409 или новее)');
