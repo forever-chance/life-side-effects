@@ -10,6 +10,12 @@
 //  4. Дополнительный проект: оплата — строкой «Дополнительный проект» в месяц окончания, прогноз на 6 месяцев = факт.
 //  5. «Что изменилось» 351: налог за год подписан «Налог».
 //  6. Партнёр сам решил жить в другом городе (план 'home', окно 275.60 без ответа): прогноз на 3 месяца видит его отъезд.
+// Проверка 575:
+//  7. Потеря работы при привычке к тратам «с размахом» (de): прогноз на 8 месяцев = факт — недостача считается после
+//     поправки образа жизни 282, а не до неё (иначе прогноз стоял на месте и рано писал «не хватит»).
+//  8. Партнёр уезжает и после ответа «Поддержать» (решение answered): прогноз на 3 месяца видит отъезд.
+//  9. У родителей: monthlyBudget видит помощь на жизнь так же, как строка «Финансов» и месяц.
+// 10. Помощь платят оба родителя: прогноз на 6 месяцев = факт (деньги второго родителя — из месяца в месяц).
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const D = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -149,6 +155,94 @@ if (require.main === module) (async () => {
       check(r.moved, '6. партнёр уехал один в месяц срока плана', r);
       check(r.F.every((v, i) => close(v, r.fact[i])), '6. прогноз на 3 месяца = факт (после отъезда партнёр не платит долю)', r);
       check(!errors.length, '6. без ошибок', errors);
+      await pg.close();
+    }
+    if (want(7)) {
+      const { pg, errors } = await page(browser, { country: 'de', seed: 7501, gender: 'f', startAge: 18 });
+      const r = await ev(pg, () => {
+        __adult({ age: 34, cashK: 4, salary: 2 }); if (s.lifestyle282) s.lifestyle282.level = 'lavish';
+        for (let i = 0; i < 3; i++) __month();
+        s.job = null; s.workHours = 0; s.cash = c().cost * .25;
+        const R = Math.random; Math.random = seeded269(7);
+        try {
+          const FC = forecast27514(8), F = FC.map(f => Math.round(f.cash)), short = FC.map(f => Math.round(f.short575 || 0)), fact = [];
+          for (let i = 0; i < 8; i++) { __month(); fact.push(Math.round(s.cash)); }
+          return { F, short, fact, tol: Math.round(c().cost / 12 * .02) };
+        } finally { Math.random = R; }
+      });
+      check(r.F.every((v, i) => Math.abs(v - r.fact[i]) <= Math.max(5, r.tol)), '7. потеря работы при тратах «с размахом»: прогноз на 8 месяцев = факт', r);
+      check(BASE || r.short.every((v, i) => !(v > 0) || r.fact[i] < 1), '7. «не хватит» — только в месяцы, когда денег правда не осталось', r);
+      check(!errors.length, '7. без ошибок', errors);
+      await pg.close();
+    }
+    if (want(8)) {
+      const { pg, errors } = await page(browser, { country: 'ru', seed: 41, gender: 'f', startAge: 18 });
+      const r = await ev(pg, () => {
+        __adult({ age: 33, cashK: 3, salary: .6 });
+        const P = __partner(); P.privateCash = c().cost * 20; P.married = true;
+        const T = s.clock.ticks, a = adultState55(P);
+        let id = null;
+        for (let i = 0; i < 30; i++) {
+          a.plan = { id: 'npc-plan-575s-' + i, kind: 'home', started: T, due: T + 1, progress: 0, status: 'active', roll: .5, home: P.country };
+          if (typeof pmove575 !== 'function') { id = a.plan.id; break; }
+          Z575.pm = undefined; if (pmove575()) { id = a.plan.id; break; }
+        }
+        const q = { id: 'npc-choice-575s', person: P.id, plan: id, kind: 'move', status: 'offered', created: T, expires: T + 1, title: P.name + ' хочет жить в другом городе' };
+        autonomy55().decisions.push(q); a.plan.choice = q.id; a.nextReview = T + 99;
+        const ok = respondAdult55(q.id, 'support');
+        const F = forecast27514(3).map(f => Math.round(f.cash)), fact = [];
+        for (let i = 0; i < 3; i++) { __month(); fact.push(Math.round(s.cash)); }
+        return { ok, st: q.status, id, F, fact, moved: !P.cohabit && P.city18 !== residenceCity() };
+      });
+      check(r.ok && r.st === 'answered', '8. ответ «Поддержать» принят', r);
+      check(r.moved, '8. партнёр уехал один', r);
+      check(r.F.every((v, i) => close(v, r.fact[i])), '8. прогноз на 3 месяца = факт после ответа «Поддержать»', r);
+      check(!errors.length, '8. без ошибок', errors);
+      await pg.close();
+    }
+    const twoParents = trust => {
+      s.job = null; s.cash = c().cost * .1;
+      const ps = parents17(); for (const p of ps) { p.privateCash = c().cost * .3; if (trust && p.inner) p.inner.trust = 80; }
+      const z = students68(); z.support = { status: 'active', parents: ps.map(p => p.id), cap: c().cost, country: s.country, lastPaid: -1, history: [], id: 'test575b' };
+      return ps.length;
+    };
+    if (want(9)) {
+      const { pg, errors } = await page(browser, { country: 'ru', seed: 7508, gender: 'f', startAge: 18 });
+      await ev(pg, twoParents, true);
+      const r = await ev(pg, () => {
+        const out = [];
+        for (let i = 0; i < 4; i++) {
+          const lv = at27514(1, () => ((lines27514().inc || []).find(l => l.id === 'living575') || {}).v || 0), b = monthlyBudget(), c0 = s.cash;
+          __month();
+          const h = (s.students68?.support?.history || []).slice(-1)[0];
+          out.push({ line: Math.round(lv), mb: Math.round(b.familyLiving68), paid: Math.round(h && h.tick === s.clock.ticks ? h.paid : 0) });
+        }
+        return { mode: s.housing.mode, out };
+      });
+      check(r.mode === 'parents', '9. герой живёт у родителей', r);
+      check(r.out.some(x => x.paid > 0), '9. помощь на жизнь платят', r);
+      check(BASE || r.out.every(x => Math.abs(x.mb - x.line) <= 1 && Math.abs(x.line - x.paid) <= 1), '9. monthlyBudget и строка «Помощь родителей» = помощь, которую заплатил месяц', r);
+      check(!errors.length, '9. без ошибок', errors);
+      await pg.close();
+    }
+    if (want(10)) {
+      const { pg, errors } = await page(browser, { country: 'ru', seed: 7508, gender: 'f', startAge: 18 });
+      await ev(pg, twoParents, true);
+      const r = await ev(pg, () => {
+        const R = Math.random; Math.random = seeded269(7);
+        try {
+          const F = forecast27514(12).map(f => Math.round(f.cash)), fact = [], paid = [], payers = [];
+          for (let i = 0; i < 12; i++) {
+            __month(); fact.push(Math.round(s.cash)); paid.push(Math.round((s.students68?.support?.history || []).slice(-1)[0]?.paid || 0));
+            const e = (s.family17?.ledger || []).filter(x => /^living68:/.test(x.key || '')).slice(-1)[0]; payers.push(e ? (e.parts || []).filter(q => q.amount > 0).length : 0);
+          }
+          return { F, fact, paid, payers };
+        } finally { Math.random = R; }
+      });
+      check(r.paid.every(v => v > 0) && r.payers.some(v => v >= 2), '10. помощь на жизнь платят оба родителя', r);
+      // Дальше — повод, которого в день прогноза ещё нет (411 предскажет его месяцем раньше), и подарки на день рождения 361.
+      check(r.F.slice(0, 6).every((v, i) => close(v, r.fact[i])), '10. прогноз на 6 месяцев = факт, пока платят оба (деньги второго родителя — из месяца в месяц)', r);
+      check(!errors.length, '10. без ошибок', errors);
       await pg.close();
     }
   } finally { await browser.close(); }

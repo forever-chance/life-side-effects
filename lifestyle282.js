@@ -251,14 +251,18 @@ if(on282&&lifestyleBase282.forecast27514)forecast27514=function(n=6,...rest){
  finally{fc282=null;}
  // Как charge282: не больше, чем на счёте сверх запаса на два месяца обязательных расходов.
  try{
-  let shift=0;
+  let shift=0,dsum=0; /* 575: недостача (debt575) — после поправки образа жизни, а не до неё */
   for(const row of out){
    const r=amts[row.k],A=fin282(r?.amount);
    if(A>0){
     const avail=row.cash+shift+A+fin282(row.tax)+fin282(row.after532)/* 532: что списывают после образа жизни (штраф 513) */,paid=Math.min(A,Math.max(0,avail-fin282(r.reserve))),d=A-(paid>=.5?paid:0);
     if(d>0){shift+=d;row.left+=d;row.out-=d;}
    }
-   row.cash+=shift;row.lifestyle282=A;row.shift282=shift; /* 275.69: сколько недосписано к концу месяца (для остатка следующих месяцев, fixes27569) */
+   row.cash+=shift;
+   /* 575: месяц не уводит счёт в минус — недостача становится отдельным счётом (275.83). Здесь, после поправки образа жизни: недосписанное раньше уже вернулось на счёт; поправка идёт в shift — её видят и следующие строки, и остаток к началу месяца (fixes27569). */
+   if(row.cash<0&&typeof clampPost575==='function'&&clampPost575()){const x=-row.cash;shift+=x;dsum+=x;row.cash=0;row.short575=x;}
+   if(dsum)row.debt575=dsum;
+   row.lifestyle282=A;row.shift282=shift; /* 275.69: сколько недосписано к концу месяца (для остатка следующих месяцев, fixes27569) */
   }
  }catch(e){console.error(e);}
  return out;
