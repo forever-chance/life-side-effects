@@ -498,6 +498,9 @@ run verify507_city.inf node tools/verify507_city.js
 run verify507_city env INF=off node tools/verify507_city.js
 run verify508_crisis.inf node tools/verify508_crisis.js
 run verify508_crisis env INF=off node tools/verify508_crisis.js
+# 552 «Город II».
+run verify552_city.inf node tools/verify552_city.js
+run verify552_city env INF=off node tools/verify552_city.js
 # 512 «Серый заработок», 513 «Серый заработок: последствия» — с индексом и INF=off.
 run verify512_grey.inf node tools/verify512_grey.js
 run verify512_grey env INF=off node tools/verify512_grey.js
