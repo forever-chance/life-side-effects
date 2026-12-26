@@ -77,5 +77,6 @@ const wallets308Country={
  ar:{save:.05,pillow:2,shock:.15,c:'Н'}, /* 374 */
  ae:{save:.15,pillow:4,shock:.08,c:'Н'}, /* 384 */
  ph:{save:.08,pillow:4,shock:.1,c:'Н'} /* 397 */,
- pe:{save:.1,pillow:4,shock:.1,c:'C'} /* 570 */
+ pe:{save:.1,pillow:4,shock:.1,c:'C'}, /* 570 */
+ ng:{"save":0.1,"pillow":3,"shock":0.15,"c":"C","src":"сбережения — «эсусу/аджо» (кружки взаимопомощи), дома в найре — мало; инфляция съедает"} /* 569: C */
 };

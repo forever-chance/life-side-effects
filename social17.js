@@ -36,7 +36,8 @@ const socialCountry175={
  ar:[.05,'es it br'], /* 374 */
  ae:[.4,'in eg uk ma'], /* 384 */
  ph:[.01,'us kr cn jp'] /* 397 */,
- pe:[.04,'ar es cn jp'] /* 570 */
+ pe:[.04,'ar es cn jp'], /* 570 */
+ ng:[.03,'uk cn in'] /* 569: C: иностранцев мало */
 };
 const socialHubs175={
  nl:['Роттердам','Гаага','Эйндховен'],rs:['Белград','Нови-Сад'],ru:['Москва','Санкт-Петербург'],
@@ -50,7 +51,8 @@ const socialHubs175={
  ar:['Буэнос-Айрес','Кордова'], /* 374 */
  ae:['Дубай','Абу-Даби'], /* 384 */
  ph:['Манила','Себу'] /* 397 */,
- pe:['Лима','Арекипа'] /* 570 */
+ pe:['Лима','Арекипа'], /* 570 */
+ ng:['Лагос','Абуджа'] /* 569: B */
 };
 function socialMigrationProfile175(country,city){
  const local=socialMigration115[country+':'+city];

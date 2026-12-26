@@ -51,7 +51,8 @@ const import2737={
  ar:{mode:'ban',duty:.35,duty2:.35,union:'',c:'С'}, /* 374 */
  ae:{mode:'free',duty:.05,duty2:.05,union:'',c:'С'}, /* 384 */
  ph:{mode:'ban',duty:.4,duty2:.4,union:'',c:'С'} /* 397 */,
- pe:{mode:'max',years:5,duty:.25,duty2:.25,union:'',c:'С'} /* 570 */
+ pe:{mode:'max',years:5,duty:.25,duty2:.25,union:'',c:'С'}, /* 570 */
+ ng:{mode:'free',duty:.7,duty2:.7,union:'',c:'С'} /* 569: C: пошлина и сборы ≈ 70%, ввоз по суше запрещён с 2020 */
 };
 // Сколько стоит перевозка и оформление без пошлины, как раньше: доля расходов страны за год (в стране назначения).
 const bring2737Cfg={carSame:.008,carAbroad:.07,bikeSame:.001,bikeAbroad:.006,reliefMonths:6};

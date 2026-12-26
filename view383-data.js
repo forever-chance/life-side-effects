@@ -25,7 +25,8 @@ const view383Country={
  pl:{world:.15,trust:-.3,c:'C'},kz:{world:-.1,trust:-.3,c:'C'},ke:{world:.05,trust:-.55,c:'C'},ar:{world:.1,trust:-.5,c:'C'},
  ae:{world:.25,trust:.05,c:'C'},
  ph:{world:.1,trust:-.6,c:'C'} /* 397 */,
- pe:{world:0,trust:-.75,c:'C'} /* 570 */
+ pe:{world:0,trust:-.75,c:'C'}, /* 570 */
+ ng:{"world":-0.2,"trust":-0.7,"c":"C"} /* 569: C */
 };
 
 // ---------- Числа ----------

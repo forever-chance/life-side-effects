@@ -11,8 +11,9 @@ educationSupport17=function(id,parentId){familyBase231.educationSupport17(id,par
 const citizenshipRules231={nl:{months:60,dual:true},rs:{months:60,dual:true},ru:{months:60,dual:true},us:{months:60,dual:true},br:{months:60,dual:true},jp:{months:60,dual:false},fr:{months:60,dual:true},es:{months:120,dual:false},de:{months:60,dual:true},uk:{months:60,dual:true},ca:{months:60,dual:true},kr:{months:60,dual:false},cn:{months:120,dual:false},mx:{months:60,dual:true},kz:{months:60,dual:false},ke:{months:84,dual:true}, /* 366: Кения — натурализация после 7 лет (Citizenship and Immigration Act 2011), двойное гражданство с 2010 (A) */ /* 358: Казахстан — 5 лет, двойного гражданства нет (Конституция ст. 10) */
  ar:{months:24,dual:true}, /* 374 */
  ae:{months:360,dual:false}, /* 384 */
- ph:{months:120,dual:false} /* 397 */,
- pe:{months:24,dual:true} /* 570 */};
+ ph:{months:120,dual:false}, /* 397 */
+ pe:{months:24,dual:true}, /* 570 */
+ ng:{months:180,dual:false} /* 569: A: натурализация — 15 лет; двойное — только у граждан по рождению */};
 if (typeof expansion95 !== 'undefined') {
   const months = {it:120,au:48,tr:60,za:60,th:60,no:96,in:132,id:60,eg:120,ma:60,pl:96};
   for (const [id, duration] of Object.entries(months)) {
