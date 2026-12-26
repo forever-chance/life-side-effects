@@ -34,7 +34,7 @@ const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok
 /* 360: kz готова; проверки 357 «страна не готова» — в режиме window.__pending360 (страна снова не готова, только под webdriver) */
 const K360 = !require('./lib/countries').PENDING.includes('kz'); /* 365: kz готова; другие заводимые страны (ke…) — не мешают */
 // 365: страны реестра после kz (следующие новые: ke…) — их тест не проверяет, но и ломаться на них не должен.
-const ALLNOKZ = require('./lib/countries').ALL.filter(cc => cc !== 'kz' && cc !== 'ke' && cc !== 'ar' && cc !== 'ae' && cc !== 'ph') /* 387: и ae; 399: и ph */ /* 372: ke в браузере — под __pendingCountries (§3 сравнивает с REF до ke) */;
+const ALLNOKZ = require('./lib/countries').ALL.filter(cc => cc !== 'kz' && cc !== 'ke' && cc !== 'ar' && cc !== 'ae' && cc !== 'ph' && cc !== 'pe') /* 387: и ae; 399: и ph; 579 по проверке: и pe (готова с 579, в браузере — под __pendingCountries) */ /* 372: ke в браузере — под __pendingCountries (§3 сравнивает с REF до ke) */;
 const regCtx = src => { const c = vm.createContext({ window: { __pending360: ['kz'] }, navigator: { webdriver: true } }); vm.runInContext((src || '') + ';this.R=typeof countryRegistry356!=="undefined"?countryRegistry356:null;', c); return c; };
 
 (async () => {
@@ -155,7 +155,7 @@ const regCtx = src => { const c = vm.createContext({ window: { __pending360: ['k
     async function page({ old = false, seed = 357, country = 'ru', age = '0', gender = 'f' } = {}) {
       const useOld = old || BASE;
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
-      await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; window.__pending360 = ['kz']; window.__health409Off = /* 400: сравнение с REF до 409 — прежний риск смерти (409 меняет его нарочно) */ window.__pendingCountries = ['ke', 'ar', 'ae', 'ph']; /* 360; 372: и ke */ }, INF);
+      await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; window.__pending360 = ['kz']; window.__health409Off = /* 400: сравнение с REF до 409 — прежний риск смерти (409 меняет его нарочно) */ window.__pendingCountries = ['ke', 'ar', 'ae', 'ph', 'pe']; /* 360; 372: и ke */ }, INF);
       await ctx.route('**/*', r => {
         const u = new URL(r.request().url());
         if (u.hostname !== 'game.local') return r.abort();

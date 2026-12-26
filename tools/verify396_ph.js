@@ -7,7 +7,7 @@
 // 1 — без браузера (vm): ph в known и meta, ready:false, нет в countriesOf() и ALL инструментов (JS и Python), группа tropic,
 // язык tl и native357.ph есть, но не действуют (нет country16.ph и lang16.tl), шаблон данных собран;
 // 2 — браузер: ph нет в выборе страны; жизни ru (с рождения), de (с 18), ae (с рождения) — MONTHS мес. в REF и в 396
-// (и с window.__pendingCountries = ['ph']) — JSON.stringify(s) побайтово (det27567).
+// (и с window.__pendingCountries = ['ph', 'pe']) — JSON.stringify(s) побайтово (det27567).
 'use strict';
 const fs = require('fs'), path = require('path'), cp = require('child_process'), vm = require('vm');
 const { chromium } = require('playwright');
@@ -53,15 +53,15 @@ const sh = (cmd, env = {}) => { try { return { ok: true, out: cp.execSync(cmd, {
     check(open399 ? ev("countryRegistry356.known.includes('ph')&&countryReady357('ph')===true&&countriesOf().includes('ph')&&!countryRegistry356.groups.pending.includes('ph')") === true : ev("countryRegistry356.known.includes('ph')&&countryRegistry356.meta.ph.ready===false&&countryReady357('ph')===false&&!countriesOf().includes('ph')&&countryRegistry356.groups.pending.includes('ph')") === true, open399 ? '1. ph в реестре и готова (399): в countriesOf()' : '1. ph в реестре, но не готова (ready:false): нет в countriesOf()');
     const m = ev("JSON.stringify(countryRegistry356.meta.ph)");
     check(ev("(()=>{const m=countryRegistry356.meta.ph;return m.lang==='tl'&&m.currency==='₱'&&m.region==='asia'&&m.nameStyle==='one'&&inGroup('ph','tropic')&&!inGroup('ph','jusSoli')&&!inGroup('ph','south')&&!inGroup('ph','americas')})()") === true, '1. meta ph: филиппинский, ₱, Азия, одна фамилия, tropic; без jus soli', m);
-    check(ev("countriesOf().length") === (open399 ? 30 : 29) && ev("countryRegistry356.known.length") === 30, '1. готовых стран ' + (open399 ? 30 : 29) + ', известных 30');
+    check((open399 ? ev("countriesOf().length") >= 30 : ev("countriesOf().length") === 29) && ev("countryRegistry356.known.length") >= 30 /* 579: известных и готовых — и больше (pe и следующие страны) */, '1. готовых стран ' + (open399 ? '30 и больше' : 29) + ', известных 30 и больше');
     /* 397: с Д1 (country16.ph и lang16.tl есть) язык действует — проверяется то, что есть в этой сборке */
     const d1 = ev("typeof country16.ph!=='undefined'");
     check(ev("langs357.tl&&langs357.tl.country==='ph'&&native357.ph&&native357.ph.alt==='en'") === true && (d1 ? ev("lang16.tl==='Филиппинский'&&country16.ph[0]==='tl'&&!!rule357('ph')&&langOn357('tl')===true") === true : ev("typeof country16.ph==='undefined'&&typeof lang16.tl==='undefined'&&rule357('ph')===null&&langOn357('tl')===false") === true), d1 ? '1. язык tl и native357.ph заведены и с Д1 397 действуют (country16.ph, lang16.tl)' : '1. язык tl и native357.ph заведены, но не действуют (нет country16.ph и lang16.tl — Д1)');
     if (!BASE) {
       const js = sh("node -e \"const C=require('./tools/lib/countries.js');console.log(JSON.stringify([C.ALL.includes('ph'),C.KNOWN.includes('ph'),C.ALL.length]))\"");
-      check(js.ok && js.out.trim() === (open399 ? '[true,true,30]' : '[false,true,29]'), open399 ? '1. tools/lib/countries.js: ph в KNOWN и в ALL (399)' : '1. tools/lib/countries.js: ph в KNOWN, не в ALL', js.out);
+      check(js.ok && (open399 ? /^\[true,true,3\d\]$/ : /^\[false,true,29\]$/).test(js.out.trim()) /* 579: и pe */, open399 ? '1. tools/lib/countries.js: ph в KNOWN и в ALL (399)' : '1. tools/lib/countries.js: ph в KNOWN, не в ALL', js.out);
       const py = sh("python3 -c \"import sys;sys.path.insert(0,'tools/lib');import countries as C;print('ph' in C.ALL,'ph' in C.PENDING,len(C.ALL))\"");
-      check(py.ok && py.out.trim() === (open399 ? 'True False 30' : 'False True 29'), open399 ? '1. tools/lib/countries.py: ph в ALL (399)' : '1. tools/lib/countries.py: ph в PENDING, не в ALL', py.out);
+      check(py.ok && (open399 ? /^True False 3\d$/ : /^False True 29$/).test(py.out.trim()) /* 579: после 399 открываются и другие страны (pe) */, open399 ? '1. tools/lib/countries.py: ph в ALL (399)' : '1. tools/lib/countries.py: ph в PENDING, не в ALL', py.out);
       let tpl = null; try { tpl = JSON.parse(local('docs/countries/ph/template.json')); } catch (e) {}
       check(tpl && tpl._meta && tpl._meta.cc === 'ph' && Object.keys(tpl.rows || {}).length >= 300, '1. template.json ph — скелет данных (строк ' + (tpl ? Object.keys(tpl.rows || {}).length : 0) + ')');
       const chk = sh('node tools/country_passport.js --check');
@@ -77,7 +77,7 @@ const sh = (cmd, env = {}) => { try { return { ok: true, out: cp.execSync(cmd, {
     async function page({ old = false, seed, country, age, gender, pend = false }) {
       const useOld = old || BASE;
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
-      await ctx.addInitScript(([inf, pend]) => { if (inf === 'off') window.__inf294Off = true; if (pend) window.__health409Off = /* 400: сравнение с REF до 409 — прежний риск смерти (409 меняет его нарочно) */ window.__pendingCountries = ['ph']; }, [INF, pend]);
+      await ctx.addInitScript(([inf, pend]) => { if (inf === 'off') window.__inf294Off = true; if (pend) window.__health409Off = /* 400: сравнение с REF до 409 — прежний риск смерти (409 меняет его нарочно) */ window.__pendingCountries = ['ph', 'pe']; }, [INF, pend]);
       await ctx.route('**/*', r => {
         const u = new URL(r.request().url());
         if (u.hostname !== 'game.local') return r.abort();
