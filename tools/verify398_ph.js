@@ -11,7 +11,7 @@
 // 2 — браузер, ph: жизнь с рождения в Маниле MONTHS мес. без ошибок и NaN, календарь праздников по городам,
 // имена людей — из пула ph; жизнь в Себу с 18 лет — Синулог приходит как событие города;
 // 4 — жизни других стран не изменились: ru с рождения, de с 18, ae с рождения — MONTHS мес. в REF и в 398 при
-// window.__pendingCountries = ['ph'], JSON.stringify(s) побайтово (det27567).
+// window.__pendingCountries = ['ph', 'pe'], JSON.stringify(s) побайтово (det27567).
 'use strict';
 const fs = require('fs'), path = require('path'), cp = require('child_process'), vm = require('vm');
 const { chromium } = require('playwright');
@@ -110,8 +110,9 @@ const MORT = JSON.parse(process.env.MORT398 || (/health409/.test(require('fs').r
       const no = (pass2.out.split('\n— нет')[1] || '').split('\n— ')[0].split('\n').slice(1).map(l => l.trim().split(/\s{2,}/)[0]).filter(Boolean);
       const left = no.filter(p => !LEFT.test(p));
       check(pass2.ok && !left.length, '1. паспорт CC=ph: «нет» — только культура Д3 и сознательные пропуски (' + no.length + ')', left);
+      const PHCARS = (/"ph":\[([^\]]*)\]/.exec(rd('expansion95.js') || '') || ['', ''])[1].split(',').map(x => x.trim().replace(/^"|"$/g, '')).filter(Boolean);
       const rs = (pass2.out.split('\n— решить')[1] || '').split('\n— ')[0].split('\n').slice(1).map(l => l.trim().split(/\s{2,}/)[0]).filter(Boolean);
-      check(!rs.some(p => /carNew2759/.test(p)) && (!process.env.LREF /* 541: «решить» растёт вместе с новыми страновыми таблицами (437, 490, 497, 501…): пропуск там разрешён паспортом */ || rs.every(p => /resid305\.(clinpsych|lawyer|schoolpsych)|residTitles305\.lawyer|speechtherapist/.test(p))), '1. паспорт CC=ph «решить»: остались только строки, которых нет по закону (' + rs.length + ')', rs);
+      check(!rs.some(p => /carNew2759/.test(p) && PHCARS.some(m => p.includes('"' + m + '"')) /* 579 по проверке: цена нужна моделям рынка ph — Kia Sportage и Toyota RAV4 в «решить» из-за соседей (570, 571, 573), на рынке Филиппин их нет */) && (!process.env.LREF /* 541: «решить» растёт вместе с новыми страновыми таблицами (437, 490, 497, 501…): пропуск там разрешён паспортом */ || rs.every(p => /resid305\.(clinpsych|lawyer|schoolpsych)|residTitles305\.lawyer|speechtherapist/.test(p))), '1. паспорт CC=ph «решить»: остались только строки, которых нет по закону (' + rs.length + ')', rs);
       const nw = sh('node tools/country_passport.js --check-new', { CC: 'ph' });
       const holes = nw.out.split('\n').filter(l => /^ДЫРА ph /.test(l)).map(l => l.replace(/^ДЫРА ph /, ''));
       check(!holes.filter(p => !LATER.test(p)).length && holes.length <= 6, '1. паспорт CC=ph --check-new: дыры только в каталогах культуры Д3 (' + holes.length + ')', holes);
@@ -127,7 +128,7 @@ const MORT = JSON.parse(process.env.MORT398 || (/health409/.test(require('fs').r
     async function page({ old = false, seed = 398, country = 'ph', age = '0', gender = 'f', all = true, mode = '', want = '' } = {}) {
       const useOld = old || BASE;
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
-      await ctx.addInitScript(([inf, all]) => { if (inf === 'off') window.__inf294Off = true; if (all) window.__countries357All = true; else window.__health409Off = /* 400: сравнение с REF до 409 — прежний риск смерти (409 меняет его нарочно) */ window.__pendingCountries = ['ph']; /* §4 — страна снова не готова */ }, [INF, all]);
+      await ctx.addInitScript(([inf, all]) => { if (inf === 'off') window.__inf294Off = true; if (all) window.__countries357All = true; else window.__health409Off = /* 400: сравнение с REF до 409 — прежний риск смерти (409 меняет его нарочно) */ window.__pendingCountries = ['ph', 'pe']; /* §4 — страна снова не готова */ }, [INF, all]);
       await ctx.route('**/*', r => {
         const u = new URL(r.request().url());
         if (u.hostname !== 'game.local') return r.abort();
