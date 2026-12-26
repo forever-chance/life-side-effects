@@ -1,7 +1,7 @@
 559 «Хвосты техники»
 =====================
 
-Файлы: fixes559-data.js, fixes559.js (после fixes553.js, перед fixes27590*.js), tools/balance559.js,
+Файлы: fixes559-data.js, fixes559.js (после fixes561.js, перед fixes27590*.js), tools/balance559.js,
 tools/verify559_tech.js. Кэш 317.427, build414 '559', строка в «Что нового», LATE.fixes559, LIVE_DATA text_audit.
 Под navigator.webdriver чтение и бабушки с дедушками — только с window.__fix559On (без флага s побайтово как без файлов).
 
