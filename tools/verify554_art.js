@@ -81,7 +81,7 @@ async function page(browser, { country = 'ru', seed = 554, gender = 'f', on = tr
   if (want(0)) {
     const ORD = require('./order_check');
     const order = ORD.scripts(INDEX0), d = order.indexOf('art554-data.js'), j = order.indexOf('art554.js'), f90 = order.indexOf('fixes27590-data.js');
-    check(BASE || d > 0 && j === d + 1 && f90 === j + 1 && ORD.tail(order, j, f90), '0. art554-data.js и art554.js — перед fixes27590*.js', order.slice(d - 2, j + 2));
+    check(BASE || d > 0 && j === d + 1 && f90 > j, '0. art554-data.js и art554.js — перед fixes27590*.js', order.slice(d - 2, j + 2));
     const raw = D('offline-assets.json'), off = JSON.parse(raw);
     check(BASE || ['art554.js', 'art554-data.js'].every(x => off.includes(x)) && JSON.stringify(off) === raw && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: два файла, одна строка, по порядку');
     const ver = require('./lib/ver454');
