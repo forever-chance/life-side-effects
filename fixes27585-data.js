@@ -79,7 +79,11 @@ const pat27585={
  ar:{priv:'ok',kid:true,c:'C'}, /* 374 */
  ae:{priv:'ok',kid:false,c:'C'}, /* 384 */
  ph:{priv:'ok',kid:true,c:'C'} /* 397 */,
- pe:{priv:'ok',kid:true,c:'C'} /* 570 */,
+ pe:{priv:'ok',kid:true,c:'C'}, /* 570 */
+ ng:{priv:'ok',kid:true,c:'C'}, /* 569: C */
+ jm:{priv:'ok',kid:true,c:'C'}, /* 572: C */
+ mn:{priv:'ok',kid:true,c:'C'} /* 573: C */,
+ nz:{priv:'consent',kid:true,c:'B'}, /* 571: копия au, C */
  sg:{priv:'ok',kid:true,c:'C'} /* 580 */
 };
 const T27585={

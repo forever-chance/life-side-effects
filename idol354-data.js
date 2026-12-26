@@ -25,7 +25,10 @@ const idol354Country={
  ar:{path:'no'}, /* 374 */
  ae:{path:'no'}, /* 384 */
  ph:{path:'later',batch:3,age:[12,18],deb:[15,22],agencies:['Бантаян Ent.','Ла-Луна Мьюзик']} /* 397 */,
- pe:{path:'no'} /* 570 */,
+ pe:{path:'no'}, /* 570 */
+ ng:{path:'no'}, /* 569: B */
+ jm:{path:'no'}, /* 572: B */
+ mn:{path:'no'}, /* 573: C */
  sg:{path:'no'} /* 580 */
 };
 // Группы называются по зерну. Настоящие названия групп не использовать.

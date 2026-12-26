@@ -50,6 +50,10 @@ const early452Country={
  pl:{age:15,work:false,c:'B'},kz:{age:15,work:false,c:'C'},ke:{age:15,work:true,c:'C'},ar:{age:15,work:false,c:'C'},
  ae:{age:15,work:false,c:'C'},ph:{age:16,work:false,c:'C'},
  pe:{age:16,work:true,c:'C'} /* 570 */,
+ ng:{"age":15,"work":true,"c":"C"} /* 569: C */,
+ jm:{"age":16,"work":true,"c":"C"} /* 572: C */,
+ mn:{"age":15,"work":true,"c":"C"} /* 573: C */,
+ nz:{age:16,work:true,c:'C'}, /* 571: копия au, C */
  sg:{age:16,work:false,c:'C'} /* 580: после O-level — политехникум или ITE */
 };
 const early452Def={age:16,work:false,c:'C'};

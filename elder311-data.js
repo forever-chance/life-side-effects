@@ -23,7 +23,11 @@ const elder311Country={
  ar:{multi:0,place:1,elder:0,c:'Н'}, /* 374 */
  ae:{multi:1,place:0,elder:1,c:'Н'}, /* 384 */
  ph:{multi:1,place:0,elder:0,c:'Н'} /* 397 */,
- pe:{multi:1,place:0,elder:0,c:'C'} /* 570 */,
+ pe:{multi:1,place:0,elder:0,c:'C'}, /* 570 */
+ ng:{multi:1,place:0,elder:1,c:'С'}, /* 569: C: домов ухода почти нет, старших берут к себе */
+ jm:{multi:1,place:1,elder:0,c:'С'}, /* 572: C: старших чаще берут к себе; дома ухода есть, но немного */
+ mn:{multi:1,place:0,elder:0,c:'С'} /* 573: C */,
+ nz:{multi:0,place:1,elder:0,c:'С'}, /* 571: копия au, C */
  sg:{multi:1,place:1,elder:0,c:'C'} /* 580: многие пожилые живут с детьми (закон о содержании родителей 1995), дома престарелых есть */
 };
 

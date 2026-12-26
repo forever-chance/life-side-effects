@@ -40,7 +40,11 @@ const emigr310Country={
  ar:{low:[.3,2,'Н'],en:[.1,'Н'],recog:{fee:.01,months:6,chance:.75,c:'Н',who:'признание диплома — Министерство образования (convalidación)'},reg:{months:6,fee:.02,chance:.7,c:'Н'}}, /* 374 */
  ae:{low:[.6,1,'С'],en:[.85,'С'],recog:{fee:.01,months:4,chance:.8,c:'Н',who:'признание диплома — Министерство высшего образования (сертификат эквивалентности)'},reg:{months:3,fee:.02,chance:.75,c:'Н'}}, /* 384 */
  ph:{low:[.5,1,'Н'],en:[.9,'С'],recog:{fee:.01,months:4,chance:.75,c:'Н',who:'признание диплома — Комиссия по высшему образованию (CHED)'},reg:{months:6,fee:.02,chance:.6,c:'Н'}} /* 397 */,
- pe:{low:[.5,1,'Н'],en:[.3,'С'],recog:{fee:.02,months:4,chance:.75,c:'Н',who:'признание диплома — SUNEDU'},reg:{months:4,fee:.02,chance:.7,c:'Н'}} /* 570 */,
+ pe:{low:[.5,1,'Н'],en:[.3,'С'],recog:{fee:.02,months:4,chance:.75,c:'Н',who:'признание диплома — SUNEDU'},reg:{months:4,fee:.02,chance:.7,c:'Н'}}, /* 570 */
+ ng:{"low":[0.5,1,"Н"],"en":[0.9,"С"],"recog":{"fee":0.02,"months":6,"chance":0.6,"c":"Н","who":"признание диплома — Национальная комиссия по университетам (NUC)"},"reg":{"months":6,"fee":0.03,"chance":0.5,"c":"Н"}}, /* 569: C */
+ jm:{"low":[0.5,1,"Н"],"en":[0.95,"С"],"recog":{"fee":0.02,"months":4,"chance":0.65,"c":"Н","who":"признание диплома — Университетский совет Ямайки (UCJ)"},"reg":{"months":4,"fee":0.03,"chance":0.6,"c":"Н"}}, /* 572: C */
+ mn:{"low": [0.5, 1, "С"], "en": [0.15, "С"], "recog": {"fee": 0.01, "months": 4, "chance": 0.8, "c": "С", "who": "признание дипломов — Минобразования"}, "reg": {"months": 6, "fee": 0.02, "chance": 0.7, "c": "С"}} /* 573: C */,
+ nz:{low:[.5,2,'С'],recog:{fee:.01,months:3,chance:.85,c:'С',who:'NZQA'},reg:{months:6,fee:.03,chance:.65,c:'С'}}, /* 571: по образцу au, C */
  sg:{low:[.4,1,'Н'],recog:{fee:.01,months:2,chance:.85,c:'Н',who:'признание диплома — по профессии (медицинский совет, юридическая коллегия)'},reg:{months:3,fee:.01,chance:.8,c:'Н'}} /* 580 */
 };
 const emigr310Cfg={

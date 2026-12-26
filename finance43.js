@@ -4,9 +4,14 @@ const financeBase43={save,monthlyFinance,monthlyBudget,payDebt,debtDue40,debtDet
 const mortgageRates43={nl:.045,rs:.06,ru:.095,us:.055,br:.09,jp:.025,fr:.04,es:.045,de:.04,uk:.05,ca:.045,kr:.04,cn:.04,mx:.085,kz:0.12 /* 358: Казахстан — рыночная ипотека 2021 (госпрограммы дешевле), С */,ke:0.13, /* 366: Кения — ипотека 12–14% (ЦБК 2021), С */
  ar:.09, /* 374 */
  ae:.045, /* 384 */
- ph:.08 /* 397 */,
- pe:.07 /* 570 */,
- sg:.035 /* 580 */};
+ ph:.08, /* 397 */
+ pe:.07, /* 570 */
+ ng:0.2, /* 569: C: ипотека почти не развита, ставки ≈ 18–25% (NHF — 6% немногим) */
+ jm:0.075, /* 572: C: ипотека банков ≈ 7–9%, у взносщиков NHT — льготные 1–5% */
+ mn:0.06, /* 573: B */
+ nz:.045, /* 571: ипотека 2021 — около 4,5% (C) */
+ sg:.035 /* 580 */
+};
 const extraNames43={transport:'Транспорт',medicine:'Медицина',clubs:'Клубы и секции',property:'Содержание дополнительного жилья'};
 function finance43(){return s.finance43??={version:1,serial:0,used:[],deposits:[],limits:{country:s.country,values:{transport:null,medicine:null,clubs:null,property:null}},extra:null};}
 function mortgageTotal43(d){return Math.max(0,d.balance)+Math.max(0,d.mortgage43?.interest||0);}

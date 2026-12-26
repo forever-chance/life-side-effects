@@ -1,0 +1,415 @@
+[
+ {
+  "code": "nz",
+  "note": "571: по памяти — настоящие вузы, названия по-русски; политехникумы Te Pūkenga (2020–2025) — по старым названиям, C",
+  "institutions": [
+   {
+    "game_name": "Оклендский университет · Окленд",
+    "city": "Окленд",
+    "kind": "national research university",
+    "public": true,
+    "fields": [
+     "science",
+     "computing",
+     "engineering",
+     "medicine",
+     "care",
+     "law",
+     "business",
+     "education",
+     "media",
+     "arts"
+    ],
+    "prestige": 5,
+    "selectivity": 4,
+    "tuition_local": "medium",
+    "foreigners": true,
+    "languages": "английский",
+    "programs": [
+     "медицина",
+     "право",
+     "инженерия",
+     "информатика",
+     "экономика",
+     "архитектура",
+     "психология",
+     "музыка",
+     "педагогика",
+     "сестринское дело"
+    ]
+   },
+   {
+    "game_name": "Оклендский технологический университет · Окленд",
+    "city": "Окленд",
+    "kind": "university of technology",
+    "public": true,
+    "fields": [
+     "engineering",
+     "business",
+     "computing",
+     "media",
+     "care",
+     "arts"
+    ],
+    "prestige": 3,
+    "selectivity": 3,
+    "tuition_local": "medium",
+    "foreigners": true,
+    "languages": "английский",
+    "programs": [
+     "инженерия",
+     "бухгалтерский учёт",
+     "информатика",
+     "журналистика",
+     "сестринское дело",
+     "дизайн",
+     "туризм"
+    ]
+   },
+   {
+    "game_name": "Юнитек · Окленд",
+    "city": "Окленд",
+    "kind": "polytechnic college",
+    "public": true,
+    "fields": [
+     "trade",
+     "engineering",
+     "computing",
+     "care",
+     "service",
+     "arts"
+    ],
+    "prestige": 2,
+    "selectivity": 2,
+    "tuition_local": "low",
+    "foreigners": true,
+    "languages": "английский",
+    "programs": [
+     "строительство",
+     "электромонтаж",
+     "информационные технологии",
+     "сестринское дело",
+     "архитектурные технологии",
+     "дизайн"
+    ]
+   },
+   {
+    "game_name": "Технологический институт Манукау · Окленд",
+    "city": "Окленд",
+    "kind": "polytechnic college",
+    "public": true,
+    "fields": [
+     "trade",
+     "engineering",
+     "care",
+     "service",
+     "business"
+    ],
+    "prestige": 2,
+    "selectivity": 2,
+    "tuition_local": "low",
+    "foreigners": true,
+    "languages": "английский",
+    "programs": [
+     "автомеханика",
+     "сантехника",
+     "кулинария",
+     "социальная работа",
+     "менеджмент"
+    ]
+   },
+   {
+    "game_name": "Университет Виктории в Веллингтоне · Веллингтон",
+    "city": "Веллингтон",
+    "kind": "national research university",
+    "public": true,
+    "fields": [
+     "law",
+     "science",
+     "arts",
+     "education",
+     "business",
+     "media",
+     "computing"
+    ],
+    "prestige": 5,
+    "selectivity": 4,
+    "tuition_local": "medium",
+    "foreigners": true,
+    "languages": "английский",
+    "programs": [
+     "право",
+     "архитектура",
+     "государственное управление",
+     "экономика",
+     "информатика",
+     "журналистика",
+     "педагогика",
+     "музыка"
+    ]
+   },
+   {
+    "game_name": "Университет Мэсси · Веллингтон",
+    "city": "Веллингтон",
+    "kind": "national university",
+    "public": true,
+    "fields": [
+     "science",
+     "business",
+     "education",
+     "care",
+     "arts",
+     "media",
+     "engineering"
+    ],
+    "prestige": 4,
+    "selectivity": 3,
+    "tuition_local": "medium",
+    "foreigners": true,
+    "languages": "английский",
+    "programs": [
+     "ветеринария",
+     "авиация",
+     "бизнес",
+     "сестринское дело",
+     "дизайн",
+     "агрономия",
+     "педагогика"
+    ]
+   },
+   {
+    "game_name": "ВелТек · Веллингтон",
+    "city": "Веллингтон",
+    "kind": "polytechnic college",
+    "public": true,
+    "fields": [
+     "trade",
+     "engineering",
+     "service",
+     "computing"
+    ],
+    "prestige": 2,
+    "selectivity": 2,
+    "tuition_local": "low",
+    "foreigners": true,
+    "languages": "английский",
+    "programs": [
+     "строительство",
+     "электромонтаж",
+     "кулинария",
+     "гостиничное дело",
+     "информационные технологии"
+    ]
+   },
+   {
+    "game_name": "Кентерберийский университет · Крайстчерч",
+    "city": "Крайстчерч",
+    "kind": "national research university",
+    "public": true,
+    "fields": [
+     "engineering",
+     "science",
+     "law",
+     "education",
+     "business",
+     "arts",
+     "computing"
+    ],
+    "prestige": 4,
+    "selectivity": 4,
+    "tuition_local": "medium",
+    "foreigners": true,
+    "languages": "английский",
+    "programs": [
+     "инженерия",
+     "право",
+     "лесное хозяйство",
+     "информатика",
+     "психология",
+     "педагогика",
+     "экономика"
+    ]
+   },
+   {
+    "game_name": "Университет Линкольна · Крайстчерч",
+    "city": "Крайстчерч",
+    "kind": "national university",
+    "public": true,
+    "fields": [
+     "science",
+     "business"
+    ],
+    "prestige": 3,
+    "selectivity": 3,
+    "tuition_local": "medium",
+    "foreigners": true,
+    "languages": "английский",
+    "programs": [
+     "агрономия",
+     "виноградарство",
+     "ландшафтная архитектура",
+     "экономика сельского хозяйства",
+     "экология"
+    ]
+   },
+   {
+    "game_name": "Ара · Крайстчерч",
+    "city": "Крайстчерч",
+    "kind": "polytechnic college",
+    "public": true,
+    "fields": [
+     "trade",
+     "engineering",
+     "care",
+     "service",
+     "arts"
+    ],
+    "prestige": 2,
+    "selectivity": 2,
+    "tuition_local": "low",
+    "foreigners": true,
+    "languages": "английский",
+    "programs": [
+     "строительство",
+     "сантехника",
+     "сестринское дело",
+     "кулинария",
+     "дизайн",
+     "автомеханика"
+    ]
+   },
+   {
+    "game_name": "Университет Вайкато · Гамильтон",
+    "city": "Гамильтон",
+    "kind": "national university",
+    "public": true,
+    "fields": [
+     "law",
+     "education",
+     "computing",
+     "science",
+     "business",
+     "arts"
+    ],
+    "prestige": 3,
+    "selectivity": 3,
+    "tuition_local": "medium",
+    "foreigners": true,
+    "languages": "английский",
+    "programs": [
+     "право",
+     "педагогика",
+     "информатика",
+     "науки о маори",
+     "экономика",
+     "экология"
+    ]
+   },
+   {
+    "game_name": "Винтек · Гамильтон",
+    "city": "Гамильтон",
+    "kind": "polytechnic college",
+    "public": true,
+    "fields": [
+     "trade",
+     "engineering",
+     "care",
+     "service",
+     "computing"
+    ],
+    "prestige": 2,
+    "selectivity": 2,
+    "tuition_local": "low",
+    "foreigners": true,
+    "languages": "английский",
+    "programs": [
+     "строительство",
+     "электромонтаж",
+     "сестринское дело",
+     "спорт",
+     "информационные технологии"
+    ]
+   },
+   {
+    "game_name": "Тои-Охомаи · Тауранга",
+    "city": "Тауранга",
+    "kind": "polytechnic college",
+    "public": true,
+    "fields": [
+     "trade",
+     "care",
+     "service",
+     "business",
+     "science"
+    ],
+    "prestige": 2,
+    "selectivity": 2,
+    "tuition_local": "low",
+    "foreigners": true,
+    "languages": "английский",
+    "programs": [
+     "строительство",
+     "сестринское дело",
+     "туризм",
+     "садоводство",
+     "менеджмент"
+    ]
+   },
+   {
+    "game_name": "Университет Отаго · Данидин",
+    "city": "Данидин",
+    "kind": "national research university",
+    "public": true,
+    "fields": [
+     "medicine",
+     "care",
+     "law",
+     "science",
+     "business",
+     "education",
+     "arts"
+    ],
+    "prestige": 5,
+    "selectivity": 4,
+    "tuition_local": "medium",
+    "foreigners": true,
+    "languages": "английский",
+    "programs": [
+     "медицина",
+     "стоматология",
+     "фармация",
+     "физиотерапия",
+     "право",
+     "психология",
+     "педагогика",
+     "экономика"
+    ]
+   },
+   {
+    "game_name": "Политехникум Отаго · Данидин",
+    "city": "Данидин",
+    "kind": "polytechnic college",
+    "public": true,
+    "fields": [
+     "trade",
+     "engineering",
+     "care",
+     "arts",
+     "service"
+    ],
+    "prestige": 2,
+    "selectivity": 2,
+    "tuition_local": "low",
+    "foreigners": true,
+    "languages": "английский",
+    "programs": [
+     "строительство",
+     "сестринское дело",
+     "дизайн",
+     "кулинария",
+     "инженерные технологии"
+    ]
+   }
+  ]
+ }
+]
