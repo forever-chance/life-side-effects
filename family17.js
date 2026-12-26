@@ -55,7 +55,8 @@ const familyNameCountries166={
  итальянское:'it',индийское:'in',китайское:'cn',ханьское:'cn',японское:'jp',русское:'ru',
  испанское:'es',мексиканское:'mx',индонезийское:'id',французское:'fr',франкоканадское:'fr',
  нидерландское:'nl',норвежское:'no',американское:'us',бразильское:'br',корейское:'kr',
- тайское:'th',английское:'uk',австралийское:'au',канадское:'ca',южноафриканское:'za'
+ тайское:'th',английское:'uk',австралийское:'au',канадское:'ca',южноафриканское:'za',
+ новозеландское:'nz' /* 571 */
 };
 const extendedFamilyNames167={
  румынское:['Ана Елена Иоана Андрея Ралука Симона','Андрей Михай Влад Штефан Раду Ионуц','Попеску Ионеску Думитреску Стан Стоика Драган Марин'],
@@ -184,7 +185,8 @@ const familyRates133={
  kz:{singleBirth:.18,separationPerThousand:15},ke:{singleBirth:.25,separationPerThousand:8}, /* 358: Казахстан — оценка (С) */
  ar:{singleBirth:.18,separationPerThousand:12}, /* 374 */
  ae:{singleBirth:.02,separationPerThousand:6}, /* 384 */
- ph:{singleBirth:.15,separationPerThousand:5} /* 397 */
+ ph:{singleBirth:.15,separationPerThousand:5} /* 397 */,
+ nz:{singleBirth:0.08,separationPerThousand:14} /* 571: копия au, C */
 };
 function singleParentStart131(unknown=false) {
  const parents=parents17();

@@ -46,7 +46,9 @@ const graduate322={
  no:{m:{vocational:12,bachelor:12,master:12,phd:12},work:'any',hours:80,fee:.015,wait:2,chance:.9,bridge:1,c:'B',name:'jobbsøker',
   src:'год на поиск работы после учёбы в Норвегии; работать пока ищете — можно'},
  pl:{m:{bachelor:9,master:9,phd:9},work:'any',hours:80,fee:.004,wait:3,chance:.9,bridge:1,c:'A' /* 349: UDSC — подтверждено */,name:'pobyt w celu poszukiwania pracy',
-  src:'9 месяцев на поиск работы; выпускникам очной учёбы в Польше разрешение на работу не нужно'}
+  src:'9 месяцев на поиск работы; выпускникам очной учёбы в Польше разрешение на работу не нужно'},
+ nz:{m:{bachelor:36,master:36,phd:36,vocational:12},voc:'field',maxAge:99,work:'any',hours:80,fee:.02,wait:2,chance:.9,bridge:1,c:'B',name:'Post Study Work Visa',
+  src:'после бакалавриата, магистратуры и PhD — до 3 лет, после диплома колледжа — короче; любой работодатель (по памяти)'} /* 571: B */
 };
 // Где отдельной визы выпускника нет: [уверенность, что вместо неё]. Вместе с graduate322 — все 25 стран.
 const graduate322None={

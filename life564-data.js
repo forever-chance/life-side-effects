@@ -49,8 +49,9 @@ const cfg564={
   ke:{y:0,re:0,k:0,c:'C',src:'пожизненное без права на досрочное'},
   ar:{y:35,re:2,k:.6,c:'B',src:'prisión perpetua: libertad condicional после 35 лет'},
   ae:{y:25,re:2,k:.6,c:'C',src:'пожизненное — 25 лет'},
-  ph:{y:30,re:3,k:.5,c:'B',src:'reclusion perpetua: parole после 30 лет'}
- },
+  ph:{y:30,re:3,k:.5,c:'B',src:'reclusion perpetua: parole после 30 лет'},
+ nz:{y:10,re:2,k:.6,c:'B',src:'пожизненное: не меньше 10 лет до права на УДО (Parole Board)'} /* 571: B */
+},
  rdef:{y:25,re:3,k:.5,c:'C',src:'по умолчанию'},
  // Жильё, которое теряется в первый месяц пожизненного срока (своё жильё остаётся вашим).
  house:['rent','host','parents'],

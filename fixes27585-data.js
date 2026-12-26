@@ -78,7 +78,8 @@ const pat27585={
  kz:{priv:'ok',kid:true,c:'C'},ke:{priv:'ok',kid:true,c:'C'}, /* 358: Казахстан — копия ru */
  ar:{priv:'ok',kid:true,c:'C'}, /* 374 */
  ae:{priv:'ok',kid:false,c:'C'}, /* 384 */
- ph:{priv:'ok',kid:true,c:'C'} /* 397 */
+ ph:{priv:'ok',kid:true,c:'C'} /* 397 */,
+ nz:{priv:'consent',kid:true,c:'B'} /* 571: копия au, C */
 };
 const T27585={
  // ---------- 4.1. Договорённость о верности ----------

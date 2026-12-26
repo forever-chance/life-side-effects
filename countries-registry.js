@@ -10,7 +10,7 @@ const countryRegistry356 = (function(){
     («не готова»: данные ещё заводятся). order — готовые страны (их перебирают выбор страны, случайная страна, переезды,
     поездки, вакансии за границей): countriesOf() без аргумента, countryReady357, liveCountries357. Пока у страны
     ready:false, её нет ни в одном выборе, а строки в таблицах (Д1, Д2) жизни 25 стран не меняют. */
- const known = ['nl','rs','ru','us','br','jp','fr','es','de','uk','ca','kr','cn','mx','it','au','tr','za','th','no','in','id','eg','ma','pl','kz','ke','ar','ae','ph'];
+ const known = ['nl','rs','ru','us','br','jp','fr','es','de','uk','ca','kr','cn','mx','it','au','tr','za','th','no','in','id','eg','ma','pl','kz','ke','ar','ae','ph','nz'];
  /* Свойства страны. lang — язык страны в игре (country16[cc][0]), currency — знак валюты (countries[cc].currency),
     region — регион поездок (travelRegions52), nameStyle — как устроено имя (cjk — фамилия впереди, two — две фамилии,
     arab-chain — имя отца и деда, gendered — фамилия по роду, one — одна фамилия), script — письменность (справочно,
@@ -64,7 +64,11 @@ const countryRegistry356 = (function(){
      по фамилии матери — только в справке). Жарко круглый год (tropic); гражданство по крови, не по месту рождения.
      Данные — Д1 397, Д2 398, Д3 399. 399 «Филиппины, Д3: культура и открытие»: данные готовы — ready снят, страна в выборе
      (туристическим направлением tourAbroad103 код ph не был). */
-  ph:{lang:'tl',currency:'₱',region:'asia',nameStyle:'one',script:'latn'}
+  ph:{lang:'tl',currency:'₱',region:'asia',nameStyle:'one',script:'latn'},
+  /* 571 «Новая Зеландия, К0 и Д1»: английский — язык страны (маори как отдельного языка в игре нет — решение по умолчанию);
+     фамилия одна для обоих полов; Южное полушарие (лето — декабрь–февраль), как Австралия — регион oceania. Гражданство
+     по рождению только у детей граждан и ПМЖ (с 2006) — не jusSoli. ready:false: данные Д1 571, Д2 и Д3 — позже. */
+  nz:{lang:'en',currency:'NZ$',region:'oceania',nameStyle:'one',script:'latn',ready:false}
  };
  /* 360: только для тестов (navigator.webdriver): window.__pending360 = ['kz'] — страна снова «не готова», как до 360, чтобы
     проверить, что данные Д2 не меняют жизни остальных стран (verify357, verify358, verify360 §4). В игре не действует.
@@ -80,7 +84,7 @@ const countryRegistry356 = (function(){
   eu:['nl','fr','de','es','it','pl','no'],        /* свободное передвижение ЕС/ЕЭЗ, как в игре (rights31 freeMovement95; visas86 — ETA Великобритании для европейцев) */
   schengen:['nl','fr','es','de','it','no','pl'],  /* Шенген: страховка поездки 284 */
   euro:['nl','fr','es','de','it','rs'],           /* евро в игре (inflation294Scenario.euro; Сербия — деньги игры в евро) */
-  south:['au','za','br','ar'],                         /* Южное полушарие: сезоны наоборот */
+  south:['au','za','br','ar','nz'],                         /* Южное полушарие: сезоны наоборот */
   tropic:['th','id','in','eg','ae','ph'],                   /* жарко круглый год: вкусы 275.22, встречи 277m */
   jusSoli:['us','ca','br','mx','ar'],                  /* гражданство по месту рождения (family17, migr332) */
   americas:['us','ca','br','mx','ar'],                 /* Америка: дорогая дорога из России и в Россию (travel52) */

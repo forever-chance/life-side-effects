@@ -35,7 +35,8 @@ const wed359Country={
  kz:{lead:5,fmt:'party',marry:.85,fun:.9,c:'C'},ke:{lead:8,fmt:'party',marry:.6,fun:1.3,c:'C'}, /* Казахстан (пока ready:false): той — большой праздник, сватовство быстро переходит в свадьбу */
  ar:{lead:12,fmt:'party',marry:.5,fun:.9,c:'C'}, /* 374 */
  ae:{lead:8,fmt:'party',marry:.95,fun:.8,c:'C'}, /* 384 */
- ph:{lead:8,fmt:'party',marry:.9,fun:1.2,c:'C'} /* 397 */
+ ph:{lead:8,fmt:'party',marry:.9,fun:1.2,c:'C'} /* 397 */,
+ nz:{lead:13,fmt:'dinner',marry:.65,fun:1.1,c:'C'} /* 571: копия au, C */
 };
 const wed359Def={lead:9,fmt:'dinner',marry:.7,fun:1,c:'C'};
 

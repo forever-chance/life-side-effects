@@ -104,5 +104,6 @@ const pensionWork2831={
  kz:{start:'age',work:'full',grow:true,c:'В'},ke:{start:'leave',work:'full',grow:false,c:'Н'}, /* 358: Казахстан — пенсия идёт и работающим (Соцкодекс 2023) */
  ar:{start:'leave',work:'full',grow:false,c:'С'}, /* 374 */
  ae:{start:'leave',work:'full',grow:false,c:'Н'}, /* 384 */
- ph:{start:'leave',work:'full',grow:false,c:'Н'} /* 397 */
+ ph:{start:'leave',work:'full',grow:false,c:'Н'} /* 397 */,
+ nz:{start:'age',work:'full',grow:false,c:'A'} /* 571: NZ Super платится и работающим, без проверки дохода (A) */
 };

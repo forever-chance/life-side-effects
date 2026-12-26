@@ -48,7 +48,8 @@ const early452Country={
  tr:{age:16,work:false,c:'C'},za:{age:15,work:true,c:'C'},th:{age:15,work:true,c:'C'},no:{age:16,work:true,c:'B'},
  in:{age:14,work:true,c:'C'},id:{age:15,work:true,c:'C'},eg:{age:15,work:true,c:'C'},ma:{age:15,work:true,c:'C'},
  pl:{age:15,work:false,c:'B'},kz:{age:15,work:false,c:'C'},ke:{age:15,work:true,c:'C'},ar:{age:15,work:false,c:'C'},
- ae:{age:15,work:false,c:'C'},ph:{age:16,work:false,c:'C'}
+ ae:{age:15,work:false,c:'C'},ph:{age:16,work:false,c:'C'},
+ nz:{age:16,work:true,c:'C'} /* 571: копия au, C */
 };
 const early452Def={age:16,work:false,c:'C'};
 const T452={
