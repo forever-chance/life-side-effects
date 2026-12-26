@@ -348,7 +348,7 @@ function month552() {
  }
  if (st.heat) heatIll552(st, t);
  if (st.strike && !away && s.job && inCity552() && public552() && once('strike')) {
-  if (remoteable552() && fin552(s.age) >= C552.win.age && !(s.pending || []).some(q => q?.type === 'city552')) s.pending.push({ type: 'city552', k: 'strike', key: strikeKey552(st), t });
+  if (remoteable552() && fin552(s.age) >= C552.win.age && !(s.pending || []).some(q => q?.type === 'city552') && (typeof win552ok574 !== 'function' || win552ok574('strike')) /* 574: окном не чаще раза в 3 года */) s.pending.push({ type: 'city552', k: 'strike', key: strikeKey552(st), t });
   else { const [ti, tx] = X552.win.strike.went; rec(fill552(ti, { C }), tx); }
  }
  if (st.outage && !away) {
@@ -357,7 +357,7 @@ function month552() {
   if (once('outage')) rec(fill552(R.outage[0], { C }), R.outage[1]);
  }
  if (st.flu) fluMonth552(z, st, t, rec);
- if (st.fest && !away && fin552(s.age) >= C552.win.age && !(s.pending || []).length && once('fest')) s.pending.push({ type: 'city552', k: 'fest', key: 'fest|' + st.city + '|' + st.fest.a, t });
+ if (st.fest && !away && fin552(s.age) >= C552.win.age && !(s.pending || []).length && once('fest') && (typeof win552ok574 !== 'function' || win552ok574('fest')) /* 574: окном не чаще раза в 5 лет */) s.pending.push({ type: 'city552', k: 'fest', key: 'fest|' + st.city + '|' + st.fest.a, t });
 }
 if (B552.autonomousMonth) autonomousMonth = function (...a) {
  const out = B552.autonomousMonth.apply(this, a);

@@ -1,0 +1,417 @@
+[
+ {
+  "code": "mn",
+  "institutions": [
+   {
+    "game_name": "Национальный университет «Хангай» · Улан-Батор",
+    "city": "Улан-Батор",
+    "kind": "national university, research",
+    "public": true,
+    "fields": [
+     "computing",
+     "science",
+     "law",
+     "business",
+     "media",
+     "education"
+    ],
+    "prestige": 5,
+    "selectivity": 5,
+    "tuition_local": "бесплатно на гранте; платное medium",
+    "foreigners": true,
+    "languages": "монгольский; английский (часть программ)",
+    "programs": [
+     "математика",
+     "физика",
+     "химия",
+     "биология",
+     "информатика",
+     "право",
+     "международные отношения",
+     "экономика",
+     "журналистика",
+     "монгольская филология",
+     "иностранные языки"
+    ]
+   },
+   {
+    "game_name": "Политехнический университет «Тэнгэр» · Улан-Батор",
+    "city": "Улан-Батор",
+    "kind": "technical university",
+    "public": true,
+    "fields": [
+     "engineering",
+     "computing",
+     "trade"
+    ],
+    "prestige": 4,
+    "selectivity": 4,
+    "tuition_local": "бесплатно на гранте; платное medium",
+    "foreigners": true,
+    "languages": "монгольский; английский (часть программ)",
+    "programs": [
+     "горное дело",
+     "геология",
+     "строительство",
+     "энергетика",
+     "машиностроение",
+     "информационные технологии",
+     "электроника"
+    ]
+   },
+   {
+    "game_name": "Медицинский университет «Эм» · Улан-Батор",
+    "city": "Улан-Батор",
+    "kind": "medical university",
+    "public": true,
+    "fields": [
+     "medicine",
+     "care",
+     "science"
+    ],
+    "prestige": 5,
+    "selectivity": 5,
+    "tuition_local": "бесплатно на гранте; платное high",
+    "foreigners": true,
+    "languages": "монгольский",
+    "programs": [
+     "лечебное дело",
+     "стоматология",
+     "фармация",
+     "сестринское дело",
+     "общественное здоровье",
+     "традиционная медицина"
+    ]
+   },
+   {
+    "game_name": "Педагогический университет «Сэлэнгэ» · Улан-Батор",
+    "city": "Улан-Батор",
+    "kind": "pedagogical university",
+    "public": true,
+    "fields": [
+     "education",
+     "science",
+     "arts",
+     "media"
+    ],
+    "prestige": 3,
+    "selectivity": 3,
+    "tuition_local": "бесплатно на гранте; платное low",
+    "foreigners": true,
+    "languages": "монгольский",
+    "programs": [
+     "начальное и дошкольное образование",
+     "учитель математики и физики",
+     "история",
+     "монгольская филология",
+     "иностранные языки",
+     "психология",
+     "физическая культура"
+    ]
+   },
+   {
+    "game_name": "Университет финансов и экономики «Алтан» · Улан-Батор",
+    "city": "Улан-Батор",
+    "kind": "business school",
+    "public": true,
+    "fields": [
+     "business",
+     "law",
+     "computing"
+    ],
+    "prestige": 4,
+    "selectivity": 4,
+    "tuition_local": "бесплатно на гранте; платное medium",
+    "foreigners": true,
+    "languages": "монгольский; английский (часть программ)",
+    "programs": [
+     "финансы",
+     "бухгалтерский учёт",
+     "менеджмент",
+     "маркетинг",
+     "экономика",
+     "бизнес-информатика"
+    ]
+   },
+   {
+    "game_name": "Сельскохозяйственный университет «Малчин» · Улан-Батор",
+    "city": "Улан-Батор",
+    "kind": "regional university",
+    "public": true,
+    "fields": [
+     "science",
+     "trade",
+     "business",
+     "care"
+    ],
+    "prestige": 3,
+    "selectivity": 3,
+    "tuition_local": "бесплатно на гранте; платное low",
+    "foreigners": true,
+    "languages": "монгольский",
+    "programs": [
+     "зоотехния",
+     "ветеринария",
+     "агрономия",
+     "пищевая технология",
+     "экология"
+    ]
+   },
+   {
+    "game_name": "Университет искусств и культуры «Морин хуур» · Улан-Батор",
+    "city": "Улан-Батор",
+    "kind": "arts academy",
+    "public": true,
+    "fields": [
+     "arts",
+     "media"
+    ],
+    "prestige": 4,
+    "selectivity": 4,
+    "tuition_local": "бесплатно на гранте; платное medium",
+    "foreigners": true,
+    "languages": "монгольский",
+    "programs": [
+     "актёрское мастерство",
+     "режиссура",
+     "музыкальное исполнительство",
+     "живопись",
+     "дизайн",
+     "кино и телевидение"
+    ]
+   },
+   {
+    "game_name": "Университет «Номин» · Улан-Батор",
+    "city": "Улан-Батор",
+    "kind": "private university",
+    "public": false,
+    "fields": [
+     "business",
+     "law",
+     "computing",
+     "media",
+     "education"
+    ],
+    "prestige": 2,
+    "selectivity": 2,
+    "tuition_local": "medium",
+    "foreigners": true,
+    "languages": "монгольский; английский (часть программ)",
+    "programs": [
+     "бизнес",
+     "право",
+     "информатика",
+     "журналистика",
+     "английский язык"
+    ]
+   },
+   {
+    "game_name": "Колледж «Наран» · Улан-Батор",
+    "city": "Улан-Батор",
+    "kind": "vocational college",
+    "public": true,
+    "fields": [
+     "trade",
+     "service",
+     "care"
+    ],
+    "prestige": 1,
+    "selectivity": 1,
+    "tuition_local": "бесплатно на госзаказе; платное low",
+    "foreigners": true,
+    "languages": "монгольский",
+    "programs": [
+     "сварка",
+     "электромонтаж",
+     "автомеханика",
+     "повар",
+     "гостиничное дело",
+     "парикмахер",
+     "сестринское дело"
+    ]
+   },
+   {
+    "game_name": "Колледж горного дела «Хүдэр» · Эрдэнэт",
+    "city": "Эрдэнэт",
+    "kind": "vocational college",
+    "public": true,
+    "fields": [
+     "trade",
+     "engineering"
+    ],
+    "prestige": 2,
+    "selectivity": 2,
+    "tuition_local": "бесплатно на госзаказе; платное low",
+    "foreigners": true,
+    "languages": "монгольский",
+    "programs": [
+     "горное дело",
+     "обогащение руды",
+     "электромонтаж",
+     "автомеханика"
+    ]
+   },
+   {
+    "game_name": "Институт технологий «Эрдэнэт» · Эрдэнэт",
+    "city": "Эрдэнэт",
+    "kind": "technical university",
+    "public": true,
+    "fields": [
+     "engineering",
+     "computing",
+     "business"
+    ],
+    "prestige": 3,
+    "selectivity": 3,
+    "tuition_local": "бесплатно на гранте; платное low",
+    "foreigners": true,
+    "languages": "монгольский",
+    "programs": [
+     "горное дело",
+     "металлургия",
+     "информационные технологии",
+     "экономика"
+    ]
+   },
+   {
+    "game_name": "Университет «Дархан» · Дархан",
+    "city": "Дархан",
+    "kind": "regional university",
+    "public": true,
+    "fields": [
+     "education",
+     "science",
+     "business",
+     "engineering",
+     "care"
+    ],
+    "prestige": 2,
+    "selectivity": 2,
+    "tuition_local": "бесплатно на гранте; платное low",
+    "foreigners": true,
+    "languages": "монгольский",
+    "programs": [
+     "педагогика",
+     "агрономия",
+     "экономика",
+     "строительство",
+     "сестринское дело"
+    ]
+   },
+   {
+    "game_name": "Колледж «Хараа» · Дархан",
+    "city": "Дархан",
+    "kind": "vocational college",
+    "public": true,
+    "fields": [
+     "trade",
+     "service"
+    ],
+    "prestige": 1,
+    "selectivity": 1,
+    "tuition_local": "бесплатно на госзаказе; платное low",
+    "foreigners": true,
+    "languages": "монгольский",
+    "programs": [
+     "сварка",
+     "столяр",
+     "повар",
+     "швея",
+     "тракторист"
+    ]
+   },
+   {
+    "game_name": "Университет «Керулен» · Чойбалсан",
+    "city": "Чойбалсан",
+    "kind": "regional university",
+    "public": true,
+    "fields": [
+     "education",
+     "business",
+     "science",
+     "care"
+    ],
+    "prestige": 2,
+    "selectivity": 2,
+    "tuition_local": "бесплатно на гранте; платное low",
+    "foreigners": true,
+    "languages": "монгольский",
+    "programs": [
+     "педагогика",
+     "экономика",
+     "ветеринария",
+     "сестринское дело"
+    ]
+   },
+   {
+    "game_name": "Университет «Алтай» · Ховд",
+    "city": "Ховд",
+    "kind": "regional university",
+    "public": true,
+    "fields": [
+     "education",
+     "science",
+     "business",
+     "law",
+     "care"
+    ],
+    "prestige": 2,
+    "selectivity": 2,
+    "tuition_local": "бесплатно на гранте; платное low",
+    "foreigners": true,
+    "languages": "монгольский",
+    "programs": [
+     "педагогика",
+     "экономика",
+     "право",
+     "биология",
+     "сестринское дело"
+    ]
+   },
+   {
+    "game_name": "Колледж «Баян-Улгий» · Улгий",
+    "city": "Улгий",
+    "kind": "vocational college",
+    "public": true,
+    "fields": [
+     "trade",
+     "service",
+     "education"
+    ],
+    "prestige": 1,
+    "selectivity": 1,
+    "tuition_local": "бесплатно на госзаказе; платное low",
+    "foreigners": true,
+    "languages": "монгольский, казахский",
+    "programs": [
+     "педагог начальных классов",
+     "повар",
+     "швея",
+     "автомеханика"
+    ]
+   },
+   {
+    "game_name": "Технический колледж «Гоби» · Даланзадгад",
+    "city": "Даланзадгад",
+    "kind": "vocational college",
+    "public": true,
+    "fields": [
+     "trade",
+     "engineering",
+     "service"
+    ],
+    "prestige": 1,
+    "selectivity": 1,
+    "tuition_local": "бесплатно на госзаказе; платное low",
+    "foreigners": true,
+    "languages": "монгольский",
+    "programs": [
+     "горное дело",
+     "вождение тяжёлой техники",
+     "электромонтаж",
+     "гостиничное дело"
+    ]
+   }
+  ]
+ }
+]

@@ -19,7 +19,11 @@ const countryRights31={
  ar:{hours:20,auth:true,leave:2,notice:3,departure:2,reentry:6,note:'Подработка — с разрешения миграционной службы; больше 20 ч в неделю с учёбой не совместить'/* 415 */}, /* 374 */
  ae:{hours:15,auth:true,leave:2,notice:3,departure:1,reentry:6,note:'Подработка студенту — с разрешения вуза и министерства труда; больше 15 ч в неделю нельзя'/* 415 */}, /* 384 */
  ph:{hours:0,auth:true,leave:2,notice:1,departure:1,reentry:6,note:'Учебная виза (9F) работать не даёт: подработка — только с особым разрешением иммиграционного бюро'} /* 397 */,
- pe:{hours:20,auth:true,leave:2,notice:3,departure:2,reentry:6,note:'Подработка студенту — с разрешения миграционной службы (Migraciones); больше 20 ч в неделю с учёбой не совместить'} /* 570 */
+ pe:{hours:20,auth:true,leave:2,notice:3,departure:2,reentry:6,note:'Подработка студенту — с разрешения миграционной службы (Migraciones); больше 20 ч в неделю с учёбой не совместить'}, /* 570 */
+ ng:{hours:0,auth:true,leave:2,notice:3,departure:2,reentry:6,note:'Иностранному студенту работать нельзя без отдельного разрешения'}, /* 569: C: копия ke */
+ jm:{hours:0,auth:true,leave:2,notice:3,departure:2,reentry:6,note:'Иностранному студенту работать нельзя без отдельного разрешения Министерства труда'}, /* 572: C */
+ mn:{"hours": 0, "auth": true, "leave": 2, "notice": 3, "departure": 2, "reentry": 6, "note": "Иностранному студенту работа — только с разрешением на работу (квота для иностранцев)"} /* 573: C */,
+ nz:{hours:20,below:10,auth:false,leave:2,notice:3,departure:2,reentry:12,note:'Учебный статус: лимит семестра; без самозанятости'} /* 571: копия uk, C */
 };
 const rightsBase31={jobDetailData20,mobilityView16,finishTask,monthlyFinance,makeVacancies16,startJob16,pauseStudy16,endStudy16};
 // Simplified gameplay rules; hour caps and review periods are balancing parameters.

@@ -49,6 +49,12 @@ function retireAge283(cc,year,gender){
  return gender==='f'?a[2]:a[1];
 }
 const bySex283=v=>Array.isArray(v)?(s?.gender==='f'?v[1]:v[0]):v;
+/* 571 по проверке: порог лет жительства, который закон меняет по году, — need:{y65:[[год, лет], …]}: по году, когда герою
+   исполняется 65 (NZ Super: 10 лет, с июля 2024 — на год больше каждый год, 20 лет — у тех, кому 65 с 2033). Число — как было. */
+function needRes283(v){
+ if(!v||typeof v!=='object'||!Array.isArray(v.y65))return v||0;
+ const Y=(s?.year||0)-(s?.age||0)+65;let n=v.y65[0][1];for(const st of v.y65)if(st[0]<=Y)n=st[1];return n;
+}
 // Возраст героя в месяцах (день рождения — в месяц s.birthMonth, как rollYear).
 function heroAgeM283(){return (s.age||0)*12+((s.clock.month-(s.birthMonth??0)+12)%12);}
 function heroRetire283(){return retireAge283(s.country,s.year,s.gender);}
@@ -135,7 +141,7 @@ function floor283(st,cc){
  if(m.by==='all'&&!m.mt&&cc===s.country&&!resident283())return 0; /* 275.44: «всем» — после года жизни в стране */
  const W=wage283(cc)/12;let k=1;
  if(m.by==='work'){const y=stazhM283(st,cc)/12;if(y<bySex283(m.need||0))return 0;if(m.scale&&m.full)k=Math.min(1,y/m.full);}
- else if(m.by==='res'){const y=fin283(st.res[cc])/12;if(y<(m.need||0))return 0;if(m.scale&&m.full)k=Math.min(1,y/m.full);}
+ else if(m.by==='res'){const y=fin283(st.res[cc])/12;if(y<needRes283(m.need))return 0; /* 571 по проверке: шаги по году */if(m.scale&&m.full)k=Math.min(1,y/m.full);}
  return m.v*W*k;
 }
 // Пенсия в месяц в валюте страны, где живёте. o.cut — досрочно (доля навсегда), o.early — раньше нормального

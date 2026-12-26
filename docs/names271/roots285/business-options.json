@@ -2199,6 +2199,204 @@
   {
    "id": "shop:grocery",
    "name": "Продуктовый магазин"
+  },
+  {
+   "id": "BZ250",
+   "name": "Севичерия",
+   "kind": "food253"
+  },
+  {
+   "id": "BZ251",
+   "name": "Пикантерия",
+   "kind": "food253"
+  },
+  {
+   "id": "BZ252",
+   "name": "Чифа",
+   "kind": "food253"
+  },
+  {
+   "id": "BZ253",
+   "name": "Гостевой дом в колониальном особняке",
+   "kind": "lodging253"
+  },
+  {
+   "id": "BZ254",
+   "name": "Мастерская ткачества",
+   "kind": "craft253"
+  },
+  {
+   "id": "BZ255",
+   "name": "Кинотеатр",
+   "kind": "culture253"
+  }
+ ],
+ "ng": [
+  {
+   "id": "studio:photo",
+   "name": "Фотостудия"
+  },
+  {
+   "id": "studio:design",
+   "name": "Студия дизайна"
+  },
+  {
+   "id": "studio:publishing",
+   "name": "Малое издательство"
+  },
+  {
+   "id": "services:hair",
+   "name": "Парикмахерская"
+  },
+  {
+   "id": "services:grooming",
+   "name": "Салон груминга"
+  },
+  {
+   "id": "services:repair",
+   "name": "Ремонтная мастерская"
+  },
+  {
+   "id": "services:school196",
+   "name": "Профессиональная школа"
+  },
+  {
+   "id": "shop:books",
+   "name": "Книжный магазин"
+  },
+  {
+   "id": "shop:flowers",
+   "name": "Цветочная лавка"
+  },
+  {
+   "id": "shop:grocery",
+   "name": "Продуктовый магазин"
+  }
+ ],
+ "jm": [
+  {
+   "id": "studio:photo",
+   "name": "Фотостудия"
+  },
+  {
+   "id": "studio:design",
+   "name": "Студия дизайна"
+  },
+  {
+   "id": "studio:publishing",
+   "name": "Малое издательство"
+  },
+  {
+   "id": "services:hair",
+   "name": "Парикмахерская"
+  },
+  {
+   "id": "services:grooming",
+   "name": "Салон груминга"
+  },
+  {
+   "id": "services:repair",
+   "name": "Ремонтная мастерская"
+  },
+  {
+   "id": "services:school196",
+   "name": "Профессиональная школа"
+  },
+  {
+   "id": "shop:books",
+   "name": "Книжный магазин"
+  },
+  {
+   "id": "shop:flowers",
+   "name": "Цветочная лавка"
+  },
+  {
+   "id": "shop:grocery",
+   "name": "Продуктовый магазин"
+  }
+ ],
+ "mn": [
+  {
+   "id": "studio:photo",
+   "name": "Фотостудия"
+  },
+  {
+   "id": "studio:design",
+   "name": "Студия дизайна"
+  },
+  {
+   "id": "studio:publishing",
+   "name": "Малое издательство"
+  },
+  {
+   "id": "services:hair",
+   "name": "Парикмахерская"
+  },
+  {
+   "id": "services:grooming",
+   "name": "Салон груминга"
+  },
+  {
+   "id": "services:repair",
+   "name": "Ремонтная мастерская"
+  },
+  {
+   "id": "services:school196",
+   "name": "Профессиональная школа"
+  },
+  {
+   "id": "shop:books",
+   "name": "Книжный магазин"
+  },
+  {
+   "id": "shop:flowers",
+   "name": "Цветочная лавка"
+  },
+  {
+   "id": "shop:grocery",
+   "name": "Продуктовый магазин"
+  }
+ ],
+ "nz": [
+  {
+   "id": "studio:photo",
+   "name": "Фотостудия"
+  },
+  {
+   "id": "studio:design",
+   "name": "Студия дизайна"
+  },
+  {
+   "id": "studio:publishing",
+   "name": "Малое издательство"
+  },
+  {
+   "id": "services:hair",
+   "name": "Парикмахерская"
+  },
+  {
+   "id": "services:grooming",
+   "name": "Салон груминга"
+  },
+  {
+   "id": "services:repair",
+   "name": "Ремонтная мастерская"
+  },
+  {
+   "id": "services:school196",
+   "name": "Профессиональная школа"
+  },
+  {
+   "id": "shop:books",
+   "name": "Книжный магазин"
+  },
+  {
+   "id": "shop:flowers",
+   "name": "Цветочная лавка"
+  },
+  {
+   "id": "shop:grocery",
+   "name": "Продуктовый магазин"
   }
  ]
 }

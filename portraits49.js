@@ -10,6 +10,10 @@ function originProfiles49(origins){return (origins||[]).flatMap(origin=>{const t
 const portraitPreferences96 = {
  'итальянское': {style:'varied',tones:['light','medium'],hair:['dark','brown']},
  'австралийское': {},
+ 'новозеландское': {}, /* 571 */
+ 'маори': {tones:['medium','deep'],hair:['dark']}, /* 571 */
+ 'самоанское': {tones:['medium','deep'],hair:['dark']}, /* 571 */
+ 'тонганское': {tones:['medium','deep'],hair:['dark']}, /* 571 */
  'турецкое': {style:'varied',tones:['light','medium'],hair:['dark','brown']},
  'южноафриканское': {tones:['medium','deep']},
  'тайское': {style:'east-asian',tones:['medium'],hair:['dark']},

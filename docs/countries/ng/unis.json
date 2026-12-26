@@ -197,8 +197,7 @@
 "law",
 "education",
 "arts",
-"engineering",
-"agriculture"
+"engineering"
 ],
 "prestige": 5,
 "selectivity": 5,
@@ -249,8 +248,7 @@
 "law",
 "engineering",
 "education",
-"arts",
-"agriculture"
+"arts"
 ],
 "prestige": 4,
 "selectivity": 4,
@@ -274,8 +272,7 @@
 "fields": [
 "science",
 "engineering",
-"computing",
-"agriculture"
+"computing"
 ],
 "prestige": 2,
 "selectivity": 2,
@@ -342,8 +339,7 @@
 "fields": [
 "engineering",
 "science",
-"law",
-"agriculture"
+"law"
 ],
 "prestige": 2,
 "selectivity": 2,

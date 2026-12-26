@@ -144,7 +144,9 @@ function rentExtra344(cc) { return on344() && money344Country[cc]?.rent && credi
 function pp344(x) { return (Math.round(x * 1000) / 10).toLocaleString('ru-RU') + ' п. п.'; }
 
 // Потребительский кредит: та же таблица ставок, что bankMenu, плюс надбавка за историю.
-const bankRates344 = { nl: .09, rs: .14, ru: .18, us: .16, br: .2, jp: .08, fr: .08, es: .1, de: .07, uk: .11, ca: .1, kr: .09, cn: .1, mx: .19 };
+const bankRates344 = { nl: .09, rs: .14, ru: .18, us: .16, br: .2, jp: .08, fr: .08, es: .1, de: .07, uk: .11, ca: .1, kr: .09, cn: .1, mx: .19,
+ nz:.11 /* 571: копия uk, C */
+};
 if (B344.bankMenu) bankMenu = function (...a) {
  if (!on344() || !s) return B344.bankMenu.apply(this, a);
  const lv = credit344(s.country).level, add = bankAdd344(s.country), rate = (typeof loanRate349 === 'function' ? loanRate349(s.country, 'cons') : (bankRates344[s.country] ?? .12)) + add; // 349: ставка по стране и году

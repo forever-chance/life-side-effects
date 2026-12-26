@@ -10,7 +10,10 @@
  'use strict';
  if (typeof window === 'undefined' || window.__q27590 || typeof resolvePending !== 'function') return;
  window.__q27590 = 1;
- var base = resolvePending, depth = 0;
+ var base = resolvePending, depth = 0, shown = 0;
+ // 574: окно, которое за этот вызов показалось (show), — известное: его закрыли сразу (стенд, тест отвечают в том же
+ // синхронном куске), а не «не открыли». Такое окно не снимается — оно придёт снова (так терялось «Ребёнок принёс животное»).
+ if (typeof show === 'function') { var showBase = show; show = function () { shown++; return showBase.apply(this, arguments); }; }
  function modalOpen() { try { var d = document.getElementById('modal'); return !!(d && d.open); } catch (e) { return true; } }
  function later(f) { if (typeof queueMicrotask === 'function') queueMicrotask(f); else Promise.resolve().then(f); }
  function held(q) {
@@ -33,14 +36,14 @@
   } catch (e) { console.error(e); }
  }
  resolvePending = function () {
-  var q = null, open0 = true, t0 = null;
+  var q = null, open0 = true, t0 = null, sh0 = shown;
   try { q = typeof s !== 'undefined' && s && Array.isArray(s.pending) ? s.pending[0] || null : null; open0 = modalOpen(); t0 = s && s.clock ? s.clock.ticks : null; } catch (e) { q = null; }
   depth++;
   try { return base.apply(this, arguments); }
   finally {
    depth--;
    // Только внешний вызов: вложенные (окно сняло устаревшее и позвало следующее) проверяет он же.
-   if (!depth && q && !open0) later(function () { drop(q, t0); });
+   if (!depth && q && !open0 && shown === sh0) later(function () { drop(q, t0); });
   }
  };
 })();

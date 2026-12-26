@@ -17,8 +17,13 @@ const toCountry27536={nl:'в Нидерланды',rs:'в Сербию',ru:'в �
  kz:'в Казахстан',ke:'в Кению',
  ar:'в Аргентину', /* 374 */
  ae:'в ОАЭ', /* 384 */
- ph:'на Филиппины' /* 397 */,
- pe:'в Перу' /* 570 */};
+ ph:'на Филиппины', /* 397 */
+ pe:'в Перу', /* 570 */
+ ng:'в Нигерию', /* 569: A */
+ jm:'на Ямайку', /* 572: A */
+ mn:'в Монголию', /* 573: A */
+ nz:'в Новую Зеландию' /* 571 */
+};
 function inCountry27536(cc){return (typeof where27519!=='undefined'&&where27519[cc]?.[1])||'в '+(countries[cc]?.name||cc);}
 function intoCountry27536(cc){return toCountry27536[cc]||'в '+(countries[cc]?.name||cc);}
 const $=s=>document.querySelector(s), KEY='life-side-effects-v1';
