@@ -1641,3 +1641,10 @@ yearPhrases277.push([/^Победа на выборах · /,()=>'Вас изб�
 pendingClass277.pol540='answer';
 Object.assign(windowCooldown277,{pol540:0});
 freqTable277.pol540={tempo:true,quiet:true};
+/* 551 «Служба II» (army551.js, окно — army551-win.js, тег «Служба»): сцены главы службы — «Учебка и присяга»,
+   «Распределение», «Сослуживцы», «Наряд», «Увольнительная», «Первое звание», «После срочной службы», увлечения после службы —
+   источник army551, ответ; письма и звонки из дома, «Поздравили издалека · Имя» — army551s, зарисовка; ключ — весь
+   заголовок (cfg478.key), без «раз в полгода». Окно army551 — ответ. */
+recordRules277.unshift(['answer',{fn:'army551'}],['sketch',{fn:'army551s'}]);
+pendingClass277.army551='answer';
+Object.assign(windowCooldown277,{army551:0});
