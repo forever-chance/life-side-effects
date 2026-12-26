@@ -190,7 +190,7 @@ const diff578 = (A, B) => { const a = JSON.parse(A), b = JSON.parse(B), out = []
       });
       if (r.error) note('ошибка: ' + r.error);
       check(r.poor && r.poor.bal >= r.poor.b0 - 1 && r.poor.plan == null, '2. денег меньше запаса — не взыскивают', r.poor);
-      check(r.part && r.part.plan === 'completed' && r.part.bal1 > 0 && r.part.bal1 < r.part.b0, '2. свободно меньше счёта — взыщут часть, остаток остаётся', r.part);
+      check(r.part && r.part.plan === 'active' && r.part.rem > 0 && r.part.rem < r.part.b0 && r.part.bal2 > 0 && Math.abs(r.part.b0 - r.part.rem - r.part.bal2) <= 1, '2. свободно меньше счёта — взыщут часть, остаток остаётся', r.part);
       check(r.manual && r.manual.plan == null && r.manual.bal > 0, '2. ручные лимиты платежей — кредитор не взыскивает сам', r.manual);
       check(r.fresh && r.fresh.plan == null, '2. новая просрочка меньше трёх месяцев назад — срок сдвигается', r.fresh);
       check(r.review && r.review.c578 && r.review.prev === 1 && r.review.bal === 0, '2. график на «пересмотре» тоже взыскивают', r.review);
