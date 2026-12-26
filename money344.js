@@ -145,7 +145,8 @@ function pp344(x) { return (Math.round(x * 1000) / 10).toLocaleString('ru-RU') +
 
 // Потребительский кредит: та же таблица ставок, что bankMenu, плюс надбавка за историю.
 const bankRates344 = { nl: .09, rs: .14, ru: .18, us: .16, br: .2, jp: .08, fr: .08, es: .1, de: .07, uk: .11, ca: .1, kr: .09, cn: .1, mx: .19,
- nz:.11 /* 571: копия uk, C */
+ nz:.11, /* 571: копия uk, C */
+ se:.11 /* 586:nz */
 };
 if (B344.bankMenu) bankMenu = function (...a) {
  if (!on344() || !s) return B344.bankMenu.apply(this, a);

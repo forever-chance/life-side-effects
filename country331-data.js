@@ -128,7 +128,12 @@ const country331={
  nz:{c:'B',src:'571: Holidays Act — 4 недели отпуска, неделя 40 ч; землетрясения (Крайстчерч 2011, Кайкоура 2016), наводнения и циклоны (2023), страховка от стихий — государственная (Natural Hazards Commission, бывш. EQC); призыва нет с 1972; больше половины — без религии (перепись 2023); по памяти',
   work:{h:40,ot:.4,vac:20,hop:1.2},fam:{kids:30,press:.2,div:.1},ax:{faith:-.45,roles:-.25,eco:.35},
   draft:0,who:'m',how:'призыва нет с 1972 года',
-  risk:{fire:1,flood:4,quake:6,storm:3,wild:.5},ins:[.9,.6],cat:[.9,.7]} /* 571: B/C */
+  risk:{fire:1,flood:4,quake:6,storm:3,wild:.5},ins:[.9,.6],cat:[.9,.7]}, /* 571: B/C */
+
+ se:{c:'A',src:'SSB, Norsk Naturskadepool',
+  work:{h:37,ot:.1,vac:25,hop:1},fam:{kids:30.2,press:.1,div:.05},ax:{faith:-.5,roles:-.6,eco:.5},
+  draft:12,who:'all',how:'с 2015 года призывают и женщин; служат по отбору',
+  risk:{fire:1,flood:.5,quake:0,storm:.6,wild:.02},ins:[.95,.8],cat:[.95,.95]} /* 586:no */
 };
 
 // Числа бедствий и влияния норм.

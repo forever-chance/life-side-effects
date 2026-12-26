@@ -45,7 +45,8 @@ const career337Country={
  ng:{"cl":"few","read":0.9,"kid":0.7,"cut":0.1,"ret":0,"acc":0,"conv":0,"back":0.3,"c":"C","src":"с детьми помогает родня и house help — перерывы короткие"}, /* 569: C */
  jm:{"cl":"few","read":0.8,"kid":0.6,"cut":0.1,"ret":0,"acc":0,"conv":0,"back":0.3,"c":"C","src":"с детьми помогает бабушка — перерывы короткие"}, /* 572: C */
  mn:{"cl": "long", "read": 0.95, "kid": 0.9, "cut": 0.15, "ret": 0, "acc": 0, "conv": 0, "back": 0.5, "c": "C", "src": "отпуск по уходу до 3 лет с пособием из соцстраха"} /* 573: C */,
- nz:{cl:'anglo',read:.95,kid:1,cut:.18,ret:'corp',acc:.35,conv:.6,back:.25,c:'C',src:'по образцу Австралии (C)'} /* 571: по образцу au, C */
+ nz:{cl:'anglo',read:.95,kid:1,cut:.18,ret:'corp',acc:.35,conv:.6,back:.25,c:'C',src:'по образцу Австралии (C)'}, /* 571: по образцу au, C */
+ se:{cl:'nordic',read:.75,kid:.7,cut:.12,ret:'state',acc:.5,conv:.55,back:.15,c:'B',src:'скандинавы 21–27%; прошлую безработицу не наказывают (Eriksson & Rooth, Швеция); NAV'} /* 586:no */
 };
 
 const career337Cfg={

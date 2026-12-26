@@ -117,7 +117,8 @@ const parentLaw27519={
  jm:{surr:{mf:[[2000,'none']],f:[[2000,'none']]},adopt:{m:[[Y27519,true]],f:[[Y27519,true]]},donor:{f:[[2000,true]]}}, /* 572: C: закона о суррогатном материнстве нет (в игре — нет); усыновление одному — можно; донорские клетки в клиниках Кингстона есть */
  mn:{surr:{mf:[[1990,'none']],f:[[1990,'none']]},adopt:{m:[[Y27519,true]],f:[[Y27519,true]]},donor:{f:[[2011,true]]}} /* 573: C */,
  nz:{order:true,surr:{mf:[[2004,'altruistic']],mm:[[2004,'altruistic']],m:[[2004,'altruistic']]},adopt:{pair:[[2013,true]],m:[[Y27519,true]],f:[[Y27519,true]]},
-  donor:{f:[[1995,true]],ff:[[2005,true]]},co:[[2013,'joint']]} /* 571: HART Act 2004 — только альтруистическое суррогатное материнство; усыновление парами одного пола — с 2013 (A/B) */
+  donor:{f:[[1995,true]],ff:[[2005,true]]},co:[[2013,'joint']]}, /* 571: HART Act 2004 — только альтруистическое суррогатное материнство; усыновление парами одного пола — с 2013 (A/B) */
+ se:{adopt:{pair:[[2009,true]],m:[[Y27519,true]],f:[[Y27519,true]]},donor:{f:[[2020,true]],ff:[[2009,true]]},co:[[2002,'adopt'],[2009,'joint']]} /* 586:no */
 };
 // Страна без строки — самый строгий вариант: только усыновление парой мужчины и женщины.
 function step27519(list,year,def){let v=def;for(const [y,x] of list||[])if(year>=y)v=x;return v;}
@@ -145,7 +146,8 @@ const where27519={nl:['Нидерланды','в Нидерландах'],rs:['�
  ng:['Нигерия','в Нигерии'], /* 569: A */
  jm:['Ямайка','на Ямайке'], /* 572: A */
  mn:['Монголия','в Монголии'], /* 573: A */
- nz:['Новая Зеландия','в Новой Зеландии'] /* 571 */
+ nz:['Новая Зеландия','в Новой Зеландии'], /* 571 */
+ se:['Норвегия','в Норвегии'] /* 586:no */
 };
 function in27519(cc){return where27519[cc]?.[1]||'в '+(countries[cc]?.name||cc);}
 function In27519(cc){const t=in27519(cc);return t.charAt(0).toUpperCase()+t.slice(1);}
@@ -157,7 +159,8 @@ const region27519={us:'am',ca:'am',mx:'am',br:'am',za:'af',eg:'af',ma:'af',jp:'a
  ng:'af', /* 569: A */
  jm:'am', /* 572: C: регион клиник — Америка */
  mn:'as', /* 573: A */
- nz:'as' /* 571: по образцу au, C */
+ nz:'as', /* 571: по образцу au, C */
+ se:'as' /* 586:nz */
 };
 // Деньги игры — в валюте страны по курсу economy97 (евро 2021 года).
 function fx27519(cc){const e=typeof economy97!=='undefined'&&economy97.countries?.[cc]?.fx;return e||(typeof fxRates86!=='undefined'&&fxRates86[cc])||1;}

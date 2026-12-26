@@ -29,13 +29,15 @@ const prof490Profs=[
 const prof490Exp={
  judge:{def:[5,['lawyer','corplawyer','prosecutor']],fr:[0],de:[0],jp:[0],es:[0],it:[0],kr:[5],br:[3],nl:[2],
   us:[7,['lawyer','prosecutor']],uk:[7,['lawyer','prosecutor']],ca:[10,['lawyer','prosecutor']],au:[7,['lawyer','prosecutor']],ph:[10],
- nz:[7,['lawyer','prosecutor']] /* 571: копия au, C */
+ nz:[7,['lawyer','prosecutor']], /* 571: копия au, C */
+ se:[7,['lawyer','prosecutor']] /* 586:nz */
 },
  prosecutor:{def:[0]},
  notary:{def:[3,['lawyer','corplawyer','paralegal']],ru:[5,['lawyer','corplawyer','paralegal']],fr:[0],es:[0],it:[0],
   jp:[10,['judge','prosecutor']]},
  auditor:{def:[2,['accountant']],jp:[0],kr:[0],uk:[0],in:[0],de:[3,['accountant']],
- nz:[0] /* 571: копия uk, C */
+ nz:[0], /* 571: копия uk, C */
+ se:[0] /* 586:nz */
 }
 };
 

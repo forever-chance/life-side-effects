@@ -40,7 +40,8 @@ const money344Country={
  ng:{"rent":0,"prem":1.5,"c":"C","src":"кредитные бюро есть (CRC, FirstCentral), смотрят редко; при аренде — год вперёд"}, /* 569: C */
  jm:{"rent":0,"prem":1,"c":"C","src":"кредитные бюро есть (CreditInfo, CRIF), при аренде — залог за месяц и рекомендации"}, /* 572: C */
  mn:{"rent": 0, "prem": 1.2, "c": "C", "src": "кредитное бюро Монголбанка; арендодатели отчёт не смотрят"} /* 573: C */,
- nz:{rent:1,prem:1.1,c:'C',src:'кредитный отчёт (Centrix, Equifax) и проверка арендатора'} /* 571: C */
+ nz:{rent:1,prem:1.1,c:'C',src:'кредитный отчёт (Centrix, Equifax) и проверка арендатора'}, /* 571: C */
+ se:{rent:0,prem:.9,c:'C',src:'betalingsanmerkning'} /* 586:no */
 };
 
 const money344Cfg={

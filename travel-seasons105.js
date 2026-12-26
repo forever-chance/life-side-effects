@@ -32,7 +32,8 @@ const citySeasons105 = {
  th:{'Краби':'winterSun','Пхи-Пхи':'winterSun','Хуахин':'winterSun'},
  eg:{'Эль-Гуна':'shoulder','Марса-Алам':'shoulder','Дахаб':'shoulder'},
  ru:{'Красная Поляна':'ski'},
- nz:{'Квинстаун':'southern','Милфорд-Саунд':'southern','Роторуа':'southern'} /* 571 */
+ nz:{'Квинстаун':'southern','Милфорд-Саунд':'southern','Роторуа':'southern'}, /* 571 */
+ se:{'Лофотены':'summer','Флом':'summer'} /* 586:no */
 };
 
 function lodgingSeason105(d){
