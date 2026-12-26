@@ -1,7 +1,7 @@
 // Проверки сборки 581 «Танзания, К0 и Д1»: Танзания в реестре неготовой (ready:false), данные основы в таблицах игры.
 //   node tools/verify581_tz.js           — с индексом цен 294
 //   INF=off node tools/verify581_tz.js   — без индекса
-//   BASE=1 — index.html и все файлы игры из REF (по умолчанию ca4e1972 — сборка перед 581): данных tz нет, проверки 0–3 падают.
+//   BASE=1 — index.html и все файлы игры из REF (по умолчанию bae2cc73 — main перед 581, Перу открыто): данных tz нет, проверки 0–3 падают.
 //   ONLY=0,1,2,3,4 — только эти разделы; MONTHS=60 — сколько месяцев жизней (разделы 2 и 4).
 // Разделы: 0 — подключение (?v=581, кэш 317.454 и новее, CHANGES-581, CLAUDE.md, без lookbehind, text_audit);
 // 1 — данные без браузера (vm): строки основы у tz есть, страна не готова, деньги в согласованной мере, законы, вузы, дома, районы,
@@ -10,7 +10,7 @@
 // 2 — браузер, tz: жизни с рождения (Дар-эс-Салам) и с 18 лет по MONTHS мес. без ошибок и NaN, объявления, вузы, вакансии и выход на работу;
 // 3 — прогноз на полгода = факт на семье в Дар-эс-Саламе («привычка сама» выключена);
 // 4 — жизни других стран не изменились: ru с рождения, de с 18, ke с рождения — MONTHS мес. в REF и в 581 при
-// window.__pendingCountries = ['pe', 'ng', 'jm', 'mn', 'nz', 'tz'], JSON.stringify(s) побайтово (det27567).
+// window.__pendingCountries = ['ng', 'jm', 'mn', 'nz', 'tz'], JSON.stringify(s) побайтово (det27567).
 'use strict';
 const fs = require('fs'), path = require('path'), cp = require('child_process'), vm = require('vm'), os = require('os');
 const { chromium } = require('playwright');
@@ -18,7 +18,7 @@ const ROOT = path.resolve(__dirname, '..');
 const det = require('./det27567.js');
 const ORD = require('./order_check');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg' };
-const BASE = process.env.BASE === '1', REF = process.env.REF || 'ca4e1972' /* 581: коммит перед 581 — данных tz нет */, INF = process.env.INF || '';
+const BASE = process.env.BASE === '1', REF = process.env.REF || 'bae2cc73' /* 581: main перед 581 (579 — Перу открыто) — данных tz нет */, INF = process.env.INF || '';
 const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null, on = n => !ONLY || ONLY.has(String(n));
 const MONTHS = +(process.env.MONTHS || 60);
 const git = f => { try { return cp.execSync('git show ' + REF + ':' + f, { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 28 }).toString(); } catch (e) { return null; } };
@@ -176,7 +176,7 @@ const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCa
     async function page({ old = false, seed = 581, country = 'tz', age = '0', gender = 'f', all = true, mode = '', want = '' } = {}) {
       const useOld = old || BASE;
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
-      await ctx.addInitScript(([inf, all]) => { if (inf === 'off') window.__inf294Off = true; if (all) window.__countries357All = true; else window.__health409Off = /* 400: сравнение с REF до 409 — прежний риск смерти (409 меняет его нарочно) */ window.__pendingCountries = ['pe', 'ng', 'jm', 'mn', 'nz', 'tz']; /* §4 — страна снова не готова */ }, [INF, all]);
+      await ctx.addInitScript(([inf, all]) => { if (inf === 'off') window.__inf294Off = true; if (all) window.__countries357All = true; else window.__health409Off = /* 400: сравнение с REF до 409 — прежний риск смерти (409 меняет его нарочно) */ window.__pendingCountries = ['ng', 'jm', 'mn', 'nz', 'tz']; /* §4 — страна снова не готова */ }, [INF, all]);
       await ctx.route('**/*', r => {
         const u = new URL(r.request().url());
         if (u.hostname !== 'game.local') return r.abort();
