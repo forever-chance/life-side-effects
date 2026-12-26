@@ -569,6 +569,10 @@ run verify541_tech node tools/verify541_tech.js
 # 571 «Новая Зеландия, К0 и Д1» — с индексом и INF=off.
 run verify571_nz.inf node tools/verify571_nz.js
 run verify571_nz env INF=off node tools/verify571_nz.js
+# 579 «Перу, Д2 и Д3: культура и открытие»: Д2, культура, открытие — с индексом и INF=off; verify_newcountry pe — REF 9b4a1cc8 (слияние 570, последняя с pe ready:false).
+run verify579_pe.inf node tools/verify579_pe.js
+run verify579_pe env INF=off node tools/verify579_pe.js
+run verify_newcountry_pe env CC=pe REF=9b4a1cc8 node tools/verify_newcountry.js   # REF — сборка 570 (слияние; последняя с pe ready:false)
 # 582 «Нигерия, Д2 и Д3: культура и открытие»: Д2, культура, открытие — с индексом и INF=off; verify_newcountry ng — REF ca4e1972 (слияние 574, последняя с ng ready:false).
 run verify582_ng.inf node tools/verify582_ng.js
 run verify582_ng env INF=off node tools/verify582_ng.js
