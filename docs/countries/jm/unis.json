@@ -1,0 +1,286 @@
+[
+{
+"code": "jm",
+"note": "572: реальные прототипы (UWI Mona, UTech, NCU, UCC, Edna Manley, Mico, CMU, MoBay CC, CCCUE, Brown's Town CC, Portmore CC, колледж Спаниш-Тауна — обобщённый), по памяти, уверенность B/C",
+"institutions": [
+{
+"game_name": "Университет Вест-Индии, Мона · Кингстон",
+"city": "Кингстон",
+"kind": "national research university",
+"public": true,
+"fields": [
+"science",
+"computing",
+"medicine",
+"care",
+"law",
+"business",
+"education",
+"media",
+"arts",
+"engineering"
+],
+"prestige": 5,
+"selectivity": 5,
+"tuition_local": "medium",
+"foreigners": true,
+"languages": "английский",
+"programs": [
+"медицина",
+"право",
+"естественные науки",
+"информатика",
+"экономика",
+"журналистика",
+"педагогика"
+]
+},
+{
+"game_name": "Технологический университет Ямайки · Кингстон",
+"city": "Кингстон",
+"kind": "national university",
+"public": true,
+"fields": [
+"engineering",
+"computing",
+"business",
+"medicine",
+"care",
+"trade",
+"arts"
+],
+"prestige": 4,
+"selectivity": 4,
+"tuition_local": "medium",
+"foreigners": true,
+"languages": "английский",
+"programs": [
+"инженерия",
+"архитектура",
+"фармация",
+"информатика",
+"бизнес",
+"дизайн"
+]
+},
+{
+"game_name": "Университет Содружества Карибского бассейна · Кингстон",
+"city": "Кингстон",
+"kind": "private university",
+"public": false,
+"fields": [
+"business",
+"computing",
+"law",
+"care"
+],
+"prestige": 2,
+"selectivity": 2,
+"tuition_local": "medium",
+"foreigners": true,
+"languages": "английский",
+"programs": [
+"бизнес",
+"менеджмент",
+"информатика",
+"сестринское дело"
+]
+},
+{
+"game_name": "Колледж искусств Эдны Мэнли · Кингстон",
+"city": "Кингстон",
+"kind": "national university",
+"public": true,
+"fields": [
+"arts",
+"media",
+"education"
+],
+"prestige": 3,
+"selectivity": 3,
+"tuition_local": "low-medium",
+"foreigners": true,
+"languages": "английский",
+"programs": [
+"изобразительное искусство",
+"музыка",
+"театр",
+"танец"
+]
+},
+{
+"game_name": "Университетский колледж Мико · Кингстон",
+"city": "Кингстон",
+"kind": "pedagogical college",
+"public": true,
+"fields": [
+"education",
+"science"
+],
+"prestige": 3,
+"selectivity": 3,
+"tuition_local": "low",
+"foreigners": true,
+"languages": "английский",
+"programs": [
+"педагогика",
+"начальное образование",
+"специальная педагогика"
+]
+},
+{
+"game_name": "Карибский морской университет · Кингстон",
+"city": "Кингстон",
+"kind": "polytechnic",
+"public": true,
+"fields": [
+"engineering",
+"business",
+"trade"
+],
+"prestige": 2,
+"selectivity": 2,
+"tuition_local": "medium",
+"foreigners": true,
+"languages": "английский",
+"programs": [
+"мореходство",
+"логистика",
+"судомеханика"
+]
+},
+{
+"game_name": "Северокарибский университет · Мандевилл",
+"city": "Мандевилл",
+"kind": "private university",
+"public": false,
+"fields": [
+"care",
+"business",
+"education",
+"science",
+"computing"
+],
+"prestige": 3,
+"selectivity": 3,
+"tuition_local": "medium",
+"foreigners": true,
+"languages": "английский",
+"programs": [
+"сестринское дело",
+"бизнес",
+"педагогика",
+"информатика"
+]
+},
+{
+"game_name": "Колледж Монтего-Бей · Монтего-Бей",
+"city": "Монтего-Бей",
+"kind": "polytechnic",
+"public": true,
+"fields": [
+"business",
+"care",
+"trade",
+"education"
+],
+"prestige": 2,
+"selectivity": 2,
+"tuition_local": "low",
+"foreigners": true,
+"languages": "английский",
+"programs": [
+"гостиничное дело",
+"бухгалтерия",
+"уход",
+"педагогика"
+]
+},
+{
+"game_name": "Колледж Кларендона · Мей-Пен",
+"city": "Мей-Пен",
+"kind": "polytechnic",
+"public": true,
+"fields": [
+"business",
+"trade",
+"education",
+"care"
+],
+"prestige": 2,
+"selectivity": 1,
+"tuition_local": "low",
+"foreigners": true,
+"languages": "английский",
+"programs": [
+"бухгалтерия",
+"сельское хозяйство",
+"педагогика",
+"уход"
+]
+},
+{
+"game_name": "Колледж Брауна в Сент-Энн · Очо-Риос",
+"city": "Очо-Риос",
+"kind": "polytechnic",
+"public": true,
+"fields": [
+"business",
+"trade",
+"care"
+],
+"prestige": 1,
+"selectivity": 1,
+"tuition_local": "low",
+"foreigners": true,
+"languages": "английский",
+"programs": [
+"гостиничное дело",
+"туризм",
+"уход"
+]
+},
+{
+"game_name": "Общественный колледж Портмора · Портмор",
+"city": "Портмор",
+"kind": "polytechnic",
+"public": true,
+"fields": [
+"business",
+"computing",
+"trade"
+],
+"prestige": 1,
+"selectivity": 1,
+"tuition_local": "low",
+"foreigners": true,
+"languages": "английский",
+"programs": [
+"бизнес",
+"информатика",
+"электротехника"
+]
+},
+{
+"game_name": "Педагогический колледж Сент-Кэтрин · Спаниш-Таун",
+"city": "Спаниш-Таун",
+"kind": "pedagogical college",
+"public": true,
+"fields": [
+"education",
+"arts"
+],
+"prestige": 2,
+"selectivity": 2,
+"tuition_local": "low",
+"foreigners": true,
+"languages": "английский",
+"programs": [
+"педагогика",
+"начальное образование",
+"музыкальное воспитание"
+]
+}
+]
+}
+]

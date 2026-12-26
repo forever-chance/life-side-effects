@@ -58,7 +58,11 @@ const camps307Country={
  ar:{conf:'Н',sm:[0,1],ex:{6:'d'},k:'sport art science sea scout lang',d:1,st:1,ab:.5,go:.25}, /* 374 */
  ae:{conf:'Н',sm:[6,7],ex:{11:'d',3:'d'},k:'sport lang art science sea',d:.8,st:1,ab:.6,go:.2}, /* 384 */
  ph:{conf:'Н',sm:[3,4],ex:{11:'d'},k:'sport lang art science sea scout',d:.7,st:.8,ab:.8,go:.08} /* 397 */,
- pe:{conf:'Н',sm:[0,1],ex:{6:'d'},k:'sport art science sea scout lang',d:1,st:1,ab:.4,go:.15} /* 570 */
+ pe:{conf:'Н',sm:[0,1],ex:{6:'d'},k:'sport art science sea scout lang',d:1,st:1,ab:.4,go:.15}, /* 570 */
+ ng:{conf:'Н',sm:[7,8],ex:{3:'d',11:'ds'},k:'sport scout art science',d:.6,st:1,ab:.2,go:.08}, /* 569: Н: летом — август–сентябрь */
+ jm:{conf:'Н',sm:[6,7],ex:{3:'d',11:'d'},k:'sport scout art science sea',d:.6,st:.9,ab:.2,go:.08}, /* 572: Н: летние каникулы — июль–август */
+ mn:{conf:'С',sm:[5,6,7],ex:{0:'ds'},k:'sport lang art science',d:.5,st:1,ab:.4,go:.25} /* 573: C */,
+ nz:{conf:'Н',sm:[11,0],ex:{3:'d',6:'ds',9:'d'},k:'sport lang art science sea scout',d:1.2,st:1.3,ab:1,go:.2} /* 571: копия au, C */
 };
 // Куда ездят за границу по виду смены (своя страна и, для языковых, страна того же языка — не берутся).
 const camps307Abroad={lang:['uk','us','ca','au','fr','de','es'],sport:['es','de','it','us'],art:['fr','it','uk'],

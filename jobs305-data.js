@@ -44,7 +44,11 @@ const jobs305={
  ar:{fixed:[.15,'С'],end:{perm:.35,renew:.45,cap:24},lay:1.2,u45:[5,'С']}, /* 374 */
  ae:{fixed:[.1,'С'],end:{perm:.4,renew:.45,cap:36},lay:1.2,u45:[2,'Н']}, /* 384 */
  ph:{fixed:[.35,'Н'],end:{perm:.3,renew:.5,cap:6},lay:.5,u45:[2,'Н']} /* 397 */,
- pe:{fixed:[.6,'С'],end:{perm:.2,renew:.6,cap:60},lay:.6,u45:[2,'С']} /* 570 */
+ pe:{fixed:[.6,'С'],end:{perm:.2,renew:.6,cap:60},lay:.6,u45:[2,'С']}, /* 570 */
+ ng:{"fixed":[0.3,"С"],"end":{"perm":0.3,"renew":0.5,"cap":0},"lay":0.6,"u45":[2,"С"]}, /* 569: C */
+ jm:{"fixed":[0.25,"С"],"end":{"perm":0.4,"renew":0.5,"cap":0},"lay":0.5,"u45":[2,"С"]}, /* 572: C */
+ mn:{"fixed": [0.35, "С"], "end": {"perm": 0.4, "renew": 0.5, "cap": 24}, "lay": 1.15, "u45": [5, "С"]} /* 573: C */,
+ nz:{fixed:[.2,'С'],end:{perm:.45,renew:.4,cap:60},lay:1.2,u45:[3,'В']} /* 571: копия au, C */
 };
 // 331.1: доля срочных среди новых договоров страны в году year (шаги — третий элемент fixed; без шагов — как было).
 function fixed305(cc,year){
