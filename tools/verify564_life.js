@@ -120,7 +120,7 @@ async function page(browser, { on = true, base = false } = {}) {
       const ALL = require('./lib/countries.js').ALL, miss = ALL.filter(cc => !C.cfg564.rcc[cc]);
       check(!miss.length && ALL.every(cc => /^[ABC]$/.test(C.cfg564.rcc[cc].c) && C.cfg564.rcc[cc].src), '0. пересмотр пожизненного — строка у каждой страны реестра', miss);
     }
-    check(BASE || /Пожизненное и продолжение за заключённого с 564/.test(D('CLAUDE.md')) && /Текущая сборка — 564/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-564.txt')), '0. CLAUDE.md, CHANGES-564.txt');
+    check(BASE || /Пожизненное и продолжение за заключённого с 564/.test(D('CLAUDE.md')) && /(Текущая сборка — |до неё )564/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-564.txt')), '0. CLAUDE.md, CHANGES-564.txt');
   }
 
   const browser = await chromium.launch();
