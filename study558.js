@@ -23,7 +23,7 @@
 
 const B558 = {};
 for (const k of ['autonomousMonth', 'advanceMonth', 'actionCatalog24', 'schedule23', 'week276', 'monthlyBudget', 'lines27514',
- 'admGrade320', 'wantCollege506', 'bonus494', 'transformLife274'])
+ 'admGrade320', 'wantCollege506', 'bonus494', 'transformLife274', 'items27576'])
  B558[k] = typeof window[k] === 'function' ? window[k] : null;
 const C558 = cfg558, X558 = T558;
 const Z558 = { inM: 0 };
@@ -51,6 +51,14 @@ function rec558(title, text) {
  try { log(title, text, X558.tag); } catch (e) { console.error(e); }
  finally { if (on) { const i = ctx277.lastIndexOf('study558'); if (i >= 0) ctx277.splice(i, 1); } }
  return !!s.log?.length && s.log[0] !== head;
+}
+// 558 по проверке: записи, которые приходят каждый год, — вариант по зерну года, подряд не тот же (L — [заголовок, текст, …варианты]).
+function pickTx558(k, L, y) {
+ const list = L.slice(1), z = z558(), last = (z.tx ??= {})[k];
+ let i = Math.floor(h558('tx|' + k + '|' + y) * list.length) % list.length;
+ if (list.length > 1 && i === last) i = (i + 1) % list.length;
+ z.tx[k] = i;
+ return list[i];
 }
 function money558(v) { return typeof money === 'function' ? money(v).replace(' ', '\u00a0') : String(Math.round(v)); }
 function close558() { if (typeof closeModal === 'function' && typeof $ === 'function' && $('#modal')?.open) closeModal(); }
@@ -103,6 +111,9 @@ function trackMonth558(z, T) {
   s.pending = (s.pending || []).filter(q => q?.type !== 'study558');
   return setTrack558(pref558(S), S, P ? 'par' : 'auto');
  }
+ // 558 по проверке: возраст выбора прошёл раньше, чем окно успело прийти (переехали из страны, где выбирают позже, семейные
+ // окна держали очередь) — без окна «Начальная школа заканчивается» в 15 лет: так сложилось, по оценкам.
+ if (fin558(s.age) > sys.age) return setTrack558(pref558(S), S, 'auto');
  if (P && ptype558(P) === 'strict' && h558('par|' + fin558(s.birthYear) + '|' + S) < .35) return setTrack558(pref558(S), S, 'par');
  if (famOther558() || (s.pending || []).length) return;
  z.trAsk = T;
@@ -151,7 +162,12 @@ function adm558(p) {
 window.adm558 = adm558;
 if (B558.admGrade320) admGrade320 = function (p, ...a) {
  const r = B558.admGrade320.call(this, p, ...a);
- try { const b = r ? adm558(p) : 0; if (b) return { ...r, g: cl558(fin558(r.g) + b, 0, 100), study558: b }; } catch (e) { console.error(e); }
+ try {
+  const b = adm558(p);
+  if (b && r) return { ...r, g: cl558(fin558(r.g) + b, 0, 100), study558: b };
+  // 558 по проверке: без выпускных и предметов 320 (старое сохранение) admGrade320 отдаёт null — поправка шла мимо.
+  if (b && !r && s?.school && !['master', 'phd'].includes(p?.level)) return { g: cl558(fin558(s.school.grades, 60) + b, 0, 100), study558: b };
+ } catch (e) { console.error(e); }
  return r;
 };
 if (B558.wantCollege506) wantCollege506 = function (...a) {
@@ -165,8 +181,8 @@ if (B558.bonus494) bonus494 = function (cc, ...a) {
 };
 
 // ---------- 2. Исследование и кружок ----------
-function dips558() { try { return (path16().diplomas || []).filter(d => d && !d.legacy && ['bachelor', 'master', 'phd'].includes(d.level) && fields16[d.field]); } catch (e) { return []; } }
-function inPhd558() { try { const t = path16().study; return !!t && prog16(t.program)?.level === 'phd'; } catch (e) { return false; } }
+function dips558() { try { return (s?.path16?.diplomas || []).filter(d => d && !d.legacy && ['bachelor', 'master', 'phd'].includes(d.level) && fields16[d.field]); } catch (e) { return []; } }
+function inPhd558() { try { const t = s?.path16?.study; return !!t && prog16(t.program)?.level === 'phd'; } catch (e) { return false; } }
 function resWhy558() {
  const W = X558.res, r = zr558()?.res;
  if (r) return fill558(W.busy, { T: r.T });
@@ -176,7 +192,7 @@ function resWhy558() {
  return '';
 }
 function resOdds558(f, h) {
- const R = C558.res, m = fin558(path16().experience?.fields?.[f]);
+ const R = C558.res, m = fin558(s?.path16?.experience?.fields?.[f]);
  let p = R.base + R.exp * Math.min(1, m / 120) + (h >= 8 ? R.h8 : 0) + Math.min(5, fin558(zr558()?.pubs)) * R.pub;
  try { if (s.job && profession16(s.job.professionId)?.field === f) p += R.job; } catch (e) {}
  return cl558(p, .05, R.cap);
@@ -188,7 +204,7 @@ function resStart558(d, h, ok) {
  const go = () => {
   if (made || resWhy558()) return;
   const z = z558(); z.n = fin558(z.n) + 1;
-  let sp = null; try { sp = typeof specialty290 === 'function' && typeof prog16 === 'function' ? specialty290(prog16(d.program46)) : null; } catch (e) {}
+  let sp = null; try { sp = d.spec295 || (typeof diplomaSpecialty290 === 'function' ? diplomaSpecialty290(d) : null) || (typeof baseSpec290 !== 'undefined' ? baseSpec290[f] : null); } catch (e) {}
   z.res = { id: 'r' + z.n, f, T, h, sp: typeof sp === 'string' ? sp : null, t0: t558(), end: t558() + C558.res.months, ok: !!ok, sh: 0 };
   made = true;
   rec558(fill558(X558.res.rec.start[0], { T }), fill558(X558.res.rec.start[1], { T }));
@@ -238,7 +254,7 @@ window.resMenu558 = resMenu558;
 function clubOk558() {
  const A = C558.club.age, a = fin558(s.age);
  if (a >= A[0] && a <= A[1] && s.school && !s.school.left452) return true;
- try { const t = path16().study; return !!t && ['bachelor', 'master', 'vocational'].includes(prog16(t.program)?.level); } catch (e) { return false; }
+ try { const t = s?.path16?.study; return !!t && ['bachelor', 'master', 'vocational'].includes(prog16(t.program)?.level); } catch (e) { return false; }
 }
 function clubMonth558(z, T) {
  const c = z.cl; if (!c) return;
@@ -247,8 +263,9 @@ function clubMonth558(z, T) {
  if (s.clock.month !== C.month || z.olY === s.year || T - fin558(c.t0) < C.minMonths || away558(T)) return;
  z.olY = s.year;
  const p = cl558(C.base + C.grade * fin558(s.school?.grades, 60) + C.months * (T - c.t0), .02, C.cap);
- if (h558('ol|' + s.year) < p) { z.ol = Math.min(C.max, fin558(z.ol) + 1); rec558(...X558.club.rec.win); }
- else rec558(...X558.club.rec.lose);
+ const W = X558.club.rec;
+ if (h558('ol|' + s.year) < p) { z.ol = Math.min(C.max, fin558(z.ol) + 1); rec558(W.win[0], pickTx558('olw', W.win, s.year)); }
+ else rec558(W.lose[0], pickTx558('oll', W.lose, s.year));
 }
 function clubMenu558() {
  if (!s || s.dead) return;
@@ -273,7 +290,7 @@ function projWhy558(k) {
  if (z?.pjLast != null && t558() - z.pjLast < C558.proj.gap) return X558.proj.gap;
  if (fin558(s.age) < K.age || K.to && fin558(s.age) > K.to) return W.age;
  if (K.school && !(s.school && !s.school.left452 && s.age < 18)) return W.school;
- if (K.student) { try { if (!path16().study) return W.student; } catch (e) { return W.student; } }
+ if (K.student && !s?.path16?.study) return W.student;
  return '';
 }
 function friends558() {
@@ -355,7 +372,9 @@ function seasonOn558(gd, ym) {
  const G = C558.garden, S = season558(ym, gd.cc);
  return gd.ym0 - S.sh <= S.sy * 12 + G.plant[1];
 }
-function gardenHere558(gd) { return !!gd && gd.cc === s.country && gd.city === city558(); }
+// 558 по проверке: где огороды почти не держат (доля ниже .1), огород — только при своём жилье; продали жильё — огорода нет.
+function gardenRight558(cc = s?.country) { return fin558(garden558Country[cc]?.share) >= .1 || (s?.properties || []).some(p => p && !p.share274); }
+function gardenHere558(gd) { return !!gd && gd.cc === s.country && gd.city === city558() && gardenRight558(gd.cc); }
 function frost558(cc, city, sy) {
  const G = C558.garden;
  try {
@@ -382,8 +401,7 @@ function gardenWhy558() {
  const W = X558.garden.why, z = zr558();
  if (z?.gd?.on) return W.have;
  if (fin558(s.age) < C558.garden.age) return W.age;
- const own = (s.properties || []).some(p => p && !p.share274);
- if (fin558(garden558Country[s.country]?.share) < .1 && !own) return W.country;
+ if (!gardenRight558()) return W.country;
  return '';
 }
 function gardenCost558() { return Math.round(fin558(countries[s.country]?.cost) * C558.garden.cost); }
@@ -414,12 +432,13 @@ function gardenHours558(ym, gd) {
 }
 function gardenMonth558(z, T) {
  const gd = z.gd; if (!gd?.on) return;
- if (!gardenHere558(gd)) { z.gd = null; return; }
+ if (!gardenHere558(gd)) { z.gd = null; if (gd.cc === s.country && gd.city === city558()) rec558(...X558.garden.rec.lost); return; }
  const G = C558.garden, ym = nowYM558(), S = season558(ym, gd.cc);
  if (S.mm !== G.harvest[0] || !seasonOn558(gd, ym) || z.hvY === S.sy) return;
  z.hvY = S.sy;
  const R = X558.garden.rec;
- rec558(...(frost558(gd.cc, gd.city, S.sy) ? R.frost : heat558(gd.cc, gd.city, ym) ? R.heat : R.harvest));
+ const L = frost558(gd.cc, gd.city, S.sy) ? R.frost : heat558(gd.cc, gd.city, ym) ? R.heat : R.harvest;
+ rec558(L[0], pickTx558('hv', L, S.sy));
 }
 function gardenStop558() { const z = zr558(); if (!live558() || !z?.gd) return; z.gd = null; rec558(...X558.garden.rec.stop); save(); gardenMenu558(); }
 function gardenMenu558() {
@@ -532,5 +551,27 @@ if (B558.actionCatalog24) actionCatalog24 = function (...a) {
 if (B558.transformLife274) transformLife274 = function (F, O, ...r) {
  const out = B558.transformLife274.call(this, F, O, ...r);
  try { if (F && F !== O && F.study558) delete F.study558; } catch (e) {}
+ return out;
+};
+
+// 558 по проверке: занятия — обязательства недели, у каждого строка в «Обязательствах» 275.76 с выходом через своё окно.
+if (B558.items27576) items27576 = function (...a) {
+ const out = B558.items27576.apply(this, a);
+ try {
+  if (Array.isArray(out) && s && !s.dead && on558()) {
+   const L = hourLines558(tick558()), z = zr558(), O = X558.commit;
+   const row = (key, label, h, gives, exit) => {
+    const parts = [typeof commit27576T !== 'undefined' && commit27576T.hours ? commit27576T.hours.replace('{H}', String(Math.round(h))) : h + ' ч/нед.'];
+    const it = { key, label, hours: h, inc: 0, out: 0, gives, lost: [O.lost], parts, exit };
+    it.hint = [...parts, 'выход: ' + exit.label.toLowerCase()].join(' · ');
+    out.push(it);
+   };
+   const h = k => L.find(l => l.key === k)?.h || 0;
+   if (z?.res) row('study558r', fill558(X558.res.week, { T: z.res.T }), h('study558r'), O.res, { label: X558.res.stop, fn: () => resMenu558() });
+   if (z?.cl) row('study558c', X558.club.week, h('study558c'), O.club, { label: X558.club.leave, fn: () => clubMenu558() });
+   if (z?.pj) row('study558p', X558.proj.kinds[z.pj.k], h('study558p'), O.proj, { label: X558.proj.stop, fn: () => projMenu558() });
+   if (z?.gd?.on && gardenHere558(z.gd)) row('study558g', X558.garden.week, h('study558g'), O.garden, { label: X558.garden.stop, fn: () => gardenMenu558() });
+  }
+ } catch (e) { console.error(e); }
  return out;
 };

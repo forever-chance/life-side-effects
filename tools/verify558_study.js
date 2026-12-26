@@ -9,6 +9,9 @@
 //  3. Исследование: взрослый с дипломом — шанс на кнопке, через полгода публикация в experience.projects.
 //  4. Свой общественный проект и научный кружок с олимпиадой.
 //  5. Огород: урожай в июле–сентябре — строка «Финансов», прогноз = факт, жара и заморозки — меньше.
+//  6. После проверки: прогноз = факт на полгода вперёд через сезон (север и юг, жара 552 и заморозки), огород без права
+//     (продали жильё там, где огороды не держат) и при переезде; старое сохранение — тихий выбор без Math.random, отрисовка
+//     и «Найти действие» не пишут в s; поправка к поступлению без выпускных 320; «Обязательства» и неделя 276; навык 318.
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const D = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -236,6 +239,144 @@ async function page(browser, { country = 'ru', seed = 558, gender = 'f', on = tr
       check(rows.filter(x => x.got > 0).length === 3, '5. урожай — три месяца (июль–сентябрь)', rows);
       check(r.rec.some(t => /^Огород · урожай/.test(t)), '5. запись об урожае', r.rec);
       check(!r.bad?.length && !A.errors.length && !r.error, '5. без NaN и ошибок', [r.bad, A.errors, r.error, r.fcErr]);
+    }
+
+    if (want(6)) {
+      // 6а. Прогноз = факт на шесть месяцев через сезон, со всеми строками 552.
+      const season = async (country, seed, plantM) => {
+        const A = await page(browser, { country, seed, flags: ['__city552On'] });
+        const r = await ev(A.pg, (plantM) => {
+          __adult(36); const out = { rows: [], eff: [] };
+          s.properties = s.properties || []; s.cash = Math.max(s.cash, 1e8);
+          let k = 0; while (s.clock.month !== plantM && k++ < 14) __month();
+          out.started = gardenStart558();
+          for (let year = 0; year < 3; year++) {
+            const pred = []; for (let j = 1; j <= 6; j++) pred.push(Math.round(at27514(j, harvest558) * 100) / 100);
+            for (let j = 0; j < 6; j++) {
+              const gd = s.study558.gd, ym = s.year * 12 + s.clock.month;
+              out.eff.push([heat558(gd.cc, gd.city, ym), frost558(gd.cc, gd.city, Math.floor((ym - (south558(gd.cc) ? 6 : 0)) / 12))]);
+              __month();
+              out.rows.push({ m: s.clock.month, pred: pred[j], got: s.study558.got });
+            }
+            for (let j = 0; j < 6; j++) __month();
+          }
+          out.bad = __bad();
+          return out;
+        }, plantM);
+        await A.ctx.close();
+        return { ...r, errors: A.errors };
+      };
+      for (const [cc, seed, pm] of [['ru', 5861, 3], ['kz', 5862, 3], ['au', 5863, 8], ['tr', 5868, 3]]) {
+        const r = await season(cc, seed, pm), rows = r.rows || [];
+        const bad = rows.filter(x => Math.abs(x.pred - x.got) > .02);
+        check(r.started && rows.length === 18 && !bad.length && rows.filter(x => x.got > 0).length >= 6, '6а. ' + cc + ': прогноз на полгода = факт через три сезона (урожай ' + rows.filter(x => x.got > 0).length + ' мес., жара ' + (r.eff || []).filter(x => x[0]).length + ', заморозки ' + (r.eff || []).filter(x => x[1]).length + ')', { bad, err: r.error, started: r.started });
+        check(!r.bad?.length && !r.errors?.length && !r.error, '6а. ' + cc + ': без NaN и ошибок', [r.bad, r.errors, r.error]);
+      }
+
+      // 6д. Жара 552 в июле (подставленная state552): урожай ×0,6, прогноз видит то же.
+      const H = await page(browser, { country: 'ru', seed: 5869, flags: ['__city552On'] });
+      const hh = await ev(H.pg, () => {
+        __adult(36); s.cash = Math.max(s.cash, 1e8); const out = { rows: [] };
+        let k = 0; while (s.clock.month !== 3 && k++ < 14) __month();
+        gardenStart558();
+        while (s.clock.month !== 5 && k++ < 30) __month();
+        const keep = state552; state552 = function (cc, city, ym) { const r = keep(cc, city, ym); return { ...r, heat: ((ym % 12) + 12) % 12 === 6 ? { k: 'heat' } : null }; };
+        try {
+          const pred = [1, 2, 3, 4].map(j => at27514(j, harvest558));
+          for (let j = 0; j < 4; j++) { __month(); out.rows.push({ pred: Math.round(pred[j] * 100) / 100, got: s.study558.got }); }
+          out.rec = s.log.slice(0, 12).map(e => e.title + ' ' + e.text).filter(x => /^Огород/.test(x));
+        } finally { state552 = keep; }
+        return out;
+      });
+      await H.ctx.close();
+      const hr = hh.rows || [];
+      check(hr.length === 4 && hr.every(x => Math.abs(x.pred - x.got) < .02) && hr[1].got > 0 && Math.abs(hr[1].got / hr[2].got - .6) < .01, '6д. жара в июле: урожай ×0,6, прогноз = факт', hh);
+      // 6б. Огород без права и при переезде.
+      const B = await page(browser, { country: 'nl', seed: 5864 });
+      const b = await ev(B.pg, () => {
+        __adult(36); const out = {};
+        s.properties = (s.properties || []).filter(p => p.share274); s.cash = Math.max(s.cash, 1e8);
+        out.why0 = gardenWhy558();
+        s.properties.push({ id: 'p558', price: 300000, country: s.country, city: s.housing.city });
+        out.why1 = gardenWhy558();
+        let k = 0; while (s.clock.month !== 3 && k++ < 14) __month();
+        out.started = gardenStart558();
+        while (s.clock.month !== 6 && k++ < 30) __month();
+        s.properties = s.properties.filter(p => p.id !== 'p558');
+        out.h = harvest558(); out.fc = at27514(1, harvest558);
+        __month();
+        out.gd = s.study558.gd; out.got = s.study558.got;
+        out.rec = s.log.slice(0, 5).map(e => e.title);
+        return out;
+      });
+      await B.ctx.close();
+      check(b.why0 && !b.why1 && b.started && b.h === 0 && b.fc === 0 && b.got === 0 && !b.gd && b.rec.includes('Огород брошен'), '6б. Нидерланды: огород только при своём жилье; продали — урожая нет, огород брошен', b);
+      const M = await page(browser, { country: 'ru', seed: 5865 });
+      const m = await ev(M.pg, () => {
+        __adult(36); const out = {}; s.cash = Math.max(s.cash, 1e8);
+        let k = 0; while (s.clock.month !== 3 && k++ < 14) __month();
+        gardenStart558();
+        while (s.clock.month !== 6 && k++ < 30) __month();
+        out.before = harvest558();
+        // переезд: город огорода больше не город, где вы живёте (как после finishMove16)
+        const here = residenceCity(), other = ((cities[s.country] || []).map(c => typeof c === 'string' ? c : c.name)).find(c => c !== here);
+        s.study558.gd.city = other; out.city = other;
+        out.after = harvest558();
+        __month();
+        out.gd = s.study558.gd; out.got = s.study558.got;
+        return out;
+      });
+      await M.ctx.close();
+      check(m.before > 0 && m.city && m.after === 0 && !m.gd && m.got === 0, '6б. переезд — огород кончается, урожая нет', m);
+      // 6в. Старое сохранение: тихий выбор без Math.random; отрисовка и «Найти действие» не пишут в s.
+      const C = await page(browser, { country: 'de', seed: 5866, startAge: 0 });
+      const c = await ev(C.pg, () => {
+        const out = {};
+        s.age = 12; s.birthYear = s.year - 12; s.school = s.school || { grades: 50, type: 'public' }; s.school.grades = 50;
+        delete s.study558;
+        let n = 0; const keep = Math.random; Math.random = function () { n++; return keep(); };
+        try { month558(); } finally { Math.random = keep; }
+        out.rnd = n; out.trk = s.study558?.trk; out.pend = (s.pending || []).filter(q => q.type === 'study558').length;
+        const a = SNAP();
+        render();
+        try { actionCatalog24(); } catch (e) { out.cat = String(e); }
+        try { items27576(); } catch (e) { out.it = String(e); }
+        try { lines27514(); monthlyBudget(); week276(); } catch (e) { out.ln = String(e); }
+        out.same = a === SNAP() ? 1 : __diff(a, SNAP());
+        // переехали, когда возраст выбора уже прошёл (не первый месяц): без окна, «так сложилось»
+        const keepTrk = s.study558.trk; s.study558.trk = null; s.school.track558 = null; s.study558.t0 = s.clock.ticks - 5; s.study558.mt = -1;
+        month558(); out.moved = s.study558.trk?.by; out.movedPend = (s.pending || []).filter(q => q.type === 'study558').length;
+        out.movedRec = s.log[0]?.title; s.study558.trk = keepTrk;
+        // поправка без выпускных и предметов 320
+        delete s.school.subj320; delete s.school.final320; s.school.grades = 60;
+        out.adm = admGrade320({ level: 'bachelor', field: 'science', country: 'de' });
+        out.admB = adm558({ level: 'bachelor', field: 'science', country: 'de' });
+        return out;
+      });
+      await C.ctx.close();
+      check(c.rnd === 0 && c.trk?.by === 'old' && c.pend === 0, '6в. старое сохранение (возраст выбора прошёл): тихо по оценкам, без окна и без Math.random', c);
+      check(c.moved === 'auto' && c.movedPend === 0 && /^Школа после начальной · /.test(c.movedRec || ''), '6в. возраст выбора прошёл не в первый месяц (переезд) — без окна, запись «так сложилось»', c);
+      check(c.same === 1 && !c.cat && !c.it && !c.ln, '6в. отрисовка, «Найти действие», «Обязательства», «Финансы» и неделя не пишут в s', c);
+      check(c.admB && c.adm && c.adm.study558 === c.admB && Math.abs(c.adm.g - (60 + c.admB)) < 1e-9, '6в. без выпускных 320 поправка школы всё равно в оценке поступления', c.adm);
+      // 6г. «Обязательства» и неделя 276; навык 318 после публикации.
+      const D2 = await page(browser, { country: 'ru', seed: 5867 });
+      const d = await ev(D2.pg, () => {
+        __adult(32); const out = {}; s.cash = Math.max(s.cash, 1e8);
+        path16().diplomas.push({ id: 'd558b', field: 'science', level: 'master', program46: null, title: 'Магистратура', year: s.year - 3 });
+        const sp = baseSpec290.science; out.sp = sp;
+        const sk0 = s.path16.skills318?.k?.[sp] ? JSON.stringify(s.path16.skills318.k[sp]) : null;
+        resStart558(s.path16.diplomas.find(x => x.id === 'd558b'), 8, true);
+        out.items = items27576().filter(i => /^study558/.test(i.key)).map(i => [i.key, i.hours, i.exit?.label]);
+        const w = week276(); out.wk = w.lines.filter(l => /^study558/.test(l.key)).map(l => [l.key, l.hours]); out.other = (w.lines.find(l => l.key === 'other') || {}).hours ?? 0;
+        out.q = schedule23().study558;
+        for (let i = 0; i < 7; i++) __month();
+        out.sk1 = s.path16.skills318?.k?.[sp] ? JSON.stringify(s.path16.skills318.k[sp]) : null; out.sk0 = sk0;
+        out.pubs = s.study558.pubs;
+        return out;
+      });
+      await D2.ctx.close();
+      check(d.items.some(x => x[0] === 'study558r' && x[1] === 8 && x[2]) && d.wk.some(x => x[0] === 'study558r' && x[1] === 8) && d.q === 8 && d.other >= -0.05, '6г. исследование — строка «Обязательств» с выходом, строка недели 276, без минуса в «Прочем»', d);
+      check(d.pubs === 1 && d.sp && d.sk1 && d.sk1 !== d.sk0, '6г. публикация поднимает навык 318 по специальности диплома (и без программы — базовая специальность)', d);
     }
   } finally {
     await browser.close();
