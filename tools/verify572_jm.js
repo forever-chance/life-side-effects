@@ -53,8 +53,8 @@ const D1 = ['adm345Country.jm', 'biz312Country.jm', 'businessMarket165.jm', 'cam
   'corners.jm', 'places190["jm|Кингстон"]', 'cityNotes87["Кингстон"]', 'carMarkets95.jm', 'carCountry2759.jm', 'tourPoints2759.jm', 'climateCountry2772.jm',
   'view383Country.jm', 'wed359Country.jm', 'bday361Country.jm', 'kin339Holiday.jm', 'holiday303.jm', 'localCalendar99.jm', 'localOutings100.jm', 'tourDestinations102.jm',
   'concert292Data.tiers.jm', 'meet277Data.museums.jm', 'news333Real.filter(e=>e.cc==="jm")[0]'];
-// Дыры паспорта CC=jm --check-new: каталоги культуры (Д3) и сознательные пропуски (дома — картинки ЮАР, переименованных вузов нет).
-const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCatalog269|houseCrop553|renamedUnis271)/;
+// Дыры паспорта CC=jm --check-new: каталоги культуры (Д3) и сознательные пропуски (дома — картинки ЮАР).
+const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCatalog269|houseCrop553)/; /* 572 по проверке: renamedUnis271 — не сознательный пропуск: шаблонные вузы jm-u0…u9 переименовываются по uniNames271.jm, как у kz */
 
 (async () => {
   console.log((BASE ? 'BASE: index.html и файлы игры из ' + REF : 'код: 572') + (INF === 'off' ? ' · INF=off' : ' · с индексом') + ' · ' + MONTHS + ' мес.');
@@ -105,6 +105,8 @@ const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCa
     const tx = ev("(()=>{const t={business:1000,creative:2000,rent:500,practice343:300,interest294:100,free330:0,back327:0};return [taxBase266(t,0,0)*taxRate266('jm')]})()");
     check(Array.isArray(tx) && tx.every(x => x > 0 && Number.isFinite(x)), '1. налог за год 266 на Ямайке — число, не NaN', tx);
     check(ev("unis2791Data.countries.jm.length") >= 10 && ev("programs16.filter(p=>p.country==='jm'&&!p.retired2791).length") > 60, '1. вузы jm (unis2791 --add), программы в выборе', [ev("unis2791Data.countries.jm.length"), ev("programs16.filter(p=>p.country==='jm'&&!p.retired2791).length")]);
+    /* 572 по проверке: шаблонные вузы jm-u0…u9 (по-русски «Институт городских исследований …») переименованы по uniNames271.jm, как у kz, ke, ar, ae, ph */
+    check(ev("(()=>{const u=universities16.filter(u=>/^jm-u\\d/.test(u.id));return u.length===10&&u.every(u=>u.previousName271&&!/^(Институт городских исследований|Колледж прикладных технологий)/.test(u.name))})()") === true && ev("residTitles305.lawyer.jm") === 'Слушатель школы права', '1. шаблонные вузы jm-u0…u9 переименованы (uniNames271.jm); адвокат-стажёр на Ямайке — «Слушатель школы права»', ev("JSON.stringify(universities16.filter(u=>/^jm-u/.test(u.id)).map(u=>u.name).slice(0,3))"));
     check(ev("houseCatalog41.filter(r=>r.country==='jm').length") > 0 && ev("Object.keys(districtCities288).filter(c=>districtCities288[c][0]==='jm').length") === 7 && ev("cities.jm.length") === 7, '1. дома jm и районы всех 7 городов');
     check(ev("['ямайское','индоямайское','китайско-ямайское'].every(o=>names271Data.origins&&names271Data.origins[o]&&names271Data.origins[o].surnames.length>=10)&&demography165.jm.base['ямайское']>0&&demography165.jm.base['индоямайское']>0") === true, '1. происхождения ямайское, индоямайское, китайско-ямайское — пулы имён и доли в демографии');
     // Сборщики: из источников
@@ -125,7 +127,7 @@ const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCa
       const pass = sh('node tools/country_passport.js --check-new', { CC: 'jm' });
       const holes = pass.out.split('\n').filter(l => /^ДЫРА jm /.test(l)).map(l => l.replace(/^ДЫРА jm /, ''));
       const left = holes.filter(p => !LATER.test(p));
-      check(!left.length && holes.length <= 8, '1. паспорт CC=jm --check-new: дыры только в каталогах культуры Д3 и сознательных пропусках (' + holes.length + ')', left);
+      check(!left.length && holes.length <= 6, '1. паспорт CC=jm --check-new: дыры только в каталогах культуры Д3 и сознательных пропусках (' + holes.length + ')', left);
       const chk = sh('node tools/country_passport.js --check'), strict = sh('node tools/country_passport.js --check --strict');
       check(chk.ok, '1. country_passport.js --check (готовые страны) — выход 0', chk.out.slice(-300));
       note('--check --strict (готовые): ' + (strict.ok ? 'выход 0' : 'выход 1 — ' + strict.out.slice(-200)));
