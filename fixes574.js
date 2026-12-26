@@ -13,7 +13,7 @@
 //  • Окна, которые приходили слишком часто (прогон: «Город» 552 — 32 окна за жизнь, доклады и аренда — по 33 в одной
 //    жизни): ярмарка 552 окном — не чаще раза в 5 лет, забастовка — раз в 3 года (иначе запись, как без удалённой
 //    работы); новое приглашение с докладом 197 — не раньше, чем через 3 года после прошлого; «Предупреждение» и «Срок
-//    для решения вопроса с арендой» 42 окном — раз в год на договор (запись — как была).
+//    для решения вопроса с арендой» 42 окном — раз в год на договор и стадию (запись — как была).
 // Под navigator.webdriver — только с window.__fix574On. Отрисовка не пишет в s, Math.random не тратится, верхних
 // let/var нет (Z574 — память страницы).
 const B574={};
@@ -27,7 +27,15 @@ function st574(){if(!s)return null;return s.fix574??={v:574};}
 
 // ---------- Сторож хода ----------
 // Что сейчас законно держит время (только чтение).
+// Пункты «Ожидают ответа» берутся одним вызовом decisionItems24 на проверку (часы зовут её 4 раза в секунду, пока время
+// стоит, — на большой жизни список недёшев): на время проверки decisionItems24 отдаёт тот же список.
 function holdWhy574(){
+ if(typeof decisionItems24!=='function')return holdWhyRaw574();
+ const di=decisionItems24;let memo=null;
+ decisionItems24=function(...a){return a.length?di.apply(this,a):(memo??=di.apply(this,a));};
+ try{return holdWhyRaw574();}finally{if(decisionItems24!==di)decisionItems24=di;}
+}
+function holdWhyRaw574(){
  if(!s||s.dead||!s.clock)return 'dead';
  if(s.clock.running)return 'running';
  try{if($('#modal').open)return 'modal';}catch(e){return 'modal';}
@@ -40,6 +48,14 @@ function holdWhy574(){
  try{if(typeof L403!=='undefined'&&L403&&L403.cur)return 'tour';}catch(e){}
  try{if(typeof holds27563==='function'&&holds27563())return 'stop27563';}catch(e){return 'err';}
  try{if(typeof openStops27567==='function'&&openStops27567())return 'stopKind';}catch(e){return 'err';}
+ // Поездка ждёт решения (journey57, в stopKinds277): holdOne27563 смотрит статус записи, а у поездки он 'planned' или
+ // 'approved' — пункт держит время, пока поездка правда ждёт (decisionActive24) и пункт не отложен «×» (проверка 574).
+ try{
+  if(typeof decisionItems24==='function'&&typeof decisionActive24==='function')for(const i of decisionItems24()||[]){
+   const r=i&&i.ref;if(!r||r.kind!=='journey57')continue;
+   if(decisionActive24(r)&&!(typeof snoozed270==='function'&&snoozed270(r,i.q)))return 'journey';
+  }
+ }catch(e){return 'err';}
  // «Насыщенно»: обычные пункты (каталог 245, имя ребёнка, роль в постановке) сами держат время, пока на них не ответили.
  try{
   const ord=typeof tempoOf277==='function'?!!(tempoOf277()||{}).ordStops:false;
@@ -80,7 +96,9 @@ if(B574.toggleClock)toggleClock=function(...a){
  try{if(s&&s.clock)Z574.want=!!(s.clock.running||s.clock.resumeAfterChoice);Z574.idle=0;}catch(e){}
  return out;
 };
-if(B574.start)start=function(...a){const out=B574.start.apply(this,a);try{if(s&&s.clock&&!s.dead)Z574.want=true;Z574.idle=0;}catch(e){}return out;};
+// Только если жизнь правда началась (s — новый объект): start, остановленный окном «Сыгранное не сохранено» 275, не
+// пускает время прежней жизни после «Отмена» (проверка 574).
+if(B574.start)start=function(...a){const s0=s;const out=B574.start.apply(this,a);try{if(s&&s!==s0&&s.clock&&!s.dead){Z574.want=true;Z574.idle=0;}}catch(e){}return out;};
 // Конец ответа на окно — время сразу идёт, если ждать нечего.
 if(B574.settleChoice)settleChoice=function(...a){const out=B574.settleChoice.apply(this,a);check574('settle');return out;};
 if(B574.closeModal)closeModal=function(...a){const out=B574.closeModal.apply(this,a);check574('close');return out;};
@@ -119,10 +137,13 @@ if(B574.conferenceMonth197)conferenceMonth197=function(...a){
  try{const z2=path16().conferences197;if(z2&&z2.offer&&z2.offer!==o0&&z2.offer.status==='available')z2.cf574=t;}catch(e){}
  return out;
 };
-// «Предупреждение» и «Срок для решения вопроса с арендой» 42: окном раз в cfg574.house.lease месяцев на договор.
+// «Предупреждение» и «Срок для решения вопроса с арендой» 42: окном раз в cfg574.house.lease месяцев на договор и стадию.
+// Ключ — договор и стадия (проверка 574): «Срок …» приходит через два месяца после «Предупреждения» о том же договоре
+// и называет срок выселения — по одному договору он съедался записью. Повторы «Срока …» (договорённость сорвалась
+// снова — их было до 33 за жизнь) — по-прежнему не чаще раза в год.
 if(B574.housingNotice42)housingNotice42=function(stage,lease,message,...rest){
  if(!on574()||!s||!['warning','notice'].includes(stage))return B574.housingNotice42.call(this,stage,lease,message,...rest);
- const z=st574(),H=z.hn??={},k=String(lease),t=tick574();
+ const z=st574(),H=z.hn??={},k=String(lease)+':'+String(stage),t=tick574();
  if(!(Number.isFinite(H[k])&&t-H[k]<cfg574.house.lease)){
   const n0=(s.pending||[]).length;
   const out=B574.housingNotice42.call(this,stage,lease,message,...rest);

@@ -104,6 +104,18 @@ async function page(browser, { country = 'de', seed = 574, on = true } = {}) {
           // Д. Пауза игрока: время стоит, сколько бы часы ни проверяли.
           __pulse(Date.now()); __pulse(Date.now()); out.e0 = s.clock.running;
           toggleClock(); out.e1 = s.clock.running; __pulse(Date.now()); __pulse(Date.now()); __pulse(Date.now()); out.e = s.clock.running;
+          // Е. Поездка ждёт решения (journey57 в stopKinds277) держит время, пока пункт не отложен.
+          toggleClock(); s.clock.running = false;
+          const tr = { id: 'trip574', status: 'planned', city: 'Берлин', hold57: { created: s.clock.ticks, reason: 'Проверка' }, departure: s.clock.ticks + 1 };
+          const T52 = travel52(); T52.trips.push(tr);
+          out.jw = holdWhy574(); __pulse(Date.now()); __pulse(Date.now()); __pulse(Date.now()); out.j = s.clock.running;
+          T52.trips.splice(T52.trips.indexOf(tr), 1);
+          __pulse(Date.now()); __pulse(Date.now()); out.j2 = s.clock.running;
+          // Ж. start(), который не начал жизнь (окно «Сыгранное не сохранено» 275), не пускает время прежней.
+          if (typeof B574 !== 'undefined' && B574.start) {
+            toggleClock(); out.z0 = Z574.want;
+            const b0 = B574.start; B574.start = function () {}; start(); out.z1 = Z574.want; B574.start = b0;
+          }
           out.stall = window.__stall574 || null;
           return out;
         });
@@ -113,6 +125,8 @@ async function page(browser, { country = 'de', seed = 574, on = true } = {}) {
           check(r.c === false, '1В: очередь окон держит время', r);
           check(r.d === false, '1Г: «До следующего важного» не трогается', r);
           check(r.e0 === true && r.e1 === false && r.e === false, '1Д: пауза игрока — время стоит', r);
+          check(r.jw === 'journey' && r.j === false && r.j2 === true, '1Е: поездка ждёт решения — держит время; ушла — время идёт', r);
+          check(r.z0 === false && r.z1 === false, '1Ж: start без новой жизни не пускает время прежней', r);
           check(r.stall && r.stall.n >= 2, '1: __stall574 пишет, где вернулся ход', r.stall);
         } else {
           check(r.a === false && r.b === false, '1: без __fix574On — как было (время стоит)', r);
@@ -163,11 +177,14 @@ async function page(browser, { country = 'de', seed = 574, on = true } = {}) {
           z.cf574 = s.clock.ticks - 40; conferenceMonth197(); out.c2 = n;
           B574.conferenceMonth197 = b0; delete z.cf574;
         }
-        // Аренда: «Срок для решения вопроса с арендой» и «Предупреждение» окном — раз в год на договор.
+        // Аренда: «Предупреждение» и «Срок для решения вопроса с арендой» окном — раз в год на договор и стадию:
+        // «Срок …» после «Предупреждения» о том же договоре — окном (проверка 574), его повтор в тот же год — записью.
         const cnt = () => s.pending.filter(q => q.type === 'housingNotice42').length;
-        s.pending = []; housingNotice42('notice', 'L574', 'Проверка'); out.h1 = cnt();
-        s.pending = []; housingNotice42('warning', 'L574', 'Проверка'); out.h2 = cnt();
+        s.pending = []; housingNotice42('warning', 'L574', 'Проверка'); out.h1 = cnt();
+        s.pending = []; housingNotice42('notice', 'L574', 'Проверка'); out.h2 = cnt();
+        s.pending = []; housingNotice42('notice', 'L574', 'Проверка'); out.h2b = cnt();
         s.pending = []; housingNotice42('notice', 'M574', 'Проверка'); out.h3 = cnt();
+        s.clock.ticks += 12; s.pending = []; housingNotice42('notice', 'L574', 'Проверка'); out.h4 = cnt(); s.clock.ticks -= 12;
         s.pending = [];
         out.log = s.log.slice(0, 3).map(e => e.title);
         return out;
@@ -175,7 +192,7 @@ async function page(browser, { country = 'de', seed = 574, on = true } = {}) {
       check(r.f1 === true && r.f2 === false && r.f3 === false && r.f4 === true, '3: ярмарка 552 окном — не чаще раза в 5 лет', r);
       check(r.s1 === true && r.s2 === false && r.s3 === true, '3: забастовка 552 окном — не чаще раза в 3 года', r);
       check(r.c1 === 0 && r.c2 === 1, '3: новое приглашение с докладом — не раньше чем через 3 года', r);
-      check(r.h1 === 1 && r.h2 === 0 && r.h3 === 1, '3: аренда 42 — окном раз в год на договор (другой договор — окном)', r);
+      check(r.h1 === 1 && r.h2 === 1 && r.h2b === 0 && r.h3 === 1 && r.h4 === 1, '3: аренда 42 — окном раз в год на договор и стадию («Срок …» после «Предупреждения» — окном, другой договор — окном)', r);
       check(Array.isArray(r.log) && r.log.some(t => /аренд/i.test(String(t))), '3: запись об аренде пишется и без окна', r.log);
       check(!errors.length, '3: без ошибок страницы', errors);
       await ctx.close();
