@@ -55,11 +55,12 @@ function rec540(title,text){
  finally{if(on){const i=ctx277.lastIndexOf('pol540');if(i>=0)ctx277.splice(i,1);}}
  return !!s.log?.length&&s.log[0]!==head;
 }
-function away540(){
- try{if(typeof heroAway416==='function'&&heroAway416(t540()))return true;}catch(e){}
+function away540(t=t540()){
+ try{if(typeof heroAway416==='function'&&heroAway416(t))return true;}catch(e){}
  try{if(typeof sickNow92==='function'&&sickNow92())return true;}catch(e){}
  return false;
 }
+function jail540(t=t540()){try{const a=typeof heroAway416==='function'?heroAway416(t):null;return !!a&&a.why==='jail';}catch(e){return false;}}
 function citizen540(cc=s.country){return (s.citizenships||[]).includes(cc)||s.citizenship===cc;}
 function freq540(){try{return typeof freq277==='function'?freq277('pol540'):1;}catch(e){return 1;}}
 
@@ -123,7 +124,8 @@ window.why540=why540;
 function key540(el){return '540|win|'+s.country+'|'+el;}
 function runH540(){const r=rd540()?.run;return r&&r.cc===s.country?fin540(r.h):0;}
 function seatH540(){const z=rd540()?.seat;return z&&z.cc===s.country?fin540(C540.seat.h):0;}
-function hours540(){if(!live540())return 0;if(away540())return 0;return runH540()+seatH540();}
+// 540 (проверка): часы — на тик, который показывает неделя (shownTick284), как 354: месяц, когда вас не будет дома, — 0.
+function hours540(t){if(!live540())return 0;if(away540(t??tick540()))return 0;return runH540()+seatH540();}
 window.hours540=hours540;
 function startRun540(lv,ok){
  const w=why540();if(w)return false;
@@ -133,6 +135,7 @@ function startRun540(lv,ok){
  const C=city540()||'';
  const go=()=>{
   if(made||why540())return;
+  if(fin540(s.cash)<S){try{if(typeof toast==='function')toast(fill540(X540.no.money,{S:money540(S)}));}catch(e){}return;}
   if(typeof spend231==='function'&&!spend231(S,'Предвыборная кампания'))return;
   const z=st540();z.n=fin540(z.n)+1;
   z.run={el,cc:s.country,city:C,lv,h:L.h,cost:S,p:odds540(lv),ok:!!ok,t0:t540(),again:!!(z.seat&&z.seat.cc===s.country)};
@@ -145,15 +148,16 @@ function startRun540(lv,ok){
  return made;
 }
 window.startRun540=startRun540;
+function trim540(z){if(z&&Array.isArray(z.hist)&&z.hist.length>20)z.hist.splice(0,z.hist.length-20);}
 function withdraw540(){
  const z=rd540();if(!z?.run)return;
  rec540(fill540(X540.recWithdraw[0],{C:z.run.city}),X540.recWithdraw[1]);
- z.hist.push({k:'withdraw',el:z.run.el,t:t540()});z.run=null;
+ z.hist.push({k:'withdraw',el:z.run.el,t:t540()});z.run=null;trim540(z);
 }
 function resign540(){
  const z=rd540();if(!z?.seat)return;
  rec540(fill540(X540.recResign[0],{C:z.seat.city}),X540.recResign[1]);
- z.hist.push({k:'resign',t:t540()});z.seat=null;
+ z.hist.push({k:'resign',t:t540()});z.seat=null;trim540(z);
 }
 // Варианты «Выдвинуться» — один ключ на выборы: число на кнопке = исход, больший шанс включает меньший.
 function runOpts540(){
@@ -175,11 +179,16 @@ function standWord540(v=stand540()){return X540.stand[v<8?0:v<20?1:v<35?2:3];}
 function gapWord540(g=gap540()){return X540.gap[g<.2?0:g<.4?1:2];}
 function repWord540(r){return X540.rep[r<40?0:r<65?1:2];}
 function card540(kind,title,sub,rows,opts,nMain){
+ // 540 (проверка): строки карточки 273 — объекты {label,value} (topRows273 читает r.value); массивы [подпись, значение] не показывались.
+ rows=(rows||[]).map(r=>Array.isArray(r)?{label:r[0],value:r[1]}:r);
  if(typeof nextCard273!=='undefined'){
-  nextCard273={kind,area:X540.tag,build:()=>({rows,need:[],more:[],main:opts.filter(o=>!o.disabled).slice(0,nMain).map(o=>o.label),foot:[],text:false,sub,mainSecondary:true,moreHint:''})};
+  // 540 (проверка): остальные доступные варианты — внизу (foot), а не в закрытом «Подробнее» (правило 275.99):
+  // «Воздержаться», «Отказать», «Не в этот раз», «Закрыть» были спрятаны.
+  const on=opts.filter(o=>!o.disabled).map(o=>o.label),main=on.slice(0,nMain),foot=on.slice(nMain);
+  nextCard273={kind,area:X540.tag,build:()=>({rows,need:[],more:[],main,foot,text:false,sub,mainSecondary:true,moreHint:''})};
   try{return show(title,'',opts);}finally{nextCard273=null;}
  }
- return show(title,sub+'\n'+rows.map(r=>r[0]+': '+r[1]).join('\n'),opts);
+ return show(title,sub+'\n'+rows.map(r=>r.label+': '+r.value).join('\n'),opts);
 }
 function polMenu540(){
  if(!s||s.dead)return;
@@ -230,7 +239,8 @@ function press540(z,T){
  let lives=false;try{lives=typeof livesWith75==='function'?!!livesWith75(P):!!P.cohabit;}catch(e){}
  if(!lives)return;
  const Pr=C540.press,h=hours540();if(!h)return;
- if(h+fin540(s.workHours)<Pr.hours)return;
+ let wh=0;try{wh=fin540(B540.schedule23?B540.schedule23()?.work:(s.job?s.workHours:0));}catch(e){wh=0;}
+ if(h+wh<Pr.hours)return;
  if(fin540(P.inner?.strain)>=Pr.stop)return;
  if(T-fin540(z.pt,-1e9)<Pr.gap)return;
  z.ps=(z.ps||[]).filter(x=>T-x[0]<12);
@@ -276,14 +286,22 @@ function month540(){
   const x=z[k];if(!x)continue;
   if(x.cc!==s.country||(x.city&&C&&x.city!==C)){
    if(k==='seat')rec540(fill540(X540.recMoved[0],{C:x.city}),X540.recMoved[1]);
+   else if(x.city)rec540(fill540(X540.recMovedRun[0],{C:x.city}),X540.recMovedRun[1]); /* 540 (проверка): кампания при переезде — тоже запись */
    z.hist.push({k:'moved',w:k,t:T});z[k]=null;
   }
+ }
+ // 540 (проверка): под стражей (срок 513, приговор 94) — кандидатуру снимают, из совета выводят.
+ if(jail540(T)){
+  if(z.run){rec540(fill540(X540.recJailRun[0],{C:z.run.city}),X540.recJailRun[1]);z.hist.push({k:'jail',w:'run',el:z.run.el,t:T});z.run=null;}
+  if(z.seat){rec540(fill540(X540.recJailSeat[0],{C:z.seat.city}),X540.recJailSeat[1]);z.hist.push({k:'jail',w:'seat',t0:z.seat.t0,t:T});z.seat=null;}
+  trim540(z);
  }
  if(z.run&&ym>=z.run.el)result540(z,T);
  if(z.seat&&ym>=z.seat.until&&!z.run){
   rec540(fill540(X540.recEnd[0],{C:z.seat.city}),X540.recEnd[1]);
   z.hist.push({k:'seat',t0:z.seat.t0,t:T});z.seat=null;
  }
+ trim540(z);
  press540(z,T);
  if(invite540(z,T))return;
  if(scene540(z,T))z.ns=fin540(z.ns)+1;
@@ -338,7 +356,7 @@ function openWin540(q){
     const own=(mine>=0)===pro;mood540(own?C540.mood.own:C540.mood.betray);
     const pa=partnerAx540();
     if(pa&&pa.ax){const ps=support540(vec,pa.ax);if((ps>=0)!==pro&&Math.abs(ps-(pro?1:-1))>1){let lives=false;try{lives=typeof livesWith75==='function'?!!livesWith75(pa.P):!!pa.P.cohabit;}catch(e){}
-     if(lives){const go=()=>rel540(pa.P,{strain:2});try{typeof withCause27547==='function'?withCause27547('views',go,null,[]):go();}catch(e){go();}text+=fill540(V.partner,{P:pa.P.name});}}}
+     if(lives){const go=()=>rel540(pa.P,{strain:2});try{typeof withCause27547==='function'?withCause27547('views',go,null,[]):go();}catch(e){go();}text+=fill540(V.partner,{P:typeof given27536==='function'?given27536(pa.P):pa.P.name});}}}
    }
    rec540(fill540(V.rec,{T:topic}),text);
   };
@@ -448,7 +466,7 @@ function lent540(){
   if(typeof easter178!=='function')return false;
   const E=easter178(s.year);if(!E)return false;
   const e=new Date(E),st=new Date(e.getTime()-46*864e5),m=fin540(s.clock?.month);
-  return m>=st.getMonth()&&m<=e.getMonth();
+  return m>=st.getUTCMonth()&&m<=e.getUTCMonth();
  }catch(e){return false;}
 }
 // Что человек не ест по вере: список ключей правил diet540.rules.
@@ -465,7 +483,9 @@ function dishBad540(r,key,bans){
  const txt=String(r[1]||'')+' '+String(r[2]||''),R=DI540.rules;
  for(const b of bans){
   if(b==='sausage'&&DI540.halal.includes(key))continue;
-  if(R[b]&&R[b].test(txt))return true;
+  // 540 (проверка): «к пиву», «к вину» — что подают рядом, а не что в блюде.
+  const x=b==='alcohol'?txt.replace(/(^|[^а-яё])к (пиву|вину)(?![а-яё])/gi,'$1'):txt;
+  if(R[b]&&R[b].test(x))return true;
  }
  return false;
 }

@@ -8,6 +8,9 @@
 //  3. В совете: часы недели, сцена «Голосование в совете», известность 443, напряжение партнёра с причиной pol540.
 //  4. Кухня по вере: верующему мусульманину нет свинины и вина ни в «Приготовить ужин вместе», ни в блюде праздника 527.
 //  5. Продолжение 274 снимает s.pol540; страна без выборов — нет пути.
+//  6. (проверка 540) Правила diet540 на текстах блюд: кириллица без \b, «сало», «ром», «в красном вине», раки; печенье и
+//     фаршированный перец — не мясо; маскарпоне — не карп; конский окорок — не свинина; «к пиву» — не алкоголь.
+//  7. (проверка 540) Строки карточки «Местные выборы» видны; под стражей кандидатуру снимают и из совета выводят.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const det = require('./det27567.js');
@@ -111,6 +114,23 @@ async function page(browser, { country = 'ru', seed = 527, gender = 'f', on = tr
     check(BASE || /(Текущая сборка —|до неё) 540/.test(D('CLAUDE.md').split('\n## ')[0]) && /Политика как карьера и кухня по вере с 540/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-540.txt')), '0. CLAUDE.md, CHANGES-540.txt');
   }
 
+  if (want(6) && !BASE) {
+    const vm = require('vm'), cx = {}; vm.createContext(cx);
+    vm.runInContext(D('politics540-data.js') + ';this.DI=diet540;', cx);
+    const R = cx.DI.rules, T = (k, s) => R[k].test(s);
+    const yes = [['pork', 'Сало с чесноком — солёное сало с чёрным хлебом'], ['pork', 'Борщ украинский — свекольный суп с фасолью, салом и пампушками'], ['pork', 'Лечон — поросёнок, зажаренный целиком'],
+      ['alcohol', 'Ромовый кекс — плотный рождественский кекс с ромом'], ['alcohol', 'Кок-о-вен — курица, тушённая в красном вине с грибами'], ['alcohol', 'Кайпиринья — напиток из лайма и тростниковой водки'], ['alcohol', 'Кранахан — десерт со сливками и виски'],
+      ['shell', 'Лейпцигская смесь — овощное рагу с раками'], ['shell', 'Клэм-чаудер — суп с моллюсками'], ['beef', 'Гуляш — густое мясное рагу с паприкой'], ['meat', 'Альбондигас — фрикадельки в томатном соусе'], ['meat', 'Хинкали — сочные пельмени'],
+      ['fish', 'Байкальская уха — уха из сига или омуля'], ['fish', 'Арсик — карп в острой жёлтой пасте']];
+    const no = [['meat', 'Спекулос — пряное хрустящее печенье'], ['meat', 'Фаршированный перец с сыром — перец, фаршированный сыром'], ['fish', 'Тирамису — кофейный десерт с маскарпоне'], ['pork', 'Жая — копчёный и запечённый конский окорок'],
+      ['fish', 'Сом там — салат из зелёной папайи'], ['alcohol', 'Ромео и Джульетта — белый сыр с гуавовой пастой'], ['alcohol', 'Винегрет — салат из свёклы'], ['alcohol', 'Аромат — ароматный чай'], ['meat', 'Сушки — к чаю'], ['meat', 'Мандус по-эмиратски — рыба на гриле'], ['meat', 'Нипс и татис — пюре к хаггису']];
+    const badY = yes.filter(([k, s]) => !T(k, s)), badN = no.filter(([k, s]) => T(k, s));
+    check(!badY.length, '6. diet540: запретное находится (сало, ром, в вине, раки, уха…)', badY);
+    check(!badN.length, '6. diet540: нормальные блюда не выкидываются (печенье, фаршированный сыром перец, маскарпоне, конский окорок…)', badN);
+    const known = new Set(Object.keys(vm.runInContext(D('meet277-data.js') + ';meet277Data', vm.createContext({})).cuisines));
+    check(cx.DI.halal.every(k => known.has(k)) && cx.DI.halal.includes('che'), '6. diet540.halal — только кухни meet277', cx.DI.halal.filter(k => !known.has(k)));
+  }
+
   const browser = await chromium.launch();
   console.log((BASE ? 'BASE: без файлов 540' : 'код: файлы 540') + (process.env.INF === 'off' ? ' · INF=off' : ' · с индексом'));
   try {
@@ -148,6 +168,7 @@ async function page(browser, { country = 'ru', seed = 527, gender = 'f', on = tr
         out.why = why540();
         polMenu540();
         out.title = document.querySelector('#modal h2')?.innerText || '';
+        out.rows = /Как вас знают в городе/i.test(document.querySelector('#modal')?.innerText || '');
         const b = __btn(/^Выдвинуться · скромно/i); out.hint = b ? b.innerText : '';
         const el = nextEl540(), p = odds540(0); out.pct = Math.round(p * 100); out.expect = h2752('540|win|de|' + el) < p;
         const cost = Math.max(10, Math.round(c().cost * cfg540.lv[0].money / 10) * 10);
@@ -168,6 +189,7 @@ async function page(browser, { country = 'ru', seed = 527, gender = 'f', on = tr
       check(r.young && /21/.test(r.young), '2. до 21 года выдвинуться нельзя', r.young);
       check(r.el1 === r.el2 && r.term === 5, '2. день выборов у страны один и тот же, раз в 5 лет (de)', [r.el1, r.el2, r.term]);
       check(r.wait >= 0 && r.why === '' && /Местные выборы/.test(r.title), '2. окно выдвижения открывается, «Местные выборы»', r);
+      check(r.rows, '2. строки карточки («Как вас знают в городе») видны', r.rows);
       check(new RegExp('пройдёте — ' + r.pct + '%').test(r.hint), '2. шанс на кнопке «Выдвинуться · скромно»', [r.hint, r.pct]);
       check(r.clicked && r.spent === r.cost && r.run && r.run.ok === r.expect && r.recRun, '2. деньги = кнопка, исход = бросок по ключу выборов', r);
       check(r.sch > 0 && r.week && /кампанию/.test(r.again || ''), '2. часы кампании — в неделе, второй раз не выдвинуться', [r.sch, r.week, r.again]);
@@ -196,6 +218,7 @@ async function page(browser, { country = 'ru', seed = 527, gender = 'f', on = tr
         if (q) {
           s.pending = [q]; resolvePending();
           out.title = document.querySelector('#modal h2')?.innerText || '';
+          { const b = __btn(/^Воздержаться/i); out.abst = !!b && !b.closest('details:not([open])'); }
           out.clicked = __click(/^Голосовать за/i); __close();
           out.rec = !!s.log.find(e => /^Голосование в совете · /.test(e.title));
         }
@@ -205,6 +228,7 @@ async function page(browser, { country = 'ru', seed = 527, gender = 'f', on = tr
       check(r.h === 6 && r.sch === 6, '3. в совете — 6 ч в неделю', r);
       check(r.fame > 0, '3. известность 443: часть pol540', r.fame);
       check(r.q && /Голосование в совете/.test(r.title || '') && r.clicked && r.rec, '3. сцена «Голосование в совете» и запись', r);
+      check(r.abst, '3. «Воздержаться» — на виду, не в закрытом «Подробнее»', r.abst);
       check(r.cause, '3. партнёру — напряжение с причиной pol540', r);
       check(!r.bad?.length && !r.mark?.length && !errors.length, '3. без NaN, разметки и ошибок', [r.bad, r.mark, errors]);
       await ctx.close();
@@ -215,7 +239,8 @@ async function page(browser, { country = 'ru', seed = 527, gender = 'f', on = tr
       const r = await ev(pg, () => {
         const out = {};
         __grow(30); __rent();
-        const R = diet540.rules, bad = d => R.pork.test(d.name + ' ' + d.what) || R.alcohol.test(d.name + ' ' + d.what);
+        // (проверка 540) «к пиву» / «к вину» — не алкоголь: проверяем тем же dishBad540, что фильтр.
+        const R = diet540.rules, bad = d => dishBad540([d.id, d.name, d.what], d.key, ['pork', 'alcohol']);
         const AX = heroAxes383;
         // Немецкий герой без веры: свинина бывает.
         s.origins = ['немецкое']; heroAxes383 = () => ({ ...AX(), faith: -.5 });
@@ -239,6 +264,7 @@ async function page(browser, { country = 'ru', seed = 527, gender = 'f', on = tr
         s.origins = ['турецкое']; heroAxes383 = () => ({ ...AX(), faith: .8 });
         out.dish = typeof dish527 === 'function' ? dish527('немецкое', 2030) : '';
         out.dishBad = R.pork.test(out.dish);
+        out.beer = [dishBad540(['x', 'Обатцда с хлебом', 'мягкий сыр, взбитый с паприкой, к пиву'], 'de', ['alcohol']), dishBad540(['x', 'Кок-о-вен', 'курица, тушённая в красном вине'], 'fr', ['alcohol']), dishBad540(['x', 'Казы', 'конская колбаса'], 'kz', ['sausage']), dishBad540(['x', 'Карривурст', 'жареная колбаса'], 'de', ['sausage'])];
         // Хранимое блюдо находится всегда.
         const D = data277m(); let pid = null; for (const [k, c] of Object.entries(D.cuisines)) for (const row of c[2]) if (!pid && R.pork.test(row[1])) pid = row[0];
         out.byId = !!dishById277m(pid);
@@ -250,6 +276,7 @@ async function page(browser, { country = 'ru', seed = 527, gender = 'f', on = tr
       check(Array.isArray(r.bans) && r.bans.includes('pork') && r.bans.includes('alcohol') && r.hit === 0 && r.n > 0, '4. верующему мусульманину — ни свинины, ни вина', r);
       check(r.guest === 0, '4. гостю-мусульманину тоже не предлагают', r.guest);
       check(r.dish && !r.dishBad, '4. блюдо праздника 527 — без свинины', r.dish);
+      check(JSON.stringify(r.beer) === '[false,true,false,true]', '4. «к пиву» — не алкоголь, «в красном вине» — алкоголь; казы (halal) — можно, карривурст — нет', r.beer);
       check(r.byId && r.restored > 1000, '4. кухни возвращаются, хранимые блюда находятся', r);
       check(!errors.length, '4. без ошибок', errors);
       await ctx.close();
@@ -269,6 +296,27 @@ async function page(browser, { country = 'ru', seed = 527, gender = 'f', on = tr
       check(/самим не выбирают/.test(r.why || '') && !(r.labels || []).some(l => /^Выдвинуться/i.test(l)), '5. Китай — выдвинуться нельзя, кнопок нет', r);
       check(r.cleared, '5. продолжение 274 снимает s.pol540', r);
       check(!errors.length, '5. без ошибок', errors);
+      await ctx.close();
+    }
+    if (want(7)) {
+      const { pg, ctx, errors } = await page(browser, { country: 'de' });
+      const r = await ev(pg, () => {
+        const out = {};
+        __grow(35); __rent(); s.citizenships = ['de'];
+        cfg540.inv.p = 0; cfg540.scene.p = 0;
+        const C = residenceCity(), ym = nowYM333();
+        s.pol540 = { v: 540, t0: s.clock.ticks, hist: [], ask: {}, run: { el: ym + 4, cc: 'de', city: C, lv: 0, h: 5, cost: 100, p: .5, ok: true, t0: s.clock.ticks, again: true }, seat: { t0: s.clock.ticks, el0: ym, until: ym + 4, cc: 'de', city: C, rep: 50, n: 1, sc: s.clock.ticks, y0: s.clock.ticks } };
+        const HA = heroAway416; heroAway416 = t => ({ why: 'jail', until: t + 24, text: 'под стражей' });
+        out.h = hours540();
+        __month();
+        heroAway416 = HA;
+        out.run = !!s.pol540.run; out.seat = !!s.pol540.seat;
+        out.recs = s.log.filter(e => /^(Снялись с выборов|Совет без вас) · /.test(e.title)).map(e => e.title + ': ' + e.text);
+        out.mark = __mark();
+        return out;
+      });
+      check(r.h === 0 && !r.run && !r.seat && r.recs?.length === 2, '7. под стражей — кандидатуру сняли, из совета вывели (две записи), часов нет', r);
+      check(!r.mark?.length && !errors.length, '7. без разметки и ошибок', [r.mark, errors]);
       await ctx.close();
     }
   } finally { await browser.close(); }
