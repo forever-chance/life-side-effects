@@ -41,7 +41,7 @@ function corpThr549(cc=s?.country){
  return cfg549.corp.thr*k;
 }
 // База корпоративного налога: выплаты из дела за год без возврата вложенного (free330), сверх порога.
-function corpBase549(t){t=t||(typeof tax266==='function'?tax266():{});return Math.max(0,fin549(t.business)-fin549(t.free330)-corpThr549());}
+function corpBase549(t,thr){t=t||(typeof tax266==='function'?tax266():{});return Math.max(0,fin549(t.business)-fin549(t.free330)-(thr??corpThr549()));}
 if(B549.taxYear27597)taxYear27597=function(t,base,rate,...rest){
  try{
   if(t&&corpOn549()){
@@ -60,14 +60,36 @@ if(B549.taxYear27597)taxYear27597=function(t,base,rate,...rest){
 };
 // Прогноз: та же база и ставка (подмена taxBase266 и taxRate266 только на одно умножение N0 внутри taxFc27597 —
 // ставка процентов вклада 294 в этом расчёте прежняя, ноль).
+// День рождения в прогнозе — после месяца k: год, порог (индекс цен 294) и «с 2024» — как в нём (at27514(k+1), как
+// capDue97 в taxFc27597), иначе через январь прогноз и факт расходились на рост порога.
 if(B549.taxFc27597)taxFc27597=function(t,...rest){
- if(!(t&&corpOn549()))return B549.taxFc27597.call(this,t,...rest);
+ const k=fin549(rest[2]);
+ let on=false,thr=null;
+ try{if(t&&on549()&&typeof at27514==='function'){on=!!at27514(k+1,()=>corpOn549());if(on)thr=fin549(at27514(k+1,()=>corpThr549()),null);}}catch(e){console.error(e);on=false;}
+ if(!on||thr==null)return B549.taxFc27597.call(this,t,...rest);
  const bB=taxBase266,bR=taxRate266,rentTax=rest[0];
  // Только вызов N0 — taxBase266(t, 0, rentTax): другие вызовы (налог практики 343, авторских 326) — прежние.
- taxBase266=function(tt,a2,a3,...q){if(tt===t&&arguments.length===3&&a2===0&&a3===rentTax){Z549.n0=true;return corpBase549(t);}return bB.call(this,tt,a2,a3,...q);};
+ taxBase266=function(tt,a2,a3,...q){if(tt===t&&arguments.length===3&&a2===0&&a3===rentTax){Z549.n0=true;return corpBase549(t,thr);}return bB.call(this,tt,a2,a3,...q);};
  taxRate266=function(...a){if(Z549.n0){Z549.n0=false;return cfg549.corp.rate;}return bR.apply(this,a);};
  try{return B549.taxFc27597.call(this,t,...rest);}finally{taxBase266=bB;taxRate266=bR;Z549.n0=false;}
 };
+// «Закрыть дело?» и «Продать дело» (330): прибыль сверх вложенного идёт в выплаты из дела за год (27512) — в ОАЭ с
+// 2024 её облагает корпоративный налог сверх порога; окно показывало налог по ставке 266 (у ОАЭ 0). Оценка — по тому,
+// что уже выплачено за год, и нынешнему порогу.
+if(typeof closeQuote330==='function'){
+ const bq=closeQuote330;
+ closeQuote330=function(b,...r){
+  const q=bq.call(this,b,...r);
+  try{
+   if(q&&corpOn549()&&typeof capPure330==='function'){
+    const fx=fxRate86(b.country),gain=Math.max(0,fin549(q.you)-Math.min(fin549(q.you),(fin549(capPure330(b))+fin549(q.prem))*fx));
+    const t=s.tax266||{},base0=fin549(t.business)-fin549(t.free330),thr=corpThr549();
+    q.tax=Math.max(0,(Math.max(0,base0+gain-thr)-Math.max(0,base0-thr))*cfg549.corp.rate);
+   }
+  }catch(e){console.error(e);}
+  return q;
+ };
+}
 if(B549.enterpriseMenu152)enterpriseMenu152=function(...args){
  const b=s?.enterprise152;
  if(!on549()||b?.status!=='active'||(b.country||s.country)!==cfg549.corp.cc)return B549.enterpriseMenu152.apply(this,args);
@@ -114,6 +136,10 @@ function start549(z,t){
  const since=fin549(j.remote336?.t,-1e9);if(t-since<C.after)return;
  // 336 сам ведёт «вернуться в офис» в своей стране — двух окон о работе сразу не бывает.
  if(s.remote336?.rto&&!s.remote336.rto.done)return;
+ // Не когда вас нет дома (служба, стража, больница, программа, поездка) и не в декрет, на больничном, в отпуске 302:
+ // срок ответа в три месяца иначе кончал бы работу, пока вы не можете ни вернуться, ни ответить.
+ try{if(typeof heroAway416==='function'&&heroAway416(t))return;}catch(e){}
+ try{if(typeof off93==='function'&&off93(t))return;if(typeof parentalLeave54==='function'&&parentalLeave54('player'))return;}catch(e){}
  const r=rate549(z,t);
  if(!(h2752('549|rto|'+t)<1-Math.pow(1-r,1/12)))return;
  const A=s.remote336?.abs?.[s.country];
@@ -126,8 +152,11 @@ function start549(z,t){
 }
 // Тик, с которого работы нет: месяц после срока, если вы всё ещё за границей.
 function due549(){const R=live549();return R?R.until+1:null;}
+// Переезд в страну работодателя уже идёт (дело pathMove, «Документы и переезд») — договор не кончается: дело
+// заканчивается после денег месяца, в котором истёк бы срок.
+function moving549(R){try{return (s.clock?.tasks||[]).some(x=>x&&x.kind==='pathMove'&&x.country===R.emp&&!['completed','cancelled'].includes(x.state));}catch(e){return false;}}
 function ends549(){
- try{if(!on549()||!s||s.dead||!s.job)return false;const d=due549();return d!=null&&t549()>=d&&abroad549();}catch(e){return false;}
+ try{if(!on549()||!s||s.dead||!s.job)return false;const d=due549();return d!=null&&t549()>=d&&abroad549()&&!moving549(live549());}catch(e){return false;}
 }
 function endJob549(){
  const j=s.job,T=t549(),co=j.company18||null,R=live549();
@@ -186,7 +215,7 @@ if(B549.whyWork415)whyWork415=function(e,...rest){
 
 // Окно и ответы.
 function card549(title,text,opts,c){
- if(typeof nextCard273!=='undefined')nextCard273={kind:'rto549',area:'Работа',title,h2:'hide',build:()=>({rows:c.rows||[],need:[],more:[],main:c.main||[],text:false})};
+ if(typeof nextCard273!=='undefined')nextCard273={kind:'rto549',area:'Работа',title,h2:'hide',build:()=>({sub:text,rows:c.rows||[],need:[],more:[],main:c.main||[],text:false})};
  try{show(title,text,opts);}finally{if(typeof nextCard273!=='undefined')nextCard273=null;}
 }
 function menu549(){

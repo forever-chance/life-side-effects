@@ -170,6 +170,29 @@ const EXTRA = () => {
       check(!r.error && r.rec && new RegExp(String(r.exp).replace(/\B(?=(\d{3})+(?!\d))/g, '[\\s\\u00a0]?')).test(r.rec), '2. сумма в записи — 9% от выплат сверх порога', r.rec);
       check(!errors.length, '2. ошибок страницы нет', errors.slice(0, 3));
       await ctx.close();
+      // 2б. День рождения после января: порог — по индексу цен года дня рождения (прогноз = факт), окно закрытия дела.
+      {
+        const P = await page(browser, { country: 'ae', seed: 431 }); await P.pg.evaluate(EXTRA);
+        const r = await ev(P.pg, () => {
+          __adult({ age: 30 }); if (typeof thought277 !== 'undefined') thought277.auto.base = 0;
+          s.year = Math.max(s.year, 2026); s.clock.month = 10; s.birthMonth = 1;
+          const t = tax266(); t.business = 2000000; t.creative = 0; t.rent = 0; s.cash = 3e6;
+          if (typeof corpThr549 !== 'function') return { none: 1 };
+          const thr0 = corpThr549(), F = forecast27514(4), notes = F.map(f => (f.notes || []).join(','));
+          const fcTax = notes.join('|').match(/налог за год ([\d\s\u00a0]+)/);
+          const bus = t.business;
+          let rec = null, thr1 = null;
+          for (let i = 0; i < 4 && !rec; i++) { if (s.clock.month === 0) thr1 = corpThr549(); __month(); rec = s.log.find(e => /Корпоративный налог/.test(e.text || '')); }
+          const m = rec ? (rec.text.match(/Налог за год[^\d]*?([\d][\d\s\u00a0]*)/) || rec.text.match(/Налог \d+% с дохода[^:]*:\s*([\d][\d\s\u00a0]*)/)) : null;
+          // окно закрытия: 9% с прибыли сверх вложенного и порога
+          let qt = null; try { const b = { cash: 500000, country: 'ae', capital27512: 0 }; tax266().business = 2000000; tax266().free330 = 0; qt = closeQuote330(b).tax; } catch (e) { qt = 'ERR ' + e.message; }
+          return { thr0, thr1, bus, fcTax: fcTax ? +fcTax[1].replace(/\D/g, '') : null, fact: m ? +m[1].replace(/\D/g, '') : null, rec: rec?.text, qt };
+        });
+        note('2б. ' + JSON.stringify(r).slice(0, 600));
+        check(BASE || (!r.error && !r.none && r.fcTax != null && r.fcTax === r.fact), '2б. день рождения после января: налог в прогнозе = в день рождения', r);
+        check(BASE || (!r.error && !r.none && r.qt > 0 && Math.abs(r.qt - 500000 * .09) < 2), '2б. «Закрыть дело?» в ОАЭ — корпоративный налог с прибыли сверх порога', r.qt);
+        await P.ctx.close();
+      }
       // Другие страны и до 2024 года — как без 549.
       const run = async index => {
         const { pg, ctx } = await page(browser, { country: 'ru', index });
@@ -202,7 +225,7 @@ const EXTRA = () => {
       check(!r.error && !r.none && !r.setup && r.q && r.R.emp === 'de' && r.R.cc === 'es', '3. окно «Работодатель просит вернуться» в очереди: работодатель в Германии, вы — в Испании', r);
       check(!r.error && /Германию до конца/.test(r.rec || '') && !/до до/.test((r.rec || '') + (r.items || []).join('') + (r.text || '')), '3. запись о просьбе, сроки без «до до»', r.rec);
       check(!r.error && (r.items || []).length === 1, '3. пункт «Ожидают ответа» до срока', r.items);
-      check(!r.error && (r.labels || []).some(l => /^Вернуться · Германия/.test(l)) && (r.labels || []).some(l => /^Попросить работать отсюда/.test(l)) && /согласится — \d+%/.test(r.text || ''), '3. кнопки: вернуться, попросить (шанс на кнопке), искать здесь', r.labels);
+      check(!r.error && (r.labels || []).some(l => /^Вернуться · Германия/.test(l)) && (r.labels || []).some(l => /^Попросить работать отсюда/.test(l)) && /согласится — \d+%/.test(r.text || '') && /Руководитель пишет|Согласие работать/.test(r.text || ''), '3. текст на виду; кнопки: вернуться, попросить (шанс на кнопке), искать здесь', r.labels);
       check(!r.error && (r.exp ? r.done === 'keep' : !r.done) && r.n === 0, '3. ответ руководителя = h2752 < шанса, Math.random не тратится', r);
     }
 

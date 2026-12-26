@@ -129,7 +129,7 @@ async function page(browser, { country = 'us', gender = 'f', age = '18', seed = 
         check(r.cls.every(c => c === 'answer') && r.sketch.every(c => c === 'sketch') && r.pend === 'answer', '1. классы записей и окна (director277-data.js)', r);
         check(r.vNl > r.vEg + .3 && r.vNl > .5 && r.vEg < .3, '2. удалённых вакансий в Нидерландах больше, чем в Египте (доля страны × тип)', { nl: r.vNl, eg: r.vEg });
         check(r.vUs > .2 && r.vUs < .8, '2. фильтр «Удалённо» в своей стране: часть профессий в квартал', r.vUs);
-        check(r.hService === 0 && r.hIt > .9, '2. гибрид: в сервисе — только у профессий с удалёнкой, у разработчика в США — почти всегда', { svc: r.hService, n: r.hServiceN, it: r.hIt });
+        check(r.hService === 0 && r.hServiceN > 0 && r.hIt > .9, '2. гибрид: в сервисе — только у профессий с удалёнкой, у разработчика в США — почти всегда', { svc: r.hService, n: r.hServiceN, it: r.hIt });
         const bR = r.btns.find(b => /^Попросить удалёнку/.test(b.t)), bH = r.btns.find(b => /^Попросить гибрид/.test(b.t));
         check(bR && bR.t.includes('шанс ' + Math.round(r.p.remote * 100) + '%') && bH && bH.t.includes('шанс ' + Math.round(r.p.hybrid * 100) + '%'), '3. «Формат работы»: шанс на кнопке', r.btns);
         check(r.res === r.expect && r.rand === 0, '3. исход просьбы = h2752 < шанса, Math.random не тратится', r);
