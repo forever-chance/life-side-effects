@@ -11,7 +11,7 @@
 // объявления аренды и покупки, вузы ar, вакансии и выход на работу, родной испанский;
 // 3 — прогноз на полгода = факт на семье в Буэнос-Айресе («привычка сама» выключена);
 // 4 — жизни других стран не изменились: ru с рождения, br с 18, mx с рождения — MONTHS мес. в REF и в 374 при
-// window.__pendingCountries = ['ar', 'ae', 'ph'], JSON.stringify(s) побайтово (det27567).
+// window.__pendingCountries = ['ar', 'ae', 'ph', 'pe'], JSON.stringify(s) побайтово (det27567).
 'use strict';
 const fs = require('fs'), path = require('path'), cp = require('child_process'), vm = require('vm'), os = require('os');
 const { chromium } = require('playwright');
@@ -136,7 +136,7 @@ const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCa
     async function page({ old = false, seed = 374, country = 'ar', age = '0', gender = 'f', all = true, mode = '', want = '' } = {}) {
       const useOld = old || BASE;
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
-      await ctx.addInitScript(([inf, all]) => { if (inf === 'off') window.__inf294Off = true; if (all) window.__countries357All = true; else window.__health409Off = /* 400: сравнение с REF до 409 — прежний риск смерти (409 меняет его нарочно) */ window.__pendingCountries = ['ar', 'ae', 'ph']; /* §4 — страна снова не готова */ }, [INF, all]);
+      await ctx.addInitScript(([inf, all]) => { if (inf === 'off') window.__inf294Off = true; if (all) window.__countries357All = true; else window.__health409Off = /* 400: сравнение с REF до 409 — прежний риск смерти (409 меняет его нарочно) */ window.__pendingCountries = ['ar', 'ae', 'ph', 'pe']; /* §4 — страна снова не готова */ }, [INF, all]);
       await ctx.route('**/*', r => {
         const u = new URL(r.request().url());
         if (u.hostname !== 'game.local') return r.abort();
