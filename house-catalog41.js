@@ -84,3 +84,49 @@ if (typeof expansion95 !== 'undefined' && expansion95.pe) {
   for (const r of houseCatalog41.filter(x => x.country === 'mx'))
     houseCatalog41.push({...r, id: r.id.replace('house-mx-', 'house-pe-'), country: 'pe', purchase: k(r.purchase, .158), rent: k(r.rent, .105), roomRent: k(r.roomRent, .105), areas: r.areas ? [...r.areas] : r.areas, note: ''});
 }
+/* 569 «Нигерия, К0 и Д1»: дома Нигерии — те же типы и картинки, что у ЮАР (как у Кении 366: квартиры и частные дома),
+   цены — по той же формуле от расходов страны (expansion95.ng: cost / fx), то есть × отношение расходов Нигерии и ЮАР (C).
+   Запасной вариант: цену объявления считает housingQuote97 по городу (economy97.ng). */
+if (typeof expansion95 !== 'undefined' && expansion95.ng && expansion95.za) {
+  const m = (expansion95.ng.profile.cost / expansion95.ng.fx) / (expansion95.za.profile.cost / expansion95.za.fx);
+  const k = a => a.map(n => Math.round(n * m));
+  for (const r of houseCatalog41.filter(x => x.country === 'za'))
+    houseCatalog41.push({...r, id: r.id.replace('house-za-', 'house-ng-'), country: 'ng', purchase: k(r.purchase), rent: k(r.rent), roomRent: k(r.roomRent), areas: r.areas ? [...r.areas] : r.areas, note: ''});
+}
+/* 572 «Ямайка, К0 и Д1»: дома Ямайки — те же типы и картинки, что у ЮАР (как у Кении 366: квартиры и частные дома),
+   цены — по той же формуле от расходов страны (expansion95.jm: cost / fx), то есть × отношение расходов Ямайки и ЮАР (C).
+   Запасной вариант: цену объявления считает housingQuote97 по городу (economy97.jm). */
+if (typeof expansion95 !== 'undefined' && expansion95.jm && expansion95.za) {
+  const m = (expansion95.jm.profile.cost / expansion95.jm.fx) / (expansion95.za.profile.cost / expansion95.za.fx);
+  const k = a => a.map(n => Math.round(n * m));
+  for (const r of houseCatalog41.filter(x => x.country === 'za'))
+    houseCatalog41.push({...r, id: r.id.replace('house-za-', 'house-jm-'), country: 'jm', purchase: k(r.purchase), rent: k(r.rent), roomRent: k(r.roomRent), areas: r.areas ? [...r.areas] : r.areas, note: ''});
+}
+
+/* 573 «Монголия, К0 и Д1»: дома Монголии — те же типы и картинки, что у Казахстана (панельные и новые квартиры, частные дома),
+   цены — × отношение расходов Монголии и Казахстана (expansion95: cost / fx) (C). Своего вида «юрта на участке» пока нет — Д2.
+   573 по проверке: цены казахстанских домов — в тенге (358: российские × 2), поэтому в тугрики — × cost Монголии / cost Казахстана
+   (то же отношение расходов в евро и курс тугрика к тенге); прежде было только отношение в евро — тенге шли за тугрики (в 6,5 раза
+   дешевле). Это запасной вариант: цену объявления считает housingQuote97 по городу (economy97.mn). */
+if (typeof expansion95 !== 'undefined' && expansion95.mn && expansion95.kz) {
+  const m = expansion95.mn.profile.cost / expansion95.kz.profile.cost;
+  const k = a => a.map(n => Math.round(n * m));
+  for (const r of houseCatalog41.filter(x => x.country === 'kz'))
+    houseCatalog41.push({...r, id: r.id.replace('house-kz-', 'house-mn-'), country: 'mn', purchase: k(r.purchase), rent: k(r.rent), roomRent: k(r.roomRent), areas: r.areas ? [...r.areas] : r.areas, note: ''});
+}
+/* 571 «Новая Зеландия, основа»: дома Новой Зеландии — те же картинки, что у Австралии (homeArt95: деревянные дома
+   с верандой, таунхаусы и квартиры), цены — по той же формуле от расходов страны (expansion95.nz: cost / fx), как у поздних
+   стран (C). Запасной вариант: цену объявления считает housingQuote97 по городу (economy97.nz). */
+if (typeof homeArt95 !== 'undefined' && typeof expansion95 !== 'undefined' && expansion95.nz) {
+  const annual = expansion95.nz.profile.cost / expansion95.nz.fx;
+  for (const art of homeArt95.filter(a => a.country === 'au')) {
+    const flat = art.kind === 'flat';
+    const tier = {low:.7,mid:1,high:1.45}[art.tier];
+    const scale = (low,high) => [low,high].map(n => Math.round(n*annual*tier));
+    houseCatalog41.push({...art, id: art.id.replace('house-au-', 'house-nz-'), country: 'nz', name: flat ? 'Квартира в городском доме' : 'Деревянный дом с верандой',
+      years:[1900,2026], floors:flat?[2,12]:[1,2], area:flat?[40,100]:[90,220],
+      rooms:flat?[2,4]:[4,7], bedrooms:flat?[1,3]:[2,5],
+      purchase:flat?scale(4,13):scale(7,20),rent:flat?scale(.023,.067):scale(.033,.09),
+      roomRent:scale(.012,.031),areas:['center','suburb'],note:''});
+  }
+}

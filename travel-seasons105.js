@@ -31,7 +31,8 @@ const citySeasons105 = {
  tr:{'Бодрум':'summer','Фетхие':'summer','Мармарис':'summer'},
  th:{'Краби':'winterSun','Пхи-Пхи':'winterSun','Хуахин':'winterSun'},
  eg:{'Эль-Гуна':'shoulder','Марса-Алам':'shoulder','Дахаб':'shoulder'},
- ru:{'Красная Поляна':'ski'}
+ ru:{'Красная Поляна':'ski'},
+ nz:{'Квинстаун':'southern','Милфорд-Саунд':'southern','Роторуа':'southern'} /* 571 */
 };
 
 function lodgingSeason105(d){
