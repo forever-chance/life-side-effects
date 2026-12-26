@@ -121,6 +121,22 @@ const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCa
       const nmOld = vm.createContext({}); vm.runInContext(git('names271-data.js') + ';this.D=names271Data;', nmOld);
       const same = Object.keys(nmOld.D.countries).filter(cc => cc !== 'ng').every(cc => JSON.stringify(nmOld.D.countries[cc]) === JSON.stringify(nm.D.countries[cc]));
       check(same && nm.D.countries.ng && nm.D.countries.ng.f.length >= 40 && nm.D.countries.ng.surnames.length >= 40, '1. names271: пулы других стран как в REF, ng — нигерийские имена и фамилии', nm.D.countries.ng && [nm.D.countries.ng.f.length, nm.D.countries.ng.surnames.slice(0, 5)]);
+      // 569 по проверке: клички Нигерии — по 25–40 на вид и пол, как у ae, ph, ke, ar, kz (561); кириллицей, без повторов,
+      // без кличек о внешности и происхождении; ни одна новая кличка не стоит в других пулах с другим полом (369.1).
+      {
+        const P = nm.D.countries.ng && nm.D.countries.ng.pets || {}, pbad = [], other = {};
+        for (const [cc, D] of Object.entries(nm.D.countries)) if (cc !== 'ng') for (const [k, L] of Object.entries(D.pets || {})) for (const n of L) (other[n] = other[n] || new Set()).add(k.split(':').pop());
+        for (const k of ['cat', 'dog', 'rabbit']) for (const g of ['m', 'f']) {
+          const L = P[k + ':' + g] || [];
+          if (L.length < 25 || L.length > 40) pbad.push(k + ':' + g + ' ' + L.length);
+          if (new Set(L.map(x => x.toLowerCase())).size !== L.length) pbad.push(k + ':' + g + ' повтор');
+          for (const n of L) {
+            if (!/^[А-Яа-яЁё][А-Яа-яЁё \-']*$/.test(n) || /^(Негр|Блэки|Браун|Чинит|Морен|Морит|Чина$|Тано$|Флако|Пича$|Чёрн|Бел(ый|ая)$|Ндизи$)/.test(n)) pbad.push(k + ':' + g + ' ' + n);
+            const o = other[n]; if (o && o.has(g === 'm' ? 'f' : 'm') && !o.has(g)) pbad.push(k + ':' + g + ' ' + n + ' — в других странах другого пола');
+          }
+        }
+        check(!pbad.length, '1. клички ng — по 25–40 на вид и пол, кириллицей, без повторов и кличек о внешности; пол по кличке не путается', pbad);
+      }
       const dist = sh('node tools/districts288_build.js'), clean = sh('git diff --quiet -- districts288-data.js');
       check(dist.ok, '1. districts288_build.js — собирается', dist.out.slice(-200));
       note('districts288-data.js после сборки ' + (clean.ok ? 'без изменений' : 'изменился — пересоберите и закоммитьте'));
