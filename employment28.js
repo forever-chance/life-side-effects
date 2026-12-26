@@ -3,7 +3,8 @@
 const fullHours28={nl:36,fr:35,de:38,uk:40,rs:40,ru:40,us:40,ca:40,es:38,jp:40,kr:40,cn:40,mx:40,br:40,kz:40 /* 358: ТК РК — 40 ч */,ke:45, /* 366: Кения — обычно 45 ч (Employment Act 2007; приказ о зарплатах — до 52), C */
  ar:45, /* 374 */
  ae:48, /* 384 */
- ph:48 /* 397 */};
+ ph:48, /* 397 */
+ jm:40 /* 572: B: неделя 40 ч */};
 const employmentBase28={permission16,makeVacancies16,replaceVacancy23,jobEligibility16,startJob16,jobDetailData20,hoursMenu};
 function studentWork28(country){const x=path16();let max=0;for(const permit of x.permits){if(permit.country!==country||permit.expires!==null&&permit.expires<=s.clock.ticks)continue;if(permit.work){max=Math.max(max,permit.workHours??80);continue;}if(country!=='uk'||permit.basis!=='study')continue;const a=x.applications.find(a=>a.id===permit.source),p=a&&prog16(a.program);if(!p||!['accepted','enrolled','completed'].includes(a.status))continue;const study=x.study;if(study?.application===a.id&&study.status==='paused')continue;const hours=['bachelor','master','phd'].includes(p.level)?20:p.level==='vocational'?10:0;max=Math.max(max,hours);}return max;}
 function workLimit28(country){if((s.citizenships||[]).includes(country)||s.citizenship===country)return 80;return studentWork28(country);}

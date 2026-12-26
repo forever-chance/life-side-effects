@@ -76,5 +76,6 @@ const wallets308Country={
  kz:{save:.05,pillow:3,shock:.09,c:'Н'},ke:{save:.03,pillow:2,shock:.14,c:'Н'}, /* 358: Казахстан — оценка */
  ar:{save:.05,pillow:2,shock:.15,c:'Н'}, /* 374 */
  ae:{save:.15,pillow:4,shock:.08,c:'Н'}, /* 384 */
- ph:{save:.08,pillow:4,shock:.1,c:'Н'} /* 397 */
+ ph:{save:.08,pillow:4,shock:.1,c:'Н'}, /* 397 */
+ jm:{"save":0.08,"pillow":3,"shock":0.12,"c":"C","src":"сбережения — «партнёр» (кружки взаимопомощи), переводы родни из-за границы"} /* 572: C */
 };

@@ -198,8 +198,8 @@ function findTables(G){
       if(d < 3 && v.length <= 60) v.forEach((x, i) => visit(x, p + '[' + i + ']', d + 1, root));
       return;
     }
-    const cck = keys.filter(k => ALLSET.has(k));
-    if(cck.length >= 10 || (cck.length >= 4 && cck.length * 2 >= keys.length)){
+    const cck = keys.filter(k => ALLSET.has(k)), ckn = keys.filter(k => ALLSET.has(k) || KNOWN.includes(k)); /* 572: коды неготовых стран реестра (jm) — тоже коды стран: таблица с их строкой не перестаёт быть страновой */
+    if(cck.length >= 10 || (cck.length >= 4 && ckn.length * 2 >= keys.length)){
       tables.push({ path: p, root, obj: v, kind: 'cc', keys });
       return;
     }

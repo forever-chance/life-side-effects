@@ -36,7 +36,8 @@ const forced27582={
  ke:{d:.5,minorOnly:true,sp:.3,c:'C'}, /* 366: Кения (C); 372: своей строкой — проверка «все страны с уверенностью» ищет строку страны */
  ar:{d:.67,sp:.5,pa:.5,c:'A'}, /* 374 */
  ae:{islam:true,c:'A'}, /* 384 */
- ph:{d:.5,sp:.5,pa:.5,c:'B'} /* 397 */
+ ph:{d:.5,sp:.5,pa:.5,c:'B'}, /* 397 */
+ jm:{d:.5,minorOnly:true,sp:.3,c:'C'} /* 572: C: Inheritance (Provision for Family and Dependants) Act — суд может выделить долю семье */
 };
 // Числа: части в завещании (0…max на человека), пожертвования — доля месячных расходов страны (c().cost/12).
 const will27582Cfg={

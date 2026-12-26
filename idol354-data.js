@@ -24,7 +24,8 @@ const idol354Country={
  kz:{path:'no'},ke:{path:'no'},
  ar:{path:'no'}, /* 374 */
  ae:{path:'no'}, /* 384 */
- ph:{path:'later',batch:3,age:[12,18],deb:[15,22],agencies:['Бантаян Ent.','Ла-Луна Мьюзик']} /* 397 */
+ ph:{path:'later',batch:3,age:[12,18],deb:[15,22],agencies:['Бантаян Ent.','Ла-Луна Мьюзик']}, /* 397 */
+ jm:{path:'no'} /* 572: B */
 };
 // Группы называются по зерну. Настоящие названия групп не использовать.
 const idol354Groups=['Lune 7','Sora9','Hanabi','Neon Bloom','Ember Club','Tide Street','Glass Garden','North Pilot','Paper Kite','Morning Coin','Salt Lamp','Quiet Hour'];

@@ -29,7 +29,8 @@ const cfg456={
   br:{k:0,c:'C',src:'залога нет: matrícula — первая плата при оформлении'},fr:{k:0,c:'B',src:'залога нет: Parcoursup — подтверждение места'},es:{k:0,c:'C',src:'залога нет: matrícula при зачислении'},
   de:{k:0,c:'B',src:'залога нет: Semesterbeitrag при оформлении'},cn:{k:0,c:'C',src:'залога нет'},it:{k:0,c:'C',src:'залога нет: первая часть tasse при оформлении'},
   tr:{k:0,c:'C',src:'залога нет'},th:{k:0,c:'C',src:'залога нет'},no:{k:0,c:'B',src:'залога нет'},eg:{k:0,c:'C',src:'залога нет'},ma:{k:0,c:'C',src:'залога нет'},
-  pl:{k:0,c:'C',src:'залога нет'},kz:{k:0,c:'C',src:'залога нет: грант по баллу ЕНТ или договор'},ke:{k:0,c:'C',src:'залога нет'},ar:{k:0,c:'C',src:'залога нет: государственные вузы бесплатны'}
+  pl:{k:0,c:'C',src:'залога нет'},kz:{k:0,c:'C',src:'залога нет: грант по баллу ЕНТ или договор'},ke:{k:0,c:'C',src:'залога нет'},ar:{k:0,c:'C',src:'залога нет: государственные вузы бесплатны'},
+ jm:{k:0,c:'C',src:'залога нет: плата за принятие места небольшая'} /* 572: C */
  },
  sys:{
   uk:{lim:5,ex:'UCAS',c:'A',src:'UCAS — до пяти программ за цикл'},
@@ -47,7 +48,8 @@ const cfg456={
   mx:{lim:null,c:'C',src:'без предела'},it:{lim:null,c:'C',src:'без предела'},au:{lim:null,c:'C',src:'UAC — до пяти предпочтений, в игре без предела'},
   za:{lim:null,c:'C',src:'без предела'},th:{lim:null,c:'C',src:'TCAS — по раундам, в игре без предела'},no:{lim:10,ex:'Samordna opptak',c:'B',src:'Samordna opptak — до десяти программ'},
   in:{lim:null,c:'C',src:'без предела'},id:{lim:null,c:'C',src:'SNBT — в игре без предела'},ma:{lim:null,c:'C',src:'без предела'},pl:{lim:null,c:'C',src:'без предела'},
-  ke:{lim:null,c:'C',src:'KUCCPS — в игре без предела'},ar:{lim:null,c:'C',src:'вступительных обычно нет'},ae:{lim:null,c:'C',src:'без предела'},ph:{lim:null,c:'C',src:'без предела'}
+  ke:{lim:null,c:'C',src:'KUCCPS — в игре без предела'},ar:{lim:null,c:'C',src:'вступительных обычно нет'},ae:{lim:null,c:'C',src:'без предела'},ph:{lim:null,c:'C',src:'без предела'},
+ jm:{lim:null,c:'C',src:'подача в каждый вуз отдельно, без предела'} /* 572: C */
  },
  cut:{base:40,k:.6,max:85,years:2}, // проходной балл: base + (селективность − 35) × k, не выше max; балл действует years лет после экзамена
  phd:{
@@ -59,7 +61,8 @@ const cfg456={
   us:{k:.45,m:60,kind:'stip',c:'B',src:'стипендия и ставка ассистента (RA/TA)'},
   ca:{k:.4,m:48,kind:'stip',c:'C',src:'funding package'},
   au:{k:.5,m:42,kind:'stip',c:'C',src:'RTP stipend'},
-  rs:{k:0},ru:{k:0},br:{k:0},jp:{k:0},es:{k:0},kr:{k:0},cn:{k:0},mx:{k:0},it:{k:0},tr:{k:0},za:{k:0},th:{k:0},in:{k:0},id:{k:0},eg:{k:0},ma:{k:0},pl:{k:0},kz:{k:0},ke:{k:0},ar:{k:0},ae:{k:0},ph:{k:0}
+  rs:{k:0},ru:{k:0},br:{k:0},jp:{k:0},es:{k:0},kr:{k:0},cn:{k:0},mx:{k:0},it:{k:0},tr:{k:0},za:{k:0},th:{k:0},in:{k:0},id:{k:0},eg:{k:0},ma:{k:0},pl:{k:0},kz:{k:0},ke:{k:0},ar:{k:0},ae:{k:0},ph:{k:0},
+ jm:{k:0} /* 572: C */
  },
  sup:{age:[42,64],trust0:55,mod:.005,lo:.25,hi:.93,talkGap:3,talk:{trust:3,strain:-3},ok:{trust:2,affection:1},fail:{strain:3},quiet:6,decay:1},
  pub:{from:2} // публикация — за принятый этап начиная с этого номера (0 — первый)
