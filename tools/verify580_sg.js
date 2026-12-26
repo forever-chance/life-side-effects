@@ -1,7 +1,7 @@
 // Проверки сборки 580 «Сингапур, К0 и Д1»: данные Сингапура в таблицах игры, страна ещё не готова (ready:false).
 //   node tools/verify580_sg.js           — с индексом цен 294
 //   INF=off node tools/verify580_sg.js   — без индекса
-//   BASE=1 — index.html и все файлы игры из REF (по умолчанию ca4e1972 — main перед 580): данных sg нет, проверки 0–3 падают.
+//   BASE=1 — index.html и все файлы игры из REF (по умолчанию bae2cc73 — main перед 580): данных sg нет, проверки 0–3 падают.
 //   ONLY=0,1,2,3,4 — только эти разделы; MONTHS=60 — сколько месяцев жизней (разделы 2 и 4).
 // Разделы: 0 — подключение (?v=580, кэш 317.453 и новее, CHANGES-580, CLAUDE.md, без lookbehind, text_audit);
 // 1 — данные без браузера (vm): строки основы у sg есть, страна не готова, деньги в согласованной мере
@@ -11,7 +11,7 @@
 // объявления, вузы, вакансии и выход на работу, родной английский (у китайской семьи — и китайский);
 // 3 — прогноз на год = факт на семье в Сингапуре («привычка сама» выключена);
 // 4 — жизни других стран не изменились: ru с рождения, de с 18, ph с рождения, mx с 18 — MONTHS мес. в REF и в 580 при
-// window.__pendingCountries = ['pe', 'ng', 'jm', 'mn', 'nz', 'sg'], JSON.stringify(s) побайтово (det27567).
+// window.__pendingCountries = ['ng', 'jm', 'mn', 'nz', 'sg'], JSON.stringify(s) побайтово (det27567).
 'use strict';
 const fs = require('fs'), path = require('path'), cp = require('child_process'), vm = require('vm'), os = require('os');
 const { chromium } = require('playwright');
@@ -19,7 +19,7 @@ const ROOT = path.resolve(__dirname, '..');
 const det = require('./det27567.js');
 const ORD = require('./order_check');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg' };
-const BASE = process.env.BASE === '1', REF = process.env.REF || 'ca4e1972' /* 580: main перед 580 (слияние 574 поверх 569–573 и 576), данных sg нет; до слияния с main — 2ddc0233 */, INF = process.env.INF || '';
+const BASE = process.env.BASE === '1', REF = process.env.REF || 'bae2cc73' /* 580: main перед 580 (579 — Перу открыта, поверх 569–574 и 576), данных sg нет; до слияний с main — 2ddc0233, ca4e1972 */, INF = process.env.INF || '';
 const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null, on = n => !ONLY || ONLY.has(String(n));
 const MONTHS = +(process.env.MONTHS || 60), FC = +(process.env.FC || 12);
 const git = f => { try { return cp.execSync('git show ' + REF + ':' + f, { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 28 }).toString(); } catch (e) { return null; } };
@@ -153,7 +153,7 @@ const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCa
     async function page({ old = false, seed = 580, country = 'sg', age = '0', gender = 'f', all = true, mode = '', want = '' } = {}) {
       const useOld = old || BASE;
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
-      await ctx.addInitScript(([inf, all]) => { if (inf === 'off') window.__inf294Off = true; if (all) window.__countries357All = true; else window.__health409Off = /* 400: сравнение с REF до 409 — прежний риск смерти (409 меняет его нарочно) */ window.__pendingCountries = ['pe', 'ng', 'jm', 'mn', 'nz', 'sg']; /* §4 — страна снова не готова */ }, [INF, all]);
+      await ctx.addInitScript(([inf, all]) => { if (inf === 'off') window.__inf294Off = true; if (all) window.__countries357All = true; else window.__health409Off = /* 400: сравнение с REF до 409 — прежний риск смерти (409 меняет его нарочно) */ window.__pendingCountries = ['ng', 'jm', 'mn', 'nz', 'sg']; /* §4 — страна снова не готова */ }, [INF, all]);
       await ctx.route('**/*', r => {
         const u = new URL(r.request().url());
         if (u.hostname !== 'game.local') return r.abort();
@@ -295,7 +295,7 @@ const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCa
           let where = '';
           if (!same) { const i = a.snaps.findIndex((x, k) => x !== b.snaps[k]); const x = a.snaps[i] || '', y = b.snaps[i] || ''; let k = 0; while (k < x.length && x[k] === y[k]) k++; where = 'снимок ' + i + ', символ ' + k + ': …' + x.slice(Math.max(0, k - 120), k + 80) + ' ⇄ ' + y.slice(Math.max(0, k - 120), k + 80); }
           check(/* 541: побайтовая сверка с давним REF меряет все сборки после него (440 и дальше — новые профессии на рынке) — только при LREF=1; без него — жизнь без ошибок */ same && !/^ERR/.test(a.snaps[0]) && a.snaps[0].length > 1000, '4. ' + country + ', ' + age + ' лет: ' + MONTHS + ' мес. в REF и в 580 — JSON.stringify(s) побайтово (' + a.snaps.length + ' снимков)', where || a.snaps[0].slice(0, 200));
-          check(a.probe === b.probe && !/ERR|(^|[|,])(sg|pe)([|,]|$)/.test(b.probe), '4. ' + country + ': «Выбрать страну вместе» 275.86 — те же страны, что в REF, без sg и pe', b.probe.slice(0, 200));
+          check(a.probe === b.probe && !/ERR|(^|[|,])sg([|,]|$)/.test(b.probe) /* 580: pe открыта в 579 — в REF она тоже есть */, '4. ' + country + ': «Выбрать страну вместе» 275.86 — те же страны, что в REF, без sg', b.probe.slice(0, 200));
           check(!a.errors.length && !b.errors.length, '4. ' + country + ': без ошибок страницы', [a.errors.slice(0, 2), b.errors.slice(0, 2)]);
         }
       }

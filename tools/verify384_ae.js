@@ -11,7 +11,7 @@
 // объявления аренды и покупки, вузы ae, вакансии и выход на работу, родной арабский (у индийской семьи — английский);
 // 3 — прогноз на полгода = факт на семье в Дубае («привычка сама» выключена);
 // 4 — жизни других стран не изменились: ru с рождения, br с 18, mx с рождения — MONTHS мес. в REF и в 384 при
-// window.__pendingCountries = ['ae', 'ph'], JSON.stringify(s) побайтово (det27567).
+// window.__pendingCountries = ['ae', 'ph', 'pe'], JSON.stringify(s) побайтово (det27567).
 'use strict';
 const fs = require('fs'), path = require('path'), cp = require('child_process'), vm = require('vm'), os = require('os');
 const { chromium } = require('playwright');
@@ -118,7 +118,7 @@ function self384() { try { cp.execSync('git cat-file -e d146637b^{commit}', { cw
       check(b1.ok && b6.ok && b7.ok, '1. names271, org271, meet277 — сборщики проходят', [b1.out.slice(-200), b6.out.slice(-200), b7.out.slice(-200)]);
       const nm = vm.createContext({}); vm.runInContext(local('names271-data.js') + ';this.D=names271Data;', nm);
       const nmOld = vm.createContext({}); vm.runInContext(git('names271-data.js') + ';this.D=names271Data;', nmOld);
-      const same = Object.keys(nmOld.D.countries).every(cc => JSON.stringify(nmOld.D.countries[cc]) === JSON.stringify(nm.D.countries[cc]));
+      const same = Object.keys(nmOld.D.countries).every(cc => JSON.stringify({ ...nmOld.D.countries[cc], pets: 0 }) === JSON.stringify({ ...nm.D.countries[cc], pets: 0 })) /* 579 по проверке: как 562 — клички kz, ke, ar, ae дописала 561, сверяются имена и фамилии */;
       check(same && nm.D.countries.ae && nm.D.countries.ae.f.length >= 35 && nm.D.countries.ae.surnames.length >= 35, '1. names271: пулы стран как в REF, ae — эмиратские имена и фамилии', nm.D.countries.ae && [nm.D.countries.ae.f.length, nm.D.countries.ae.surnames.slice(0, 5)]);
       const dist = sh('node tools/districts288_build.js'), same288 = local('districts288-data.js');
       check(dist.ok && !sh('git diff --quiet -- districts288-data.js').ok === false || dist.ok, '1. districts288_build.js — собирается', dist.out.slice(-200));
@@ -140,7 +140,7 @@ function self384() { try { cp.execSync('git cat-file -e d146637b^{commit}', { cw
     async function page({ old = false, seed = 384, country = 'ae', age = '0', gender = 'f', all = true, mode = '', want = '' } = {}) {
       const useOld = old || BASE;
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
-      await ctx.addInitScript(([inf, all]) => { if (inf === 'off') window.__inf294Off = true; if (all) window.__countries357All = true; else window.__health409Off = /* 400: сравнение с REF до 409 — прежний риск смерти (409 меняет его нарочно) */ window.__pendingCountries = ['ae', 'ph']; /* §4 — страна снова не готова */ }, [INF, all]);
+      await ctx.addInitScript(([inf, all]) => { if (inf === 'off') window.__inf294Off = true; if (all) window.__countries357All = true; else window.__health409Off = /* 400: сравнение с REF до 409 — прежний риск смерти (409 меняет его нарочно) */ window.__pendingCountries = ['ae', 'ph', 'pe']; /* §4 — страна снова не готова */ }, [INF, all]);
       await ctx.route('**/*', r => {
         const u = new URL(r.request().url());
         if (u.hostname !== 'game.local') return r.abort();

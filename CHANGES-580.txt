@@ -88,8 +88,14 @@ window.__pendingCountries = ['sg','pe'] — побайтово как до сб�
   names256-data, prof321-data; в реестре (meta) и dossier87.js у строки nz не было запятой перед sg. Поправлено,
   node --check всех правленых файлов; обход AST всех файлов со строками sg и JSON-источников (country-paths, rules,
   origins, asia, unis) — sg нигде не лежит внутри строки другой страны (в pensions283 сборка нашла это сама).
-- Тесты стран 569–573 и 580 — window.__pendingCountries = ['pe','ng','jm','mn','nz','sg']; REF verify580 —
-  ca4e1972 (main перед 580), git log своих файлов — без слияний.
+- Второе слияние: origin/main bae2cc73 (579 — Перу, Д2 и Д3, открытие). Конфликты — только служебные файлы
+  (кэш 317.453 > 317.452 у 579, build414 '580', «Что нового» — 580, потом 579, offline-assets — объединение,
+  index.html — ?v=580 у файлов, правленых обеими сторонами, fixes579*.js и business579-data.js — как в main) и
+  сгенерированные (concerts292, prof290 + mapping.md, prof295 — пересобраны; org271, names271, names271-freq,
+  films269 — пересобраны, совпали с автослиянием). Перу открыта, Сингапур остаётся ready:false.
+- Тесты стран 569–573 — window.__pendingCountries = ['pe','ng','jm','mn','nz','sg'] (их REF старше 579, pe там
+  не готова); verify580 — ['ng','jm','mn','nz','sg'] и REF bae2cc73 (main перед 580, pe открыта), проверка
+  «Выбрать страну вместе» — без sg (pe в REF есть); git log своих файлов — без слияний.
 - Деньги: nu 1,12 снят — как nu 1,6 у nz (проверка 571). Проба (scratch-копия probe360_family с s.year = 2022
   после start, 3 зерна, те же для всех стран):
       год пробы 2045:  sg nu 1,12 — 13,7% · sg без nu — 21,1% · nz 50,4% · au 32,3% (571: de 60,9%, uk 53,3%)

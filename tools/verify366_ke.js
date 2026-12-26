@@ -11,7 +11,7 @@
 // объявления аренды и покупки, вузы ke, вакансии и выход на работу, родной язык по семье;
 // 3 — прогноз на полгода = факт на семье в Найроби («привычка сама» выключена);
 // 4 — жизни других стран не изменились: ru с рождения, za с 18, mx с рождения — MONTHS мес. в REF и в 366 при
-// window.__pendingCountries = ['ke', 'ar', 'ae', 'ph'], JSON.stringify(s) побайтово (det27567).
+// window.__pendingCountries = ['ke', 'ar', 'ae', 'ph', 'pe'], JSON.stringify(s) побайтово (det27567).
 'use strict';
 const fs = require('fs'), path = require('path'), cp = require('child_process'), vm = require('vm'), os = require('os');
 const { chromium } = require('playwright');
@@ -114,7 +114,7 @@ const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCa
       check(b1.ok && b6.ok && b7.ok, '1. names271, org271, meet277 — сборщики проходят', [b1.out.slice(-200), b6.out.slice(-200), b7.out.slice(-200)]);
       const nm = vm.createContext({}); vm.runInContext(local('names271-data.js') + ';this.D=names271Data;', nm);
       const nmOld = vm.createContext({}); vm.runInContext(git('names271-data.js') + ';this.D=names271Data;', nmOld);
-      const same = Object.keys(nmOld.D.countries).every(cc => JSON.stringify(nmOld.D.countries[cc]) === JSON.stringify(nm.D.countries[cc]));
+      const same = Object.keys(nmOld.D.countries).every(cc => JSON.stringify({ ...nmOld.D.countries[cc], pets: 0 }) === JSON.stringify({ ...nm.D.countries[cc], pets: 0 })) /* 579 по проверке: как 562 — клички kz, ke, ar, ae дописала 561, сверяются имена и фамилии */;
       check(same && nm.D.countries.ke && nm.D.countries.ke.f.length >= 40 && nm.D.countries.ke.surnames.length >= 50 && ['кикуйю', 'луо', 'лухья', 'календжин', 'камба'].every(o => nm.D.origins[o]), '1. names271: пулы 26 стран как в REF, ke — кенийские имена и фамилии, происхождения кикуйю, луо, лухья, календжин, камба', nm.D.countries.ke && [nm.D.countries.ke.f.length, nm.D.countries.ke.surnames.slice(0, 5)]);
       const dist = sh('node tools/districts288_build.js'), same288 = local('districts288-data.js');
       check(dist.ok && !sh('git diff --quiet -- districts288-data.js').ok === false || dist.ok, '1. districts288_build.js — собирается', dist.out.slice(-200));
@@ -136,7 +136,7 @@ const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCa
     async function page({ old = false, seed = 366, country = 'ke', age = '0', gender = 'f', all = true, mode = '', want = '' } = {}) {
       const useOld = old || BASE;
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
-      await ctx.addInitScript(([inf, all]) => { if (inf === 'off') window.__inf294Off = true; if (all) window.__countries357All = true; else window.__health409Off = /* 400: сравнение с REF до 409 — прежний риск смерти (409 меняет его нарочно) */ window.__pendingCountries = ['ke', 'ar', 'ae', 'ph']; /* §4 — страна снова не готова */ }, [INF, all]);
+      await ctx.addInitScript(([inf, all]) => { if (inf === 'off') window.__inf294Off = true; if (all) window.__countries357All = true; else window.__health409Off = /* 400: сравнение с REF до 409 — прежний риск смерти (409 меняет его нарочно) */ window.__pendingCountries = ['ke', 'ar', 'ae', 'ph', 'pe']; /* §4 — страна снова не готова */ }, [INF, all]);
       await ctx.route('**/*', r => {
         const u = new URL(r.request().url());
         if (u.hostname !== 'game.local') return r.abort();
