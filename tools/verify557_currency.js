@@ -152,7 +152,7 @@ const prep = pg => ev(pg, () => {
         } finally { Math.random = R; }
         render();
         const scr = document.body.innerText;
-        return { out, fcOk, logs: s.log.slice(0, 40).map(e => e.title), scr: scr.slice(0, 20000), cash: s.cash, d: disp557('ru', s.year * 12 + s.clock.month).d, conv: convText557('Зарплата 1\u00a0200\u00a0000 ₽ и 650 ₽'), st: s.cur557 };
+        return { out, fcOk, logs: s.log.slice(0, 40).map(e => e.title), scr: scr.slice(0, 20000), cash: s.cash, d: disp557('ru', s.year * 12 + s.clock.month).d, conv: conv557('Зарплата 1\u00a0200\u00a0000 ₽ и 650 ₽'), st: s.cur557 };
       }, steps);
       const runB = await ev(B.pg, n => {
         const R = Math.random; Math.random = () => .97; const out = [];
@@ -160,33 +160,33 @@ const prep = pg => ev(pg, () => {
         return { out };
       }, steps);
       if (want(3)) {
-        check(runA && runB && JSON.stringify(runA.out) === JSON.stringify(runB.out), '3. счёт, зарплата, долг, кошелёк мамы — внутренние суммы те же, что без 557 (месяц за месяцем через смену)', [runA && runA.out && runA.out.slice(-2), runB && runB.out && runB.out.slice(-2)]);
+        check(runA && runB && JSON.stringify(runA.out) === JSON.stringify(runB.out), '3. счёт, зарплата, долг, кошелёк мамы — внутренние суммы те же, что без 557 (месяц за месяцем через смену)', [runA && (runA.error || runA.out.slice(-2)), runB && (runB.error || runB.out.slice(-2))]);
         check(runA && runA.d === 1000, '3. после смены на экране суммы ÷1000', runA && runA.d);
         check(runA && /^Зарплата 1\u00a0200 ₽\u2060 и 0,65 ₽\u2060$/.test(runA.conv), '3. «1 200 000 ₽» → «1 200 ₽», «650 ₽» → «0,65 ₽» (покупательная сила та же)', runA && JSON.stringify(runA.conv));
         const shown = runA && Math.round(runA.cash / 1000).toLocaleString('ru-RU');
-        check(runA && runA.scr.includes(shown + ' ₽'), '3. на экране счёт в новых деньгах', runA && shown);
-        check(runA && runA.fcOk.every(x => Math.abs(x) <= 2), '3. прогноз 27514 на месяц вперёд = факт (и через месяц смены)', runA && runA.fcOk);
+        check(runA && runA.scr && runA.scr.includes(shown + ' ₽'), '3. на экране счёт в новых деньгах', runA && shown);
+        check(runA && runA.fcOk && runA.fcOk.every(x => Math.abs(x) <= 2), '3. прогноз 27514 на месяц вперёд = факт (и через месяц смены)', runA && runA.fcOk);
       }
       if (want(4)) {
-        check(runA && runA.logs.includes('С января три нуля долой'), '4. новость 333 «С января три нуля долой»', runA && runA.logs);
-        check(runA && runA.logs.includes('Новые деньги · Россия'), '4. запись «Новые деньги · Россия» в день смены', runA && runA.logs);
-        check(runA && runA.logs.includes('Новые деньги'), '4. через 1–3 месяца — «Новые деньги»', runA && runA.logs);
+        check(runA && runA.logs && runA.logs.includes('С января три нуля долой'), '4. новость 333 «С января три нуля долой»', runA && runA.logs);
+        check(runA && runA.logs && runA.logs.includes('Новые деньги · Россия'), '4. запись «Новые деньги · Россия» в день смены', runA && runA.logs);
+        check(runA && runA.logs && runA.logs.includes('Новые деньги'), '4. через 1–3 месяца — «Новые деньги»', runA && runA.logs);
         const sec = await ev(A.pg, () => { const F = facts391('ru'); return (F.secs.find(x => x.key === 'cur557') || {}).text; });
         check(sec && /новые деньги/.test(sec) && /1998/.test(sec), '4. «Жизнь в стране» — раздел «Деньги» (1998 и новая смена)', sec);
+      }
+      if (want(8)) {
+        const r = await ev(A.pg, () => { render(); const b = SNAP(); render(); const t1 = document.body.innerText; yoScreen269(document.body); const t2 = document.body.innerText; const a = SNAP(); return { still: b === a, same: t1 === t2, diff: b === a ? [] : __diff(b, a) }; });
+        check(r && r.still && r.same, '8. отрисовка не пишет в s, повторная обработка не делит суммы второй раз', r);
       }
       if (want(5)) {
         const r = await ev(A.pg, () => {
           __moveTo('de', 'Лейпциг');
-          const a = convText557('Там 2\u00a0000\u00a0000 ₽, здесь 3\u00a0000 €');
+          const a = conv557('Там 2\u00a0000\u00a0000 ₽, здесь 3\u00a0000 €');
           __moveTo('ru');
-          const b = convText557('Там 2\u00a0000\u00a0000 ₽, здесь 3\u00a0000 €');
+          const b = conv557('Там 2\u00a0000\u00a0000 ₽, здесь 3\u00a0000 €');
           return { a, b };
         });
         check(r && r.a === 'Там 2\u00a0000 ₽\u2060, здесь 3\u00a0000 €' && r.b === r.a, '5. переезд в Германию и обратно: рубли на экране в новых, евро не тронуты', r);
-      }
-      if (want(8)) {
-        const r = await ev(A.pg, () => { render(); const b = SNAP(); render(); const t1 = document.body.innerText; yoScreen269(document.body); const t2 = document.body.innerText; return { still: b === SNAP(), same: t1 === t2 }; });
-        check(r && r.still && r.same, '8. отрисовка не пишет в s, повторная обработка не делит суммы второй раз', r);
       }
       if (want(7)) {
         const snap = await ev(A.pg, () => JSON.stringify(s));
@@ -202,9 +202,9 @@ const prep = pg => ev(pg, () => {
       const r = await ev(P.pg, f => {
         const R = fx294('pl', f.ey);
         window.__cur557Force = { cc: 'pl', k: 'euro', R, ey: f.ey, em: 0, ay: f.ay, am: f.am };
-        const before = convText557('Зарплата 51\u00a0600 zł');
+        const before = conv557('Зарплата 51\u00a0600 zł');
         s.year = f.ey; s.clock.month = 0;
-        const after = convText557('Зарплата 51\u00a0600 zł'), want = Math.round(51600 / R).toLocaleString('ru-RU');
+        const after = conv557('Зарплата 51\u00a0600 zł'), want = Math.round(51600 / R).toLocaleString('ru-RU');
         const sec = (facts391('pl').secs.find(x => x.key === 'cur557') || {}).text;
         return { before, after, want, R, sec };
       }, f);

@@ -82,7 +82,7 @@ function events557(cc){
  if(M557.k!==key){M557.k=key;M557.ev={};}
  if(M557.ev[cc])return M557.ev[cc];
  let L=[];
- try{L=[...real557(cc),...future557(cc),...forced557(cc)];}catch(e){console.error(e);}
+ try{const f=forced557(cc);L=[...real557(cc),...(f.length?f:future557(cc))];}catch(e){console.error(e);}
  L.sort((a,b)=>(a.ey*12+a.em)-(b.ey*12+b.em));
  return M557.ev[cc]=L;
 }
@@ -143,7 +143,7 @@ function convScreen557(root){
  for(let n=walk.nextNode();n;n=walk.nextNode()){const v=n.nodeValue;if(v&&v.length>2&&/\d/.test(v))todo.push(n);}
  for(const n of todo){const v=n.nodeValue,w=convText557(v,list);if(w!==v)n.nodeValue=w;}
 }
-window.convText557=t=>convText557(t,rules557());
+window.conv557=t=>convText557(t,rules557());
 if(B557.yoScreen269)yoScreen269=function(root,...rest){
  const out=B557.yoScreen269.call(this,root,...rest);
  try{convScreen557(root||document.body);}catch(e){console.error(e);}
