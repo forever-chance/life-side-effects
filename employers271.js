@@ -340,7 +340,7 @@ const foreignScript271=/[A-Za-z\u00C0-\u024F\u0600-\u06FF\u0E00-\u0E7F]/;
  if(typeof universities16==='undefined')return;
  for(const u of universities16){
   const name=uniNames271[u.country]?.[u.profile];
-  if(!name||!foreignScript271.test(u.name||'')&&!((u.country==='kz'||u.country==='ke'||u.country==='ar'||u.country==='ae'||u.country==='ph')/* 366; 374; 384; 397 */&&/^(Институт городских исследований|Колледж прикладных технологий|Академия искусств и медиа) /.test(u.name||''))/* 360 */)continue;
+  if(!name||!foreignScript271.test(u.name||'')&&!((u.country==='kz'||u.country==='ke'||u.country==='ar'||u.country==='ae'||u.country==='ph'||u.country==='ng')/* 366; 374; 384; 397; 569 по проверке: шаблонные вузы Нигерии — по uniNames271.ng */&&/^(Институт городских исследований|Колледж прикладных технологий|Академия искусств и медиа) /.test(u.name||''))/* 360 */)continue;
   u.previousName271=u.name;
   u.name=name+' · '+u.city;
  }

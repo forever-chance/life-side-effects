@@ -53,8 +53,9 @@ const D1 = ['adm345Country.ng', 'biz312Country.ng', 'businessMarket165.ng', 'cam
   'corners.ng', 'places190["ng|Лагос"]', 'cityNotes87["Лагос"]', 'carMarkets95.ng', 'carCountry2759.ng', 'tourPoints2759.ng', 'climateCountry2772.ng',
   'view383Country.ng', 'wed359Country.ng', 'bday361Country.ng', 'kin339Holiday.ng', 'holiday303.ng', 'localCalendar99.ng', 'localOutings100.ng', 'tourDestinations102.ng',
   'concert292Data.tiers.ng', 'meet277Data.museums.ng', 'news333Real.filter(e=>e.cc==="ng")[0]'];
-// Дыры паспорта CC=ng --check-new: каталоги культуры (Д3) и сознательные пропуски (дома — картинки ЮАР, переименованных вузов нет).
-const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCatalog269|houseCrop553|renamedUnis271)/;
+// Дыры паспорта CC=ng --check-new: только каталоги культуры (Д3). 569 по проверке: шаблонные вузы переименованы (renamedUnis271),
+// обрезка картинок домов — сознательный пропуск паспорта (houseCrop553).
+const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCatalog269)/;
 
 (async () => {
   console.log((BASE ? 'BASE: index.html и файлы игры из ' + REF : 'код: 569') + (INF === 'off' ? ' · INF=off' : ' · с индексом') + ' · ' + MONTHS + ' мес.');
@@ -126,7 +127,7 @@ const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCa
       const pass = sh('node tools/country_passport.js --check-new', { CC: 'ng' });
       const holes = pass.out.split('\n').filter(l => /^ДЫРА ng /.test(l)).map(l => l.replace(/^ДЫРА ng /, ''));
       const left = holes.filter(p => !LATER.test(p));
-      check(!left.length && holes.length <= 8, '1. паспорт CC=ng --check-new: дыры только в каталогах культуры Д3 и сознательных пропусках (' + holes.length + ')', left);
+      check(!left.length && holes.length <= 6, '1. паспорт CC=ng --check-new: дыры только в каталогах культуры Д3 (' + holes.length + ')', left);
       const chk = sh('node tools/country_passport.js --check'), strict = sh('node tools/country_passport.js --check --strict');
       check(chk.ok, '1. country_passport.js --check (готовые страны) — выход 0', chk.out.slice(-300));
       note('--check --strict (готовые): ' + (strict.ok ? 'выход 0' : 'выход 1 — ' + strict.out.slice(-200)));
