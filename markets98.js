@@ -6,7 +6,8 @@ const marketBaselines98 = {"nl":[17360,1350],"rs":[1950400,70560],"ru":[1203160,
  "ae":[70000,5000], /* 384 */
  "ph":[850000,15000], /* 397 */
  "pe":[65000,2000], /* 570 */
- "ng":[30000000,150000] /* 569: C: городская машина (подержанная «токунбо» и новая) ≈ 25–35 млн ₦, щенок породы ≈ 150 тыс. ₦ */};
+ "ng":[30000000,150000], /* 569: C: городская машина (подержанная «токунбо» и новая) ≈ 25–35 млн ₦, щенок породы ≈ 150 тыс. ₦ */
+ "jm":[3000000,60000] /* 572: C: городская машина (подержанная из Японии) ≈ 3 млн J$, щенок породы ≈ 60 тыс. J$ */};
 
 function carPrice98(model,country,used,condition,age) {
  const baseline=economyLocal97(marketBaselines98[country][0],country);
@@ -70,7 +71,8 @@ const dogSpotlight98 = {
  ae:['labrador','husky'], /* 384 */
  ph:['shih_tzu','poodle'] /* 397 */,
  pe:['shih_tzu','labrador'], /* 570 */
- ng:['german-shepherd','rottweiler'] /* 569: C: сторожевые собаки — как в ke */
+ ng:['german-shepherd','rottweiler'], /* 569: C: сторожевые собаки — как в ke */
+ jm:['german-shepherd','rottweiler'] /* 572: C: сторожевые собаки во дворе */
 };
 
 function breederBreeds98(kind,country=s.country) {

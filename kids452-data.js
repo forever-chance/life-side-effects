@@ -50,7 +50,8 @@ const early452Country={
  pl:{age:15,work:false,c:'B'},kz:{age:15,work:false,c:'C'},ke:{age:15,work:true,c:'C'},ar:{age:15,work:false,c:'C'},
  ae:{age:15,work:false,c:'C'},ph:{age:16,work:false,c:'C'},
  pe:{age:16,work:true,c:'C'} /* 570 */,
- ng:{"age":15,"work":true,"c":"C"} /* 569: C */
+ ng:{"age":15,"work":true,"c":"C"} /* 569: C */,
+ jm:{"age":16,"work":true,"c":"C"} /* 572: C */
 };
 const early452Def={age:16,work:false,c:'C'};
 const T452={

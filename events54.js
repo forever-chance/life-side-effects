@@ -117,7 +117,8 @@ const childPlacement143={"nl":[44,10],"rs":[44,8],"ru":[28,26],"us":[55,10],"br"
  "ae":[20,25], /* 384 */
  "ph":[12,22], /* 397 */
  "pe":[22,18], /* 570 */
- "ng":[45,15] /* 569: C: сирот берёт родня */};
+ "ng":[45,15], /* 569: C: сирот берёт родня */
+ "jm":[40,20] /* 572: C: сирот чаще берёт бабушка и родня */};
 function residentialPlacement143(country){
  const [family,residential]=childPlacement143[country]||[1,0];
  return chance(residential/(family+residential));

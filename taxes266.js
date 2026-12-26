@@ -12,7 +12,8 @@ const taxRates266={nl:.3,rs:.2,ru:.2,us:.25,br:.25,jp:.25,fr:.3,es:.25,de:.3,uk:
  ae:0, /* 384 */
  ph:.09, /* 397 */
  pe:.07, /* 570 */
- ng:0.1 /* 569: C: PITA 7–24% после вычета CRA ≈ 10% у средней зарплаты */};
+ ng:0.1, /* 569: C: PITA 7–24% после вычета CRA ≈ 10% у средней зарплаты */
+ jm:0.08 /* 572: C: подоходный 25% сверх порога 1,5 млн J$ в год (с 2023 — 1,7 млн) плюс взносы NIS, NHT, налог на образование ≈ 8% у средней зарплаты */};
 
 function taxRate266(country=s.country){return taxRates266[country]??.25;}
 function tax266(){return s.tax266??={business:0,creative:0,rent:0,arrears:0};}

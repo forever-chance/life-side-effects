@@ -31,7 +31,8 @@ const childAllowance150={nl:.045,rs:.018,ru:.032,us:.025,br:.022,jp:.042,
  ae:0, /* 384 */
  ph:0.012, /* 397 */
  pe:0, /* 570 */
- ng:0 /* 569: A: государственного пособия на детей нет */};
+ ng:0, /* 569: A: государственного пособия на детей нет */
+ jm:0 /* 572: B: всеобщего пособия на детей нет (PATH — помощь бедным по нуждаемости) */};
 function childBudget150(){
  const kids=s.people.filter(p=>p.alive&&(typeof ownChild53==='function'?ownChild53(p):p.role==='Ребенок')&&p.age<18&&p.country===s.country&&
   (!p.city18||p.city18===residenceCity()));

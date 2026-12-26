@@ -43,7 +43,8 @@ const jobs299={
  ae:{seek:[3,'Н'],apps:[40,100],net:[.55,.7],promo:[.07,.1],raise:[3,6],surv:[.85,.55,.4],uni:{broad:.85,top:.1,exam:false,retry:true},pt:.05,flex:{right:'none',since:0,size:0,ans:1,ok:.35},hunt:1.2}, /* 384 */
  ph:{seek:[5,'Н'],apps:[30,80],net:[.6,.75],promo:[.06,.1],raise:[5,7],surv:[.75,.5,.35],uni:{broad:.75,top:.08,exam:true,retry:false},pt:.15,flex:{right:'none',since:0,size:0,ans:1,ok:.35},hunt:.6} /* 397 */,
  pe:{seek:[5,'С'],apps:[30,70],net:[.65,.75],promo:[.06,.09],raise:[4,8],surv:[.75,.5,.35],uni:{broad:.7,top:.06,exam:true,retry:true},pt:.1,flex:{right:'none',since:0,size:0,ans:1,ok:.35},hunt:.7}, /* 570 */
- ng:{seek:[8,'С'],apps:[60,200],net:[.8,.85],promo:[.05,.08],raise:[5,10],surv:[.7,.45,.3],uni:{broad:.4,top:.05,exam:true,retry:true},pt:.05,flex:{right:'none',since:0,size:0,ans:1,ok:.3},hunt:.8} /* 569: C: формальную работу ищут долго и через знакомых; проба поиска — Д2 */
+ ng:{seek:[8,'С'],apps:[60,200],net:[.8,.85],promo:[.05,.08],raise:[5,10],surv:[.7,.45,.3],uni:{broad:.4,top:.05,exam:true,retry:true},pt:.05,flex:{right:'none',since:0,size:0,ans:1,ok:.3},hunt:.8}, /* 569: C: формальную работу ищут долго и через знакомых; проба поиска — Д2 */
+ jm:{seek:[7,'С'],apps:[50,150],net:[.75,.85],promo:[.05,.08],raise:[4,8],surv:[.7,.45,.35],uni:{broad:.5,top:.1,exam:true,retry:true},pt:.08,flex:{right:'none',since:0,size:0,ans:1,ok:.3},hunt:.7} /* 572: C: формальную работу ищут долго и через знакомых; проба поиска — Д2 */
 };
 
 // Числа механики. mult — общий регулятор (решение владелицы 04.12): 1 — медиана поиска как в стране; 0,7 — на треть

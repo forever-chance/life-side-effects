@@ -93,3 +93,12 @@ if (typeof expansion95 !== 'undefined' && expansion95.ng && expansion95.za) {
   for (const r of houseCatalog41.filter(x => x.country === 'za'))
     houseCatalog41.push({...r, id: r.id.replace('house-za-', 'house-ng-'), country: 'ng', purchase: k(r.purchase), rent: k(r.rent), roomRent: k(r.roomRent), areas: r.areas ? [...r.areas] : r.areas, note: ''});
 }
+/* 572 «Ямайка, К0 и Д1»: дома Ямайки — те же типы и картинки, что у ЮАР (как у Кении 366: квартиры и частные дома),
+   цены — по той же формуле от расходов страны (expansion95.jm: cost / fx), то есть × отношение расходов Ямайки и ЮАР (C).
+   Запасной вариант: цену объявления считает housingQuote97 по городу (economy97.jm). */
+if (typeof expansion95 !== 'undefined' && expansion95.jm && expansion95.za) {
+  const m = (expansion95.jm.profile.cost / expansion95.jm.fx) / (expansion95.za.profile.cost / expansion95.za.fx);
+  const k = a => a.map(n => Math.round(n * m));
+  for (const r of houseCatalog41.filter(x => x.country === 'za'))
+    houseCatalog41.push({...r, id: r.id.replace('house-za-', 'house-jm-'), country: 'jm', purchase: k(r.purchase), rent: k(r.rent), roomRent: k(r.roomRent), areas: r.areas ? [...r.areas] : r.areas, note: ''});
+}

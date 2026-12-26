@@ -61,7 +61,8 @@ const habits2811Country={
  ae:{smoke:[.2,.03],drink:[.1,.02],c:'C'}, /* 384 */
  ph:{smoke:[.38,.05],drink:[.25,.05],c:'C'} /* 397 */,
  pe:{smoke:[.12,.03],drink:[.55,.3],c:'C'}, /* 570 */
- ng:{"smoke":[0.1,0.01],"drink":[0.3,0.12],"c":"C"} /* 569: C */
+ ng:{"smoke":[0.1,0.01],"drink":[0.3,0.12],"c":"C"}, /* 569: C */
+ jm:{"smoke":[0.15,0.05],"drink":[0.15,0.06],"c":"C"} /* 572: C */
 };
 const habits2811T={
  resist:{
