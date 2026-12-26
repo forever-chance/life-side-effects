@@ -111,7 +111,7 @@ const EXTRA = () => {
       const off = JSON.parse(fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'));
       check(BASE || off.includes('events449.js') && off.includes('events449-data.js'), '0. offline-assets.json: файлы есть');
       check(BASE || require('./lib/ver454').cache(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8'), 309), '0. кэш 317.309 и новее');
-      check(BASE || +(/name:'(\d+)'/.exec(fs.readFileSync(path.join(ROOT, 'launch414-data.js'), 'utf8')) || [0, 0])[1] >= 449, '0. build414 — 449 и новее'); /* 541: без потолка кэша */
+      check(BASE || /name:'(?:(449|4[5-9]\d)|[5-9]\d\d)',title:'[^']+',cache:'317\.(309|3[1-9]\d|[4-9]\d\d)'/.test(fs.readFileSync(path.join(ROOT, 'launch414-data.js'), 'utf8')), '0. build414 — 449 и новее');
       const src = BASE ? '' : fs.readFileSync(path.join(ROOT, 'events449.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random/.test(src) && !/\(\?<[!=]/.test(src) && !/^(let|var) /m.test(src), '0. без Math.random, lookbehind и верхних let/var');
       const md = fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8');
