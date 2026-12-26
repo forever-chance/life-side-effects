@@ -5,6 +5,7 @@
 //   картинка — та же, что у человека с выбранным портретом новой рисовки (детские стадии — по его таблицам), адрес — ?v= выбранного;
 // • p.portrait33.id в сохранении не меняется (и после месяцев игры);
 // • новым людям за тысячи назначений эти семь не выпадают; в галерее создания жизни их нет;
+// • 395.20: шесть из семи перерисованы и с подмены сняты — проверяются те, что остались в portraitSub39519 (4-04);
 // • выбранные портреты — в новой рисовке (imageVersion 39…), того же пола; ошибок на странице нет.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
@@ -35,6 +36,9 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
   pg.on('pageerror', e => errors.push(String(e.message) + ' @ ' + String(e.stack || '').split('\n').slice(1, 3).join(' ')));
   await pg.goto('http://game.local/index.html');
   await pg.waitForFunction("typeof start==='function'&&document.querySelector('#country')", null, { timeout: 60000 });
+  // 395.20: подмены, которые остались (перерисованные 395.20 сняты с portraitSub39519)
+  const live = await pg.evaluate(() => typeof portraitSub39519 === 'undefined' ? null : Object.fromEntries(Object.entries(portraitSub39519).map(([a, b]) => [a.replace('portrait-', ''), b.replace('portrait-', '')])));
+  if (live) { for (const k of Object.keys(SUB)) if (!(k in live)) delete SUB[k]; }
   const g = await pg.evaluate(() => (typeof creationPool36 === 'function' ? creationPool36() : []).map(a => a.id));
   await pg.evaluate(() => {
     const n0 = Date.now(); let k = 0; Date.now = () => n0 + (k++);
@@ -71,18 +75,18 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
     out.assign = { n, hit: hit.slice(0, 5), pool: pool.filter(id => olds.includes(id)) };
     // Человек сохранения с прежним портретом: id не меняется после отрисовки и ensurePortraits33.
     const q = s.people.find(p => p.gender === 'm' && p.alive !== false) || s.people[0];
-    q.portrait33 = { id: 'portrait-1-06', assigned: 0, source: 'variety49' }; out.keepId = q.id;
+    q.portrait33 = { id: 'portrait-' + Object.keys(SUB)[0], assigned: 0, source: 'variety49' }; out.keepId = q.id; out.keepPid = q.portrait33.id;
     return out;
   }, SUB);
   check('картинка у человека с одним из семи портретов — та же, что у выбранного портрета (1, 4, 8, 13, 25, 50, 70 лет)', !t.img.length, t.img.slice(0, 5));
   check('выбранные портреты — новой рисовки (imageVersion 39…), мужские', !t.kind.length, t.kind);
   check('portraitHTML33 — файл выбранного портрета и его ?v=', !t.html.length, t.html.slice(0, 3));
-  check('новым людям за ' + t.assign.n + ' назначений семь не выпали, в пуле их нет', t.assign.n > 2500 && !t.assign.hit.length && !t.assign.pool.length, t.assign);
+  check('новым людям за ' + t.assign.n + ' назначений семь не выпали, в пуле их нет (' + Object.keys(SUB).join(', ') + ')', Object.keys(SUB).length > 0 && t.assign.n > 2500 && !t.assign.hit.length && !t.assign.pool.length, t.assign);
   check('в галерее создания жизни семи нет (' + g.length + ' портретов)', g.length > 50 && !g.some(id => Object.keys(SUB).includes(id.replace('portrait-', ''))), g.length);
 
   await pg.evaluate(() => { try { ensurePortraits33(); } catch (e) {} render(); for (let i = 0; i < 3; i++) { try { advanceMonth(); } catch (e) {} } render(); });
   const keep = await pg.evaluate(id => s.people.find(p => p.id === id)?.portrait33?.id, t.keepId);
-  check('p.portrait33.id в сохранении прежний после отрисовки и трёх месяцев', keep === 'portrait-1-06', keep);
+  check('p.portrait33.id в сохранении прежний после отрисовки и трёх месяцев', keep === t.keepPid, keep);
   check('ошибок на странице нет', !errors.length, errors.slice(0, 3));
   console.log(`\n${pass} ok, ${fail} FAIL`);
   await browser.close();

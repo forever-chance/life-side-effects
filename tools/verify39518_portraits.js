@@ -91,7 +91,7 @@ print(json.dumps(bad))`;
   check('каталог по рисунку: au-237-1-4 — рыжие (R), 5-10 и za-164-09 — тёмные (D); тон кожи по рисунку; пол прежний у всех 55', m['portrait-au-237-1-4'][1] === 'red' && m['portrait-au-237-1-4'][2] === 'R' && m['portrait-5-10'][2] === 'D' && m['portrait-za-164-09'][2] === 'D' && Object.entries(TONE).every(([k, v]) => m['portrait-' + k][0] === v) && IDS.every(id => m[id][3] === (MALE.includes(id.replace('portrait-', '')) ? 'm' : 'f')), m);
   const css = fs.readFileSync(path.join(ROOT, 'oil39320.css'), 'utf8');
   check('«Масло»: ?v=39518 без наклейки — в тех же четырёх правилах, что ?v=39517', (css.match(/\?v=39518"\]/g) || []).length === 4 && (css.match(/\?v=39517"\]/g) || []).length === 4);
-  check('строки таблиц у других портретов остались (275.38: ' + t.kidsLeft + ', 275.49: ' + t.agesLeft + ')', t.kidsLeft > 10 && t.agesLeft >= 3 /* 395.18: перерисованы 55 — строк 275.49 осталось 5 */ /* 395.14: 35 строк 275.49; 395.16 и 395.17 сняли ещё */, [t.kidsLeft, t.agesLeft]);
+  check('строки таблиц у других портретов остались (275.38: ' + t.kidsLeft + ', 275.49: ' + t.agesLeft + ')', t.kidsLeft > 10 && t.agesLeft >= 1 /* 395.20: перерисованы ещё 6 — строк 275.49 осталась одна */ /* 395.18: перерисованы 55 — строк 275.49 осталось 5 */ /* 395.14: 35 строк 275.49; 395.16 и 395.17 сняли ещё */, [t.kidsLeft, t.agesLeft]);
   check('28 новых портретов серии 300 (in-300-1-31…mx-300-1-58): в каталоге по одному, imageVersion 39518, свои стадии по возрасту, не доноры подмены', t.nw.every(x => x[1] === 1 && x[2] === '39518' && x[3] === true && x[4] === 0), t.nw);
   check('ошибок на странице нет', !errors.length, errors.slice(0, 3));
   console.log(`\n${pass} ok, ${fail} FAIL`);
