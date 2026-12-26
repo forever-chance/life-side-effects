@@ -13,6 +13,12 @@
 //     monthlyBudget видит строку.
 //  4. Бедный герой (запаса меньше нужного) с флагом — s 12 мес. побайтово как без файлов 577; без флага у богатого —
 //     тоже; с флагом — без NaN и ошибок; продолжение 274 снимает s.fix577.
+//  5. (проверка 577) Прогноз = факт 12 месяцев: автопополнение 378 и вклад 455 со сроком в окне; через уровень «два
+//     нужных» (день рождения 59 → 60: нужный запас вырос — строка «Сверх обычного» кончается); через 67 лет (378).
+//  6. (проверка 577) Прогноз = факт 12 месяцев со всеми флагами window.__…On вместе (как 565 раздел 2), de и ar.
+//  7. (проверка 577) Валюта: ребёнку в другой стране — по курсу; переезд между расчётом и списанием — в валюту новой
+//     страны. Функции 577 не пишут в s и не тратят Math.random; строка в «Что изменилось» 351 подписана.
+//  8. (проверка 577) Продолжение 274 за взрослую дочь: s.fix577 новой жизни снят, полгода без NaN.
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const D = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -72,6 +78,7 @@ async function page(browser, { country = 'de', seed = 577, gender = 'f', on = tr
     // Взрослый герой с работой; случайные траты 277.1 и удары 334 — выключены, чтобы прогноз = факт проверялся честно.
     window.__adult = (a = 40, sal = 3) => { const d = a - s.age; s.age = a; s.birthYear -= d; for (const p of s.people) if (p.alive) p.age += d; s.health = 90; s.mood = 60; s.clock.fatigue = 10; s.illness = null; try { thought277.auto.base = 0; } catch (e) {} if (sal) { s.job = generateJob(); s.job.salary = Math.round(c().wage * sal); try { activateHome(); moveHome('rent', residenceCity(), 'center'); } catch (e) {} __close(); } s.cash = c().cost * 3; };
     window.__E = () => c().cost / 12;
+    window.__diff = (A, B) => { const a = JSON.parse(A), b = JSON.parse(B), out = []; const walk = (x, y, p) => { if (out.length > 8 || x === y) return; if (typeof x !== 'object' || typeof y !== 'object' || !x || !y) { out.push(p + ': ' + JSON.stringify(x)?.slice(0, 60) + ' → ' + JSON.stringify(y)?.slice(0, 60)); return; } for (const k of new Set([...Object.keys(x), ...Object.keys(y)])) walk(x[k], y[k], p + '.' + k); }; walk(a, b, 's'); return out; };
     window.__ls = () => { const L = at27514(1, () => lines27514()); const l = L.out.find(x => x.id === 'lifestyle'); return l ? { v: l.v, note: l.note } : { v: 0, note: '' }; };
     window.__lines = id => at27514(1, () => lines27514()).out.filter(x => String(x.id).startsWith(id));
     window.__kid = (age = 30, cash = 0) => {
@@ -82,6 +89,9 @@ async function page(browser, { country = 'de', seed = 577, gender = 'f', on = tr
 }
 const diff577 = (A, B) => { const a = JSON.parse(A), b = JSON.parse(B), out = []; const walk = (x, y, p) => { if (out.length > 8 || x === y) return; if (typeof x !== 'object' || typeof y !== 'object' || !x || !y) { out.push(p + ': ' + JSON.stringify(x)?.slice(0, 80) + ' → ' + JSON.stringify(y)?.slice(0, 80)); return; } for (const k of new Set([...Object.keys(x), ...Object.keys(y)])) walk(x[k], y[k], p + '.' + k); }; walk(a, b, 's'); return out; };
 const INF_OFF = process.env.INF === 'off';
+const V538 = require('./verify538_forecast.js');
+const SAME = (r, tol = .002) => !!(r && Array.isArray(r.F) && Array.isArray(r.fact) && r.F.length && r.F.length === r.fact.length && r.F.every((v, i) => Math.abs(v - r.fact[i]) <= Math.max(5, Math.abs(r.fact[i]) * tol)));
+const REAL = html => html.replace('</head>', '<script>addEventListener(\'DOMContentLoaded\',()=>{window.__save0=save;window.__flush0=flushSave264;});</script></head>');
 
 (async () => {
   if (want(0)) {
@@ -214,6 +224,157 @@ const INF_OFF = process.env.INF === 'off';
       // Продолжение 274 снимает s.fix577.
       const src = D('fixes577.js');
       check(BASE || /delete F\.fix577/.test(src), '4. продолжение 274 снимает s.fix577');
+    }
+    if (want(5)) {
+      // а) автопополнение 378 и вклад 455, который закрывается на третьем месяце окна; ребёнок; день рождения в окне.
+      {
+        const { pg, ctx, errors } = await page(browser, { country: 'de', seed: 5775 });
+        const r = await ev(pg, () => {
+          __adult(50); __month(); __month();
+          const E = __E();
+          __kid(27, 0);
+          try { at27514(1, () => lines27514()); } catch (e) {}
+          s.cash = 520 * E;
+          const put = put378('fund', 60 * E), auto = setAuto378('fund', 2 * E), dep = depOpen455(30 * E, 12);
+          const d = s.money455 && s.money455.dep && s.money455.dep[0];
+          if (d) { d.t0 = s.clock.ticks - 9; d.t1 = s.clock.ticks + 3; }
+          s.birthMonth = (s.clock.month + 5) % 12; __close();
+          const F = forecast27514(12).map(f => Math.round(f.cash)), fact = [], sp = [];
+          for (let k = 0; k < 12; k++) { const t0 = s.fix577?.tot || 0; __month(); fact.push(Math.round(s.cash)); sp.push(Math.round((s.fix577?.tot || 0) - t0)); }
+          return { put, auto, dep, F, fact, sp, depLeft: (s.money455?.dep || []).length, E, bad: __bad() };
+        });
+        await ctx.close();
+        check(!BASE && r && r.put && r.auto && r.dep && r.depLeft === 0 && r.sp && r.sp.some(v => v > 0), '5а. вложения, автопополнение и вклад заведены, вклад закрылся, траты 577 идут', r && [r.put, r.auto, r.dep, r.depLeft, r.sp]);
+        check(SAME(r), '5а. прогноз = факт 12 месяцев: автопополнение 378, вклад 455 со сроком в окне, ребёнок, день рождения', r && [r.F, r.fact, r.sp]);
+        check(r && !(r.bad || []).length && !errors.length, '5а. без NaN и ошибок', r && [r.bad, errors.slice(0, 3)]);
+      }
+      // б) через уровень «два нужных»: в 59 запас чуть выше двух нужных, в 60 нужный вырос — строка кончается.
+      {
+        const { pg, ctx, errors } = await page(browser, { country: 'de', seed: 5776 });
+        const r = await ev(pg, () => {
+          __adult(59, 4.5); __month(); __month();
+          const E = __E(), k59 = keepE577();
+          s.age = 60; const k60 = keepE577(); s.age = 59;
+          s.cash = k59 + k60;
+          s.birthMonth = (s.clock.month + 3) % 12; __close();
+          const F = forecast27514(12).map(f => Math.round(f.cash)), fact = [], sp = [], ages = [];
+          for (let k = 0; k < 12; k++) { const t0 = s.fix577?.tot || 0; __month(); fact.push(Math.round(s.cash)); sp.push(Math.round((s.fix577?.tot || 0) - t0)); ages.push(s.age); }
+          return { k59: k59 / E, k60: k60 / E, F, fact, sp, ages, bad: __bad() };
+        });
+        await ctx.close();
+        const before = r && r.sp ? r.sp.filter((v, i) => r.ages[i] === 59) : [], after = r && r.sp ? r.sp.filter((v, i) => r.ages[i] === 60).slice(1, 4) : [];
+        check(!BASE && before.some(v => v > 0) && after.length && after.every(v => v === 0), '5б. до 60 лет траты сверх двух нужных идут, в первые месяцы после — нет (нужный запас вырос)', r && [r.k59, r.k60, r.sp, r.ages]);
+        check(SAME(r), '5б. прогноз = факт через уровень «два нужных»', r && [r.F, r.fact]);
+        check(r && !(r.bad || []).length && !errors.length, '5б. без NaN и ошибок', r && [r.bad, errors.slice(0, 3)]);
+      }
+      // в) через 67 лет: до дня рождения тратит 577, после — «Траты из накоплений» 378.
+      {
+        const { pg, ctx, errors } = await page(browser, { country: 'de', seed: 5777 });
+        const r = await ev(pg, () => {
+          __adult(66, 1.2); __month(); __month();
+          const E = __E();
+          s.cash = 420 * E; s.birthMonth = (s.clock.month + 3) % 12; __close();
+          const F = forecast27514(12).map(f => Math.round(f.cash)), fact = [], sp = [], s378 = [], ages = [];
+          for (let k = 0; k < 12; k++) { const t0 = s.fix577?.tot || 0; const L = __lines('spend378'); s378.push(L.length ? Math.round(L[0].v) : 0); __month(); fact.push(Math.round(s.cash)); sp.push(Math.round((s.fix577?.tot || 0) - t0)); ages.push(s.age); }
+          return { F, fact, sp, s378, ages, bad: __bad() };
+        });
+        await ctx.close();
+        const i67 = r && r.ages ? r.ages.indexOf(67) : -1;
+        check(!BASE && i67 > 0 && r.sp.slice(0, i67).some(v => v > 0) && r.sp.slice(i67 + 1).every(v => v === 0), '5в. до 67 лет — траты 577, после — нет', r && [r.sp, r.s378, r.ages]);
+        check(SAME(r), '5в. прогноз = факт через 67 лет (378 включается)', r && [r.F, r.fact]);
+        check(r && !(r.bad || []).length && !errors.length, '5в. без NaN и ошибок', r && [r.bad, errors.slice(0, 3)]);
+      }
+    }
+    if (want(6)) {
+      const ALL = [...new Set([...V538.ALL, '__fix577On'])].filter(f => !(process.env.NO577 && f === '__fix577On'));
+      for (const cc of (process.env.CCS || 'de,ar').split(',')) {
+        const { pg, ctx, errors } = await V538.page(browser, { seed: 5778, country: cc, index: INDEX, flags: ALL, on: true });
+        await ev(pg, V538.SCEN);
+        const r = await ev(pg, () => {
+          __adult({ age: 52, salary: 3, cashK: 6 });
+          __partner();
+          const kid = __person('Ребенок', 60, 27, 'f'); if (kid.bio27 && Array.isArray(kid.bio27.parents)) kid.bio27.parents = ['player']; kid.parentId = 'player';
+          try { at27514(1, () => lines27514()); } catch (e) {}
+          kid.privateCash = 0;
+          const E = c().cost / 12;
+          s.cash = 600 * E;
+          try { put378('fund', 60 * E); setAuto378('fund', 2 * E); } catch (e) {}
+          try { depOpen455(30 * E, 12); const d = s.money455.dep[0]; d.t0 = s.clock.ticks - 9; d.t1 = s.clock.ticks + 4; } catch (e) {}
+          s.birthMonth = (s.clock.month + 6) % 12;
+          if ($('#modal').open) closeModal(); s.pending = [];
+          const R = Math.random; Math.random = seeded269(7);
+          let F, fact = [], sp = 0;
+          try { F = __fc(12).F; const t0 = s.fix577?.tot || 0; for (let k = 0; k < 12; k++) { __month(); fact.push(Math.round(s.cash)); } sp = (s.fix577?.tot || 0) - t0; } finally { Math.random = R; }
+          return { F, fact, sp: Math.round(sp), bad: __bad(), dead: s.dead };
+        });
+        await ctx.close();
+        check(!BASE && r && r.sp > 0, '6. ' + cc + ': со всеми флагами траты 577 идут', r && (r.error || r.sp));
+        check(SAME(r), '6. ' + cc + ': прогноз = факт 12 месяцев со всеми флагами вместе', r && [r.F, r.fact]);
+        check(r && !r.error && !(r.bad || []).length && !errors.length && !r.dead, '6. ' + cc + ': без NaN и ошибок', r && [r.error, r.bad, errors.slice(0, 3)]);
+      }
+    }
+    if (want(7)) {
+      const { pg, ctx, errors } = await page(browser, { country: 'de', seed: 5779 });
+      const r = await ev(pg, () => {
+        __adult(45); __month(); __month();
+        const E = __E(), out = {};
+        const kid = __kid(30, 0);
+        try { at27514(1, () => lines27514()); } catch (e) {}
+        const p = s.people.find(x => x.id === kid); p.country = 'pl'; p.cc548 = 'pl'; p.city18 = cities.pl[0]; p.privateCash = 0;
+        s.cash = 600 * E;
+        // Функции 577 не пишут в s и не тратят Math.random.
+        { const A = SNAP(), R = Math.random; let n = 0; Math.random = function () { n++; return R(); };
+          try { keepE577(); full577(); wealth577(); plan577(); month282(lifestyleBase282.lines27514()); } finally { Math.random = R; }
+          const B = SNAP(); out.pure = B === A; out.rnd = n; if (!out.pure) out.d = window.__diff ? __diff(A, B) : 'diff'; }
+        // Строки, monthlyBudget и прогноз с флагом и без — пишут в s одно и то же.
+        { const R = Math.random; let n = 0; const run = on => { window.__fix577On = on; const A = SNAP(); Math.random = function () { n++; return R(); };
+            try { __lines('spend577'); monthlyBudget(); forecast27514(6); } finally { Math.random = R; window.__fix577On = 1; } return [A, SNAP()]; };
+          const keep = SNAP(); const [a0, a1] = run(0); const [b0, b1] = run(1);
+          out.same = a0 === keep && b0 === a1 && b1 === a1; out.rnd2 = n; }
+        // Ребёнку в Польше — по курсу.
+        const P = plan577(), k = P.kids.find(x => x.p.id === kid);
+        out.kidPlan = k ? k.v : 0; out.fx = fxRate86('de', 'pl');
+        const w0 = p.privateCash; s.fix577 = s.fix577 || { v: 577, said: 1, kids: {}, paidT: -1, tot: 0, kidTot: 0 }; s.fix577.paidT = -1;
+        month577(P, 'de'); out.kidGot = p.privateCash - w0;
+        // Переезд между расчётом и списанием: суммы — в валюту новой страны.
+        s.fix577.paidT = -1; const P2 = plan577(), fx = fxRate86('de', 'pl');
+        s.country = 'pl'; s.cash = s.cash * fx; const c0 = s.cash;
+        month577(P2, 'de'); out.moved = c0 - s.cash; out.want = P2.v * fx;
+        s.country = 'de';
+        // «Что изменилось» 351: подпись файла 577.
+        out.label = typeof label351 === 'function' ? label351('fixes577') : null;
+        return out;
+      });
+      await ctx.close();
+      check(!BASE && r && r.pure && r.rnd === 0, '7. функции 577 (нужный запас, запас, план, доля 282) не пишут в s и не тратят Math.random', r && [r.pure, r.rnd, r.d]);
+      check(!BASE && r && r.same, '7. строки, monthlyBudget и прогноз с 577 пишут в s то же, что без 577 (второй вызов ничего не меняет)', r && [r.same, r.rnd2]);
+      check(!BASE && r && r.kidPlan > 0 && Math.abs(r.kidGot - r.kidPlan * r.fx) < 1, '7. ребёнку в другой стране — по курсу его страны', r);
+      check(!BASE && r && r.want > 0 && Math.abs(r.moved - r.want) < 1, '7. переезд между расчётом и списанием — суммы в валюту новой страны', r && [r.moved, r.want]);
+      check(!BASE && r && r.label && r.label !== 'Прочее', '7. «Что изменилось» 351: траты 577 подписаны', r && r.label);
+      check(!errors.length, '7. без ошибок страницы', errors.slice(0, 3));
+    }
+    if (want(8)) {
+      const { pg, ctx, errors } = await page(browser, { country: 'de', seed: 5780, index: REAL(INDEX) });
+      const r = await ev(pg, () => {
+        __adult(55); __month(); __month();
+        const E = __E();
+        const kid = __kid(24, 0); const p = s.people.find(x => x.id === kid); p.gender = 'f'; p.bio27 = p.bio27 || {}; p.bio27.parents = ['player']; p.parentId = 'player';
+        s.cash = 600 * E; for (let k = 0; k < 3; k++) __month();
+        const had = !!s.fix577;
+        window.save = __save0; window.flushSave264 = __flush0;
+        s.dead = true; s.ending = 'Жизнь закончилась.'; log('Последняя запись', s.ending, 'Конец', true);
+        try { estateObserve58(); } catch (e) {}
+        save(); flushSave264(); render();
+        let ok; try { ok = continueAs274(kid); } catch (e) { ok = 'E ' + e.message; }
+        if ($('#modal').open) closeModal();
+        window.save = function () { return true; }; window.flushSave264 = function () {};
+        const left = !!s.fix577;
+        s.clock.running = false; for (let k = 0; k < 6; k++) __month();
+        return { had, ok, left, age: s.age, bad: __bad(), dead: s.dead };
+      });
+      await ctx.close();
+      check(!BASE && r && r.had && r.ok === true && r.left === false, '8. продолжение 274: s.fix577 новой жизни снят', r);
+      check(r && !(r.bad || []).length && !r.dead && !errors.length, '8. полгода новой жизни без NaN и ошибок', r && [r.bad, errors.slice(0, 3)]);
     }
   } finally {
     await browser.close();

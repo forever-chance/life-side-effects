@@ -39,11 +39,23 @@ function old577(){
 }
 function tick577(){return s?.clock?.ticks??0;}
 function cash577(){return typeof cashStart378==='function'?fin577(cashStart378(),fin577(s.cash)):fin577(s.cash);}
-// Деньги, что считаются запасом: счёт к началу месяца, вложения 378, вклады 455.
+// Вклады 455 на сегодня — без тех, чей срок прошёл раньше этого месяца (577 по проверке): в прогнозе закрытый вклад
+// остаётся в списке, а его деньги уже на счёте (строка dep455) — без отбора запас считался бы дважды и прогноз
+// расходился с месяцем (у месяца вклад к этому времени уже снят).
+function dep577(){
+ const z=s.money455,L=z&&Array.isArray(z.dep)?z.dep:null;
+ if(typeof depNow455!=='function'||!L||!L.length)return 0;
+ const t=tick577(),live=typeof depEff455==='function'?L.filter(d=>depEff455(d)>=t):L;
+ if(live.length===L.length)return fin577(depNow455());
+ if(!live.length)return 0;
+ z.dep=live;try{return fin577(depNow455());}finally{z.dep=L;}
+}
+// Деньги, что считаются запасом: счёт к началу месяца, вложения 378, вклады 455. Всё — как к началу месяца: месяц
+// считает план до своих дел (до покупок автопополнения 378 и закрытия вкладов 455), прогноз — на тике месяца.
 function wealth577(){
  let w=cash577();
  try{if(typeof value378==='function'&&s.invest378)w+=fin577(value378(tick577()));}catch(e){}
- try{if(typeof depNow455==='function'&&s.money455)w+=fin577(depNow455());}catch(e){}
+ try{if(s.money455)w+=dep577();}catch(e){}
  return w;
 }
 // Свой заработок месяца (зарплата, пенсия, пособие — own27514 на текущем тике): у кого он больше incK средних месячных
@@ -53,7 +65,7 @@ function wealth577(){
 function own577(){try{return typeof own27514==='function'?fin577(own27514()):0;}catch(e){return 0;}}
 function scale577(own){
  const W=Math.max(1,fin577(typeof c==='function'&&countries[s.country]?c().wage:0)/12);
- const o=own==null?(Z577.own&&Z577.own.t===tick577()?Z577.own.v:own577()):own;
+ const o=own==null?own577():own;
  return Math.max(1,fin577(o)/(cfg577.incK*W));
 }
 // Нужный запас в деньгах: по возрасту (× мерка заработка) и суммы своих целей «Накопить» 314.
@@ -110,6 +122,8 @@ function gen577(p){
  return p.gender==='f'?'дочери':'сына';
 }
 function money577(v){return typeof money==='function'?money(v):String(Math.round(v));}
+// Нужный запас словами: «на 8 лет вперёд» — по нужному запасу этого месяца (с меркой заработка и целями 314).
+function keepYears577(){return yearsTxt577(Math.max(1,Math.round(keepE577()/E577()/12)));}
 
 // ---------- образ жизни 282: запас больше нужного — откладывают меньше ----------
 // Доля уровня × возрастной множитель (lifestyleAgeShare282) поднимается к 1 на долю full577: при запасе top × нужного
@@ -154,7 +168,7 @@ if(typeof note282==='function'){
  try{
   if(!L||L.minor||!Array.isArray(L.out)||quiet577())return L;
   const P=plan577();
-  if(P.self>=.5)L.out.push({id:'spend577',label:T577.line,v:P.self,note:fill577(T577.note,{Y:yearsTxt577(Math.max(1,Math.round(keep577(s.age)/12)))})});
+  if(P.self>=.5)L.out.push({id:'spend577',label:T577.line,v:P.self,note:fill577(T577.note,{Y:keepYears577()})});
   for(const k of P.kids)if(k.v>=.5)L.out.push({id:'kid577:'+k.p.id,label:fill577(T577.kid,{N:k.p.name}),v:k.v,note:fill577(T577.kidNote,{G:gen577(k.p)})});
  }catch(e){console.error(e);}
  return L;
@@ -167,34 +181,43 @@ function rec577(title,text){
  try{const head=s.log?.[0];log(title,text,'Деньги');return s.log?.[0]!==head;}finally{if(on){const i=ctx277.lastIndexOf('fix577');if(i>=0)ctx277.splice(i,1);}}
 }
 try{if(typeof recordRules277!=='undefined'&&Array.isArray(recordRules277))recordRules277.unshift(['answer',{fn:'fix577'}]);}catch(e){}
-function month577(){
+// План месяца считается в начале месяца (577 по проверке: раньше — после всех дел месяца, когда автопополнение 378
+// уже купило единицы, закрытый вклад 455 уже снят, а заявка на вывод исполнена, — запас месяца не совпадал с тем, что
+// видел прогноз на тике месяца), списывается — после месяца, как строка прогноза. Переезд между расчётом и списанием —
+// суммы в валюту новой страны (как charge282).
+function month577(P,cc0){
  if(!lab577()||!adult577())return;
  const t=tick577();
  if(s.fix577&&s.fix577.paidT===t)return;
- const P=plan577();
- if(!(P.v>=.5))return;
+ if(!P){P=plan577();cc0=s.country;}
+ if(!P||!(P.v>=.5))return;
+ const k=cc0&&cc0!==s.country?fin577(typeof fxRate86==='function'?fxRate86(cc0,s.country):1,1)||1:1;
+ const v=P.v*k,self=P.self*k;
  const z=s.fix577??={v:577,said:0,kids:{},paidT:-1,tot:0,kidTot:0};
  z.paidT=t;
- s.cash-=P.v;
- if(Number.isFinite(s.clock.receiptFinance))s.clock.receiptFinance-=P.v;
- s.clock.spent=fin577(s.clock.spent)+P.v;
- z.tot=fin577(z.tot)+P.v;
- for(const k of P.kids){
-  const r=fin577(typeof fxRate86==='function'?fxRate86(s.country,k.cc):1,1)||1;
-  k.p.privateCash=fin577(k.p.privateCash)+k.v*r;
-  z.kidTot=fin577(z.kidTot)+k.v;
-  if(!z.kids[k.p.id]&&rec577(fill577(T577.rec.kid,{N:k.p.name}),fill577(T577.rec.kidText,{G:gen577(k.p),N:k.p.name,S:money577(k.v)})))z.kids[k.p.id]=t;
+ s.cash-=v;
+ if(Number.isFinite(s.clock.receiptFinance))s.clock.receiptFinance-=v;
+ s.clock.spent=fin577(s.clock.spent)+v;
+ z.tot=fin577(z.tot)+v;
+ for(const kd of P.kids){
+  // Доля ребёнка — в его кошелёк по курсу его страны; ребёнка уже нет — доля осталась тратой на жизнь.
+  if(!kd.p||kd.p.alive===false)continue;
+  const r=fin577(typeof fxRate86==='function'?fxRate86(cc0||s.country,kd.cc):1,1)||1;
+  kd.p.privateCash=fin577(kd.p.privateCash)+kd.v*r;
+  z.kidTot=fin577(z.kidTot)+kd.v*k;
+  if(!z.kids[kd.p.id]&&rec577(fill577(T577.rec.kid,{N:kd.p.name}),fill577(T577.rec.kidText,{G:gen577(kd.p),N:kd.p.name,S:money577(kd.v*k)})))z.kids[kd.p.id]=t;
  }
- if(P.v>=cfg577.moodMin*E577())s.mood=typeof clamp==='function'?clamp(s.mood+cfg577.mood):s.mood+cfg577.mood;
- if(!z.said&&P.self>=.5&&rec577(T577.rec.first,fill577(T577.rec.firstText,{Y:yearsTxt577(Math.max(1,Math.round(keep577(s.age)/12))),S:money577(P.v)})))z.said=t;
+ if(v>=cfg577.moodMin*E577())s.mood=typeof clamp==='function'?clamp(s.mood+cfg577.mood):s.mood+cfg577.mood;
+ if(!z.said&&self>=.5&&rec577(T577.rec.first,fill577(T577.rec.firstText,{Y:keepYears577(),S:money577(v)})))z.said=t;
 }
 if(typeof lifestyleBase282==='object'&&lifestyleBase282&&typeof lifestyleBase282.monthlyFinance==='function'){
  const b=lifestyleBase282.monthlyFinance;
  lifestyleBase282.monthlyFinance=function(...a){
-  // Заработок месяца — на его начале (тот же тик и то же состояние, что видел образ жизни 282 и прогноз).
-  try{Z577.own=s&&!s.dead&&lab577()?{t:tick577(),v:own577()}:null;}catch(e){Z577.own=null;}
+  // План — на начале месяца (тот же тик и то же состояние, что видели образ жизни 282 и прогноз).
+  let P=null,cc0=null;
+  try{if(s&&!s.dead&&lab577()&&adult577()&&!(s.fix577&&s.fix577.paidT===tick577())){P=plan577();cc0=s.country;}}catch(e){console.error(e);P=null;}
   const out=b.apply(this,a);
-  try{if(s&&!s.dead)month577();}catch(e){console.error(e);}finally{Z577.own=null;}
+  try{if(P&&P.v>=.5&&s&&!s.dead)month577(P,cc0);}catch(e){console.error(e);}
   return out;
  };
 }
