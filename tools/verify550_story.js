@@ -181,12 +181,29 @@ function SETUP() {
         await new Promise(r => setTimeout(r, 30));
         out.direct = !!document.querySelector('#modal .rule550'); __close();
         out.quote = typeof split550 === 'function' ? split550('Окно', '«Обещаю 5 месяцев», — сказал он. Подумайте.') : 'none';
+        // рассказ с месяцами — не условие
+        out.tale = typeof split550 === 'function' ? split550('Год на расстоянии · Нина', 'Вы вместе на расстоянии уже 14 месяцев. Нина звонит реже. Билет стоит ' + money(c().cost / 10) + '.') : null;
+        // рамка частого окна 515 узнаётся и после переноса правила
+        if (typeof swap515 === 'function' && typeof win2739T === 'object') {
+          window.__fix515On = 1;
+          const filled = win2739T.cat.E0092.t.replace('{where}', 'В кафе у дома').replace('{N}', 'Нина Орлова').replace('{gap}', 'восемь лет').replace(/\{([^{}|]*)\|([^{}]*)\}/g, '$2');
+          const evs = (s.catalog245 ??= {}).events ??= []; const n0 = evs.length;
+          for (let i = 0; i < 12 && swap515(filled) === filled; i++) evs.push({ event: 'E0092', status: 'resolved' });
+          const want = swap515(filled);
+          Z550.q++;
+          try { show('Старый друг · Нина Орлова', filled + ' Билет туда стоит ' + money(c().cost / 10) + '.', [{ label: 'Подойти', fn: () => {} }]); } finally { Z550.q--; }
+          await new Promise(r => setTimeout(r, 30));
+          out.f515 = { changed: want !== filled, ok: (document.querySelector('#modal p')?.textContent || '').includes(want), rule: !!document.querySelector('#modal .rule550') };
+          evs.length = n0; __close(); delete window.__fix515On;
+        }
         return out;
       });
       check(!BASE && r.split && /в месяц/.test(r.split.rules) && !/в месяц/.test(r.split.scene) && /законно/.test(r.split.scene), '3. сумма и срок — из сцены в правило', r.split);
       check(!BASE && /Условия:/.test(r.rule) && /в месяц/.test(r.rule), '3. окно из очереди — строка «Условия»', r.rule + ' | ' + r.text?.slice(0, 300));
       check(!r.direct, '3. окно не из очереди — без «Условий»');
       check(r.quote === null || BASE, '3. реплика в «ёлочках» — не правило', r.quote);
+      check(BASE || (r.tale && /Билет/.test(r.tale.rules) && /14 месяцев/.test(r.tale.scene)), '3. рассказ с месяцами («уже 14 месяцев») — сцена, не условие', r.tale);
+      check(BASE || (r.f515 && r.f515.changed && r.f515.ok && r.f515.rule), '3. рамка 515 меняется и при переносе правила', r.f515);
       check(!b.errors.length, '3. ошибок страницы нет', b.errors);
       await b.ctx.close();
     }

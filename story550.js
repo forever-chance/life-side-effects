@@ -97,6 +97,7 @@ function sym550() {
 }
 function isRule550(x) {
  if (/[«»]/.test(x) || !/\d/.test(x)) return false;
+ if (C550.rule.tale && C550.rule.tale.test(x)) return false;
  const sym = sym550();
  if (sym && x.includes(sym)) return true;
  return C550.rule.term.test(x);
@@ -132,7 +133,13 @@ if (B550.show) show = function (title, text, opts, ...m) {
  if (!live550() || quiet550()) return B550.show.call(this, title, text, opts, ...m);
  let t = text, rules = null;
  try {
-  if (Z550.q > 0) { const sp = split550(title, text); if (sp) { t = sp.scene; rules = sp.rules; } }
+  if (Z550.q > 0) {
+   // 550 (проверка): рамку частого окна 515 меняем до разбора — иначе 515 (внутренняя обёртка) не узнаёт прежнюю рамку
+   // в тексте без перенесённых предложений. swap515 повторно ничего не меняет: прежней рамки в тексте уже нет.
+   let src = text;
+   try { if (typeof swap515 === 'function' && typeof on515 === 'function' && on515() && typeof text === 'string') src = swap515(text); } catch (e) { src = text; }
+   const sp = split550(title, src); if (sp) { t = sp.scene; rules = sp.rules; }
+  }
   const v = voiceLine550(String(title || ''), t);
   if (v) t = String(t || '').trim() ? String(t).replace(/\s*$/, '') + ' ' + v : v;
  } catch (e) { console.error(e); t = text; rules = null; }
@@ -252,7 +259,8 @@ function birthYear550(p) {
  let dy = 0;
  if (p?.alive === false) {
   const d = typeof p.died54 === 'number' ? p.died54 : p.died54?.tick;
-  if (Number.isFinite(d)) dy = fin550(s.year) - Math.max(0, t550() - d) / 12;
+  // 550 (проверка): год смерти — по календарю (yearOfTick294), а не дробью: иначе год рождения прадеда «прыгал» от месяца к месяцу.
+  if (Number.isFinite(d)) dy = typeof yearOfTick294 === 'function' ? fin550(yearOfTick294(Math.min(d, t550()))) : fin550(s.year) - Math.floor(Math.max(0, t550() - d) / 12);
  }
  return Math.round((dy || fin550(s.year)) - age);
 }
@@ -276,8 +284,10 @@ function gg550() {
    const N = list.length ? list[Math.floor(h550(k + '|n') * list.length) % list.length] : '';
    if (!N) continue;
    const y = by - Math.round(G.gap[0] + h550(k + '|g') * (G.gap[1] - G.gap[0]));
-   const dyr = y + Math.round(G.life[0] + h550(k + '|l') * (G.life[1] - G.life[0]));
+   let dyr = y + Math.round(G.life[0] + h550(k + '|l') * (G.life[1] - G.life[0]));
    const now = fin550(s.year);
+   // 550 (проверка): прадед не может быть жив «сейчас» — людей мира таких нет; год смерти — не позже прошлого года.
+   if (dyr > now - 1 && now - 1 > me + 4) dyr = now - 1 - Math.floor(h550(k + '|c') * Math.min(5, now - 6 - me));
    const D = dyr < me ? (h550(k + '|d') < .5 ? fill550(X550.gg.died, sex, { Y: dyr }) : fill550(X550.gg.diedBefore, sex)) :
     dyr > me + 4 && dyr <= now ? fill550(X550.gg.died, sex, { Y: dyr }) : fill550(X550.gg.saw, sex);
    const line = fill550(X550.gg.line, sex, { T: X550.gg.role[sex], N, Y: y, D });
