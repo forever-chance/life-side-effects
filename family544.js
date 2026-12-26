@@ -204,11 +204,41 @@ if (B544.personSections42) personSections42 = function (p, ...r) {
 };
 
 // ======================= 2. Жильё с питомцем =======================
-function myPets544() {
+// Кто переедет с вами в снятое жильё (544 по проверке — одно правило для карточки, «по карману», залога, отказа и окна
+// 291 «Питомцы и съезд»): питомцы дома, за которыми смотрите вы, и питомцы партнёра, который переедет вместе
+// (rentMate288Of — rentTogether288). Живёте у родителей и съезжаете — решает окно 291: пока оно открыто, едут те, кого
+// вы в нём взяли (leaveChoice291.take), до него — те, кого окно взяло бы само (свои, не родительские).
+function home544(p) {
+ try { const h = typeof petHousehold183 === 'function' ? petHousehold183(p) : null; return !h || h.country === s.country && h.city === residenceCity(); } catch (e) { return false; }
+}
+function myPets544(q) {
  try {
-  return (s.pets || []).filter(p => p && p.alive && (typeof petAtHome183 !== 'function' || petAtHome183(p)) &&
-   (typeof petHousehold183 !== 'function' || petHousehold183(p).keeper === 'player'));
+  const ks = new Set(['player']);
+  try { const m = q && typeof rentMate288Of === 'function' ? rentMate288Of(q) : null; if (m?.id) ks.add(m.id); } catch (e) {}
+  return (s.pets || []).filter(p => p && p.alive && home544(p) &&
+   ks.has(typeof petHousehold183 === 'function' ? petHousehold183(p).keeper : 'player'));
  } catch (e) { return []; }
+}
+function atParents544() {
+ try { return s?.housing?.mode === 'parents' && typeof petsAtParents291 === 'function' ? petsAtParents291() : []; } catch (e) { return []; }
+}
+// Окно 291 откроется само (те же условия, что leaveGate291): питомцев можно оставить у родителей.
+function leaveAsk544() {
+ try {
+  if (typeof leaveGate291 !== 'function' || typeof homeParents291 !== 'function' || s?.housing?.mode !== 'parents' || fin544(s.age) < 16) return false;
+  if ((typeof pets291Busy !== 'undefined' && pets291Busy) || (typeof pets291InMonth !== 'undefined' && pets291InMonth)) return false;
+  if (typeof executingCommand05 !== 'undefined' && executingCommand05) return false;
+  return homeParents291().length > 0 && atParents544().length > 0;
+ } catch (e) { return false; }
+}
+function movers544(q) {
+ try {
+  if (typeof leaveChoice291 !== 'undefined' && leaveChoice291 && Array.isArray(leaveChoice291.take))
+   return (s.pets || []).filter(p => p && p.alive && leaveChoice291.take.includes(p.id));
+  const at = atParents544();
+  if (at.length) return at.filter(p => !(typeof familyPet291 === 'function' && familyPet291(p)));
+ } catch (e) {}
+ return myPets544(q);
 }
 function petRule544(q) {
  if (!q || q.operation === 'buy' || !q.id) return 'ok';
@@ -216,13 +246,17 @@ function petRule544(q) {
  return u < R.no ? 'no' : u < R.no + R.dep ? 'dep' : 'ok';
 }
 function petDep544(q) {
- const n = myPets544().length;
- if (!n || petRule544(q) !== 'dep') return 0;
+ if (petRule544(q) !== 'dep') return 0;
+ const n = movers544(q).length;
+ if (!n) return 0;
  return Math.min(C544.pets.depMax, C544.pets.depK * n) * fin544(q.rent);
 }
-function petBlock544(q) { return on544() && !!s && petRule544(q) === 'no' && myPets544().length > 0; }
-function petNames544() { return myPets544().map(p => p.name).join(', '); }
-window.petRule544 = petRule544; window.petDep544 = petDep544;
+// «Нельзя с животными» держит, только если питомцы правда поедут; у родителей их можно оставить в окне 291.
+function petBlock544(q) { return on544() && !!s && petRule544(q) === 'no' && movers544(q).length > 0 && !leaveAsk544(); }
+function petNames544(q) { return movers544(q).map(p => p.name).join(', '); }
+// Показывать ли строку о животных: есть кто переедет или кого придётся оставить у родителей.
+function petsShown544(q) { return movers544(q).length > 0 || (leaveAsk544() && atParents544().length > 0); }
+window.petRule544 = petRule544; window.petDep544 = petDep544; window.movers544 = movers544;
 if (B544.houseMoveQuote41) houseMoveQuote41 = function (q, ...r) {
  const x = B544.houseMoveQuote41.call(this, q, ...r);
  try {
@@ -234,30 +268,68 @@ if (B544.houseMoveQuote41) houseMoveQuote41 = function (q, ...r) {
 };
 if (B544.rentHouse41) rentHouse41 = function (q, ...r) {
  if (petBlock544(q)) { try { toast(X544.pet.toast); } catch (e) {} return false; }
+ // Окно 291 «Питомцы и съезд» узнает объявление: туда, где нельзя с животными, их не взять, а залог — за тех, кого берёте.
+ try { if (on544() && s && q && q.operation !== 'buy' && leaveAsk544()) Z544.leave = { q, t: t544() }; } catch (e) {}
  return B544.rentHouse41.call(this, q, ...r);
 };
+function leaveQ544(home) {
+ const L = Z544.leave;
+ return home === 'rent' && L && L.t === t544() && on544() ? L.q : null;
+}
+if (typeof takeWhy291 === 'function') {
+ const bt = takeWhy291;
+ takeWhy291 = function (pet, home, ...r) {
+  const why = bt.call(this, pet, home, ...r);
+  try { const q = !why ? leaveQ544(home) : null; if (q && petRule544(q) === 'no') return X544.pet.leaveNo; } catch (e) { console.error(e); }
+  return why;
+ };
+}
+if (typeof leaveMenu291 === 'function') {
+ const bl = leaveMenu291;
+ leaveMenu291 = function (home, go, ...r) {
+  const q = leaveQ544(home), rule = q ? petRule544(q) : 'ok';
+  if (rule !== 'dep' || typeof show !== 'function') return bl.call(this, home, go, ...r);
+  const sh = show;
+  show = function (title, text, opts, ...rest) {
+   show = sh;
+   try { text = String(text ?? '') + '\n' + fill544(X544.pet.leaveDep, null, { X: money544(C544.pets.depK * fin544(q.rent)), Y: money544(C544.pets.depMax * fin544(q.rent)) }); } catch (e) {}
+   return sh.call(this, title, text, opts, ...rest);
+  };
+  try { return bl.call(this, home, go, ...r); } finally { show = sh; }
+ };
+}
 function petLine544(q) {
  const rule = petRule544(q), d = petDep544(q);
- return rule === 'no' ? X544.pet.noLine : d > 0 ? fill544(X544.pet.depLine, null, { X: money544(d) }) : X544.pet.okLine;
+ if (rule === 'no') return petBlock544(q) || !leaveAsk544() ? X544.pet.noLine : fill544(X544.pet.noStay, null, { K: petNames544(q) || atParents544().map(p => p.name).join(', ') });
+ return d > 0 ? fill544(X544.pet.depLine, null, { X: money544(d) }) : X544.pet.okLine;
 }
 if (B544.offerBuild2734) offerBuild2734 = function (q, ...r) {
  const card = B544.offerBuild2734.call(this, q, ...r);
  try {
-  if (on544() && card && q && q.operation !== 'buy' && myPets544().length && Array.isArray(card.rows)) {
+  if (on544() && card && q && q.operation !== 'buy' && petsShown544(q) && Array.isArray(card.rows)) {
    card.rows.push({ label: X544.pet.row, value: petLine544(q) });
-   if (petRule544(q) === 'no' && Array.isArray(card.need)) card.need.unshift({ text: fill544(X544.pet.no, null, { K: petNames544() }), when: X544.pet.noWhen });
+   if (petBlock544(q) && Array.isArray(card.need)) card.need.unshift({ text: fill544(X544.pet.no, null, { K: petNames544(q) }), when: X544.pet.noWhen });
   }
  } catch (e) { console.error(e); }
  return card;
 };
 if (B544.offerHint27525) offerHint27525 = function (q, ...r) {
  let h = B544.offerHint27525.call(this, q, ...r);
- try { if (on544() && typeof h === 'string' && q && q.operation !== 'buy' && myPets544().length) h += '\n' + petLine544(q); } catch (e) { console.error(e); }
+ try { if (on544() && typeof h === 'string' && q && q.operation !== 'buy' && petsShown544(q)) h += '\n' + petLine544(q); } catch (e) { console.error(e); }
  return h;
 };
+// «По карману» 275.25: объявление, где с вашими питомцами не сдают, — не по карману (его не снять).
+if (typeof fit27525 === 'function') {
+ const bf = fit27525;
+ fit27525 = function (q, ...r) {
+  const out = bf.call(this, q, ...r);
+  try { if (out && out.ok && q && q.operation !== 'buy' && petBlock544(q)) return { ...out, ok: false }; } catch (e) { console.error(e); }
+  return out;
+ };
+}
 if (B544.housingOfferDetails41) housingOfferDetails41 = function (q, ...r) {
  if (!petBlock544(q) || typeof show !== 'function') return B544.housingOfferDetails41.call(this, q, ...r);
- const why = fill544(X544.pet.no, null, { K: petNames544() }), sh = show;
+ const why = fill544(X544.pet.no, null, { K: petNames544(q) }), sh = show;
  show = function (title, text, opts, ...rest) {
   show = sh;
   if (Array.isArray(opts)) opts = opts.map(o => o && o.label === 'Снять и переехать' ? { ...o, disabled: true, why, hint: why } : o);
@@ -276,12 +348,27 @@ function splitP544(p) {
  return P;
 }
 function petCost544(p) { try { return typeof petMonthly98 === 'function' ? fin544(petMonthly98(p.kind)) : fin544(c().cost) * fin544(petKinds[p.kind]?.monthly) / 12; } catch (e) { return 0; } }
+function fx544(P) { try { const f = typeof fxRate86 === 'function' ? fin544(fxRate86(P.country)) : 1; return f > 0 ? f : 1; } catch (e) { return 1; } }
+// 544 по проверке — одно правило для месяца и прогноза. В месяце партнёр получает доход первым (familyMonth54 зовёт
+// partnerIncome54 в начале месяца), потом отдаёт половину ухода (credit544 — в начале lifestyleBase282.monthlyFinance),
+// потом — свою долю общих расходов (settleHousehold39) и уход за своими питомцами. Половина — не больше его денег после
+// дохода. Прогноз 27514 ведёт деньги партнёра из месяца в месяц через partnerStep27514: обёртка ниже ставит тот же порядок
+// (доход, половина, доля). Сумма — в ваших деньгах; кошелёк партнёра — в его (fxRate86).
+function deal544(P) { try { return P && typeof householdDeal54 === 'function' && typeof currentPartner === 'function' && currentPartner() === P ? householdDeal54() : null; } catch (e) { return null; } }
+function wallet544(P) {
+ const a = deal544(P);
+ if (!a || typeof partnerIncome54 !== 'function' || a.lastIncome === t544()) return fin544(P.privateCash);
+ const keep = [P.privateCash, a.lastIncome, a.partnerSalary];
+ try { partnerIncome54(P, a); return fin544(P.privateCash); } catch (e) { return fin544(keep[0]); }
+ finally { [P.privateCash, a.lastIncome, a.partnerSalary] = keep; }
+}
 function splitDue544() {
  if (!on544() || !s || s.dead) return { v: 0, P: null };
  let v = 0, P = null;
  for (const p of s.pets || []) { const X = splitP544(p); if (!X) continue; P = X; v += petCost544(p) * C544.split.share; }
  if (!P || !(v >= .5)) return { v: 0, P: null };
- return { v: Math.min(v, Math.max(0, fin544(P.privateCash))), P };
+ v = Math.min(v, Math.max(0, wallet544(P)) * fx544(P));
+ return v >= .5 ? { v, P } : { v: 0, P: null };
 }
 window.splitDue544 = splitDue544;
 if (B544.lines27514) lines27514 = function (...a) {
@@ -291,17 +378,37 @@ if (B544.lines27514) lines27514 = function (...a) {
  } catch (e) { console.error(e); }
  return L;
 };
+if (typeof partnerStep27514 === 'function') {
+ const bp = partnerStep27514;
+ partnerStep27514 = function (...a) {
+  let d = null;
+  try { d = splitDue544(); } catch (e) { d = null; }
+  const P = d && d.v >= .5 && typeof currentPartner === 'function' && d.P === currentPartner() ? d.P : null;
+  if (!P) return bp.apply(this, a);
+  const deal = deal544(P), keep = [P.privateCash, deal?.lastIncome, deal?.partnerSalary];
+  try {
+   if (deal && typeof partnerIncome54 === 'function' && deal.lastIncome !== t544()) partnerIncome54(P, deal);
+   P.privateCash = Math.max(0, fin544(P.privateCash) - d.v / fx544(P));
+   const r = bp.apply(this, a);
+   // Без договорённости о быте доли нет, но половина ухода уходит и тогда: прогноз ведёт деньги партнёра и в этом случае.
+   return r || { paid: 0, after: fin544(P.privateCash), split544: d.v };
+  } finally { P.privateCash = keep[0]; if (deal) { deal.lastIncome = keep[1]; deal.partnerSalary = keep[2]; } }
+ };
+}
 function credit544() {
  const z = rd544(); if (!z || !on544() || s.dead) return;
  const T = t544(); if (z.paidT === T) return;
  z.paidT = T;
  const d = splitDue544(); if (!(d.v >= .5)) return;
- d.P.privateCash = fin544(d.P.privateCash) - d.v;
+ // Доход месяца — до половины ухода (familyMonth54 обычно уже начислил; если нет — тот же вызов, что сделает месяц).
+ const a = deal544(d.P);
+ try { if (a && typeof partnerIncome54 === 'function' && a.lastIncome !== T) partnerIncome54(d.P, a); } catch (e) { console.error(e); }
+ d.P.privateCash = Math.max(0, fin544(d.P.privateCash) - d.v / fx544(d.P));
  s.cash = fin544(s.cash) + d.v; s.clock.income = fin544(s.clock.income) + d.v; s.clock.receiptFinance = fin544(s.clock.receiptFinance) + d.v;
 }
 if (typeof lifestyleBase282 === 'object' && lifestyleBase282 && typeof lifestyleBase282.monthlyFinance === 'function') {
  const bm = lifestyleBase282.monthlyFinance;
- lifestyleBase282.monthlyFinance = function (...a) { const out = bm.apply(this, a); try { credit544(); } catch (e) { console.error(e); } return out; };
+ lifestyleBase282.monthlyFinance = function (...a) { try { credit544(); } catch (e) { console.error(e); } return bm.apply(this, a); };
 }
 if (B544.monthlyBudget) monthlyBudget = function (...a) {
  const b = B544.monthlyBudget.apply(this, a);
@@ -366,7 +473,9 @@ function farKids544() {
  try { return kids474().filter(p => p.school?.d474?.far544 && fin544(p.age) >= 6 && fin544(p.age) < 18 && (typeof pubSchool474 !== 'function' || pubSchool474(p.school))); } catch (e) { return []; }
 }
 function driveKids544() { return farKids544().filter(p => fin544(p.age) < C544.drive.kidAge); }
-function driveH544() { return driveKids544().length ? C544.drive.h : 0; } // одна дорога на всех детей одной школы — по самой поездке
+// Одна дорога на всех детей, которые учатся в одном районе; в каждый следующий район — своя (544 по проверке).
+function driveAreas544(except) { return new Set(driveKids544().filter(p => p.id !== except).map(p => p.school.d474.far544)); }
+function driveH544() { return driveAreas544().size * C544.drive.h; }
 window.driveH544 = driveH544;
 if (B544.schedule23) schedule23 = function (...a) {
  const q = B544.schedule23.apply(this, a);
@@ -407,34 +516,53 @@ function farCands544(p) {
  }
  return L.sort((x, y) => y.r - x.r || x.u - y.u).slice(0, C544.drive.max);
 }
-function hoursText544(p) {
- return fin544(p.age) < C544.drive.kidAge ? fill544(X544.drive.hDrive, p, { X: C544.drive.h }) : fill544(X544.drive.hSelf, p, { X: C544.drive.road });
+function hoursText544(p, area) {
+ if (fin544(p.age) >= C544.drive.kidAge) return fill544(X544.drive.hSelf, p, { X: C544.drive.road });
+ return area && driveAreas544(p.id).has(area) ? fill544(X544.drive.hSame, p) : fill544(X544.drive.hDrive, p, { X: C544.drive.h });
 }
 function doFar544(id, x) {
  const p = (s.people || []).find(y => y.id === id); const home = homeArea544();
  if (!p?.school || !home) return;
- p.school.d474 = { a: home, i: x.i, n: x.n, r: x.r, far544: x.a };
  st544();
- rec544(fill544(X544.drive.rec, p, { N: nm544(p) }), fill544(X544.drive.recText, p, { N: nm544(p), S: x.n, H: hoursText544(p).charAt(0).toUpperCase() + hoursText544(p).slice(1) + '.' }));
+ const ht = hoursText544(p, x.a);
+ p.school.d474 = { a: home, i: x.i, n: x.n, r: x.r, far544: x.a };
+ rec544(fill544(X544.drive.rec, p, { N: nm544(p) }), fill544(X544.drive.recText, p, { N: nm544(p), S: x.n, H: ht.charAt(0).toUpperCase() + ht.slice(1) + '.' }));
  try { save(); } catch (e) {}
  try { render(); } catch (e) {}
  try { schoolMenu(id); } catch (e) {}
 }
 function setFar544(id, x) {
  const p = (s.people || []).find(y => y.id === id); if (!p) return;
- const h = fin544(p.age) < C544.drive.kidAge && !driveH544() ? C544.drive.h : 0;
+ // Сколько часов прибавится: дорога в новый район минус дорога, которая больше не нужна (ребёнок был в другом районе).
+ const after = driveAreas544(p.id); if (fin544(p.age) < C544.drive.kidAge) after.add(x.a);
+ const h = Math.max(0, (after.size - driveAreas544().size) * C544.drive.h);
  if (h > 0 && typeof gate276 === 'function' && !gate276({ label: fill544(X544.drive.week, null, { N: nm544(p) }), hours: h, area: 'family', go: () => doFar544(id, x) })) return;
  doFar544(id, x);
 }
-function backFar544(id) {
+function backFar544(id, quiet) {
  const p = (s.people || []).find(y => y.id === id); const home = homeArea544();
  if (!p?.school || !home || typeof pickSchool474 !== 'function') return;
  const n = pickSchool474(home, p.id); if (!n) return;
  p.school.d474 = n;
  rec544(fill544(X544.drive.recBack, p, { N: nm544(p) }), fill544(X544.drive.recBackText, p, { N: nm544(p), S: n.n }));
  try { save(); } catch (e) {}
+ if (quiet) return;
  try { render(); } catch (e) {}
  try { schoolMenu(id); } catch (e) {}
+}
+// «Неделя не сходится» и «Нагрузка»: перевести детей в школу своего района — освободит часы дороги.
+if (typeof lightenOptions276 === 'function') {
+ const bo = lightenOptions276;
+ lightenOptions276 = function (L, back, ...r) {
+  const out = bo.call(this, L, back, ...r);
+  try {
+   const line = on544() && Array.isArray(out) && Array.isArray(L?.lines) ? L.lines.find(l => l.key === 'fam544') : null;
+   const kids = line ? driveKids544() : [];
+   if (kids.length) out.push({ label: fill544(X544.drive.lighten, null, { N: kids.map(nm544).join(', ') }), hint: fill544(X544.drive.lightenHint, null, { X: line.hours }),
+    fn: () => { for (const k of kids) backFar544(k.id, true); try { if (typeof back === 'function') back(); } catch (e) { console.error(e); } } });
+  } catch (e) { console.error(e); }
+  return out;
+ };
 }
 window.setFar544 = setFar544; window.backFar544 = backFar544;
 if (B544.schoolMenu) schoolMenu = function (id = 'self', ...r) {
@@ -446,7 +574,7 @@ if (B544.schoolMenu) schoolMenu = function (id = 'self', ...r) {
   const pub = typeof pubSchool474 === 'function' ? pubSchool474(p.school) : p.school.type === 'public';
   if (pub && p.school.d474 && !p.school.d474.old) {
    const W = (typeof X474 === 'object' && X474?.school?.words) || [];
-   for (const x of farCands544(p)) add.push({ label: fill544(X544.drive.btn, p, { S: x.n }), hint: fill544(X544.drive.btnHint, p, { R: W[x.r] || x.r, H: hoursText544(p) }), fn: () => setFar544(p.id, x) });
+   for (const x of farCands544(p)) add.push({ label: fill544(X544.drive.btn, p, { S: x.n }), hint: fill544(X544.drive.btnHint, p, { R: (W[x.r] ? W[x.r] + ' — ' : '') + x.r + ' из 5', H: hoursText544(p, x.a) }), fn: () => setFar544(p.id, x) });
    if (p.school.d474.far544) add.push({ label: X544.drive.back, hint: X544.drive.backHint, fn: () => backFar544(p.id) });
   }
  } catch (e) { console.error(e); }
@@ -468,7 +596,7 @@ if (B544.schoolMenu) schoolMenu = function (id = 'self', ...r) {
 // Продолжение 274 — своё состояние заново.
 if (B544.transformLife274) transformLife274 = function (F, O, ...r) {
  const out = B544.transformLife274.call(this, F, O, ...r);
- try { if (F && typeof F === 'object') delete F.fam544; } catch (e) {}
+ try { if (F && typeof F === 'object') { delete F.fam544; for (const p of F.pets || []) if (p) delete p.split544; } } catch (e) {}
  return out;
 };
 // Семейное окно: другие сборки ждут его (cfg478.fam), записи — ключ «весь заголовок».

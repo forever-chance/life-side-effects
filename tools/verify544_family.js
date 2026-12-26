@@ -12,7 +12,12 @@
 //  4. Школы: частная — строка «Школа» = списание, прогноз = факт; «Возить в школу другого района» — рейтинг, часы
 //     недели 276 (младше 12), дорога ребёнка (старше 12), «Перевести в школу своего района».
 //  5. Без window.__fam544On — s побайтово как без файлов 544 (12 мес.); с ним — 12 мес. без NaN и ошибок.
-//  6. (проверка) Откат: прежняя сборка (без goals534*.js) с новой fixes27590-q.js — у цели help534 есть имя и тексты.
+//  6. (проверка) Съезд от родителей с питомцем: «нельзя с животными» не держит — окно 291 «Питомцы и съезд» не даёт взять
+//     питомца, он остаётся у родителей, залога за животных нет; «залог за животных» — только за тех, кого берёте.
+//  7. (проверка) Уход пополам, когда у партнёра почти нет денег (без работы; с работой и пустым кошельком): прогноз = факт
+//     6 мес. — партнёр отдаёт половину в начале месяца из денег на начало месяца, прогноз ведёт его деньги так же.
+//  8. (проверка) Двое детей в школах двух других районов — часы за каждый район; «Неделя не сходится» — «Школа своего
+//     района · Имя» освобождает часы.
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const D = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -295,6 +300,132 @@ async function page(browser, { country = 'ru', seed = 534, gender = 'f', on = tr
       const A = await run(INDEX0, false), B = await run(INDEXB, false), C = await run(INDEX0, true);
       check(!BASE && typeof A.s === 'string' && A.s === B.s, '5. без window.__fam544On — s побайтово как без файлов 544', A.s && B.s ? (() => { let i = 0; while (i < A.s.length && A.s[i] === B.s[i]) i++; return [A.s.length, B.s.length, A.s.slice(Math.max(0, i - 200), i + 200), B.s.slice(Math.max(0, i - 200), i + 200)]; })() : [A.error, B.error]);
       check(typeof C.s === 'string' && !C.bad.length && !C.errors.length, '5. с флагом — 12 мес. без NaN и ошибок', [C.bad, C.errors, C.error]);
+    }
+    // ---------- 6. Съезд от родителей с питомцем ----------
+    if (want(6)) {
+      const { pg, ctx, errors } = await page(browser, { country: 'de', seed: 5446 });
+      const r = await ev(pg, () => {
+        if (typeof movers544 === 'undefined') return { none: 1 };
+        const out = {};
+        s.health = 90; s.mood = 60; s.clock.fatigue = 10; s.illness = null;
+        out.mode = s.housing.mode; out.parents = homeParents291().length;
+        const pet = __pet();
+        out.atp = petsAtParents291().length;
+        const city = residenceCity(), L = [];
+        for (const kind of ['flat', 'room', 'house']) { const m = market41('rent', kind, city); if (m) L.push(...m.listings); }
+        const no = L.find(q => petRule544(q) === 'no'), dep = L.find(q => petRule544(q) === 'dep');
+        out.kinds = [!!no, !!dep];
+        s.cash = 1e9;
+        const snap = JSON.stringify(s);
+        if (no) {
+          out.blocked = petBlock544(no);
+          const card = offerBuild2734(no, {});
+          out.cardNeed = (card.need || []).some(n => /не сдаёт с животными/.test(n.text));
+          out.cardRow = (card.rows.find(x => x.label === 'Животные') || {}).value;
+          out.r1 = rentHouse41(no);
+          out.win = $('#modal').open && /Питомцы и съезд/.test($('#modal').textContent);
+          const tb = btns().find(b => /Забрать с собой/i.test(b.textContent));
+          out.takeOff = !!tb && (tb.disabled || tb.getAttribute('aria-disabled') === 'true');
+          out.takeWhy = /останется у родителей/i.test(tb?.closest('.opt,li,div')?.textContent || $('#modal').textContent);
+          const go = btns().find(b => /^\s*Переехать/i.test(b.textContent));
+          if (go) go.click();
+          for (let i = 0; i < 3 && $('#modal').open; i++) { const b = btns().find(b => /^\s*Переехать|Понятно|^\s*Да/i.test(b.textContent)); if (b) b.click(); else closeModal(); }
+          out.rented = s.housing.mode === 'rent' && s.housing.listing41?.id === no.id;
+          out.dep = s.housing.deposit; out.depBase = no.rent * (typeof depositTerms43 === 'function' ? depositTerms43(no.country).months : 1);
+        }
+        return out;
+      });
+      // Пункт «питомец остался у родителей» — finishLeave291 (setTimeout).
+      await pg.waitForTimeout(80);
+      const r2 = await ev(pg, () => { const p = (s.pets || []).find(x => x.id === 'pet544' && x.alive); return { mine: !!p && p.household183?.keeper === 'player', rec: s.log.slice(0, 12).some(e => /^Остаётся у родителей · Рекс/.test(e.title)), bad: __bad() }; });
+      check(r.mode === 'parents' && r.parents > 0 && r.atp > 0 && r.kinds?.every(Boolean), '6. герой у родителей, питомец дома, объявления «нельзя» и «залог» есть', r);
+      check(r.blocked === false && !r.cardNeed && /оставить у родителей: Рекс/.test(r.cardRow || ''), '6. «нельзя с животными» у родителей не держит — строка «останутся у родителей»', r);
+      // Взять некого — окно с одной кнопкой не спрашивает (275.60 oneChoice27560): съезд идёт сразу, питомец остаётся.
+      check(r.win ? r.takeOff : r.r1 === false && r.rented, '6. окно 291: взять питомца нельзя — хозяин не сдаёт с животными (или съезд сразу)', r);
+      check(r.rented && Math.abs(r.dep - r.depBase) < .5 && !r2.mine && r2.rec, '6. сняли без питомца: залог без доплаты, питомец у родителей', [r, r2]);
+      check(!r2.bad?.length && !errors.length, '6. без NaN и ошибок', [r2.bad, errors]);
+      await ctx.close();
+      const { pg: pg2, ctx: ctx2, errors: err2 } = await page(browser, { country: 'de', seed: 5446 });
+      const d = await ev(pg2, () => {
+        if (typeof movers544 === 'undefined') return { none: 1 };
+        const out = {}; __pet(); s.cash = 1e9;
+        const city = residenceCity(), L = [];
+        for (const kind of ['flat', 'room', 'house']) { const m = market41('rent', kind, city); if (m) L.push(...m.listings); }
+        const dep = L.find(q => petRule544(q) === 'dep'); if (!dep) return out;
+        const q0 = houseMoveQuote41(dep);
+        out.cardDep = q0.pet544;
+        rentHouse41(dep);
+        out.text = /залог: .* за каждое/.test($('#modal').textContent);
+        // не брать питомца
+        const tb = btns().find(b => /Забрать с собой/i.test(b.textContent)); if (tb && /Едет с вами/i.test(tb.textContent + (tb.title || ''))) tb.click();
+        const tb2 = btns().find(b => /Забрать с собой/i.test(b.textContent));
+        out.on = /Едет с вами/i.test($('#modal').textContent);
+        if (out.on && tb2) tb2.click();
+        const go = btns().find(b => /^\s*Переехать/i.test(b.textContent)); if (go) go.click();
+        for (let i = 0; i < 3 && $('#modal').open; i++) { const b = btns().find(b => /^\s*Переехать|Понятно|^\s*Да/i.test(b.textContent)); if (b) b.click(); else closeModal(); }
+        out.rented = s.housing.listing41?.id === dep.id;
+        out.dep = s.housing.deposit; out.base = q0.deposit - q0.pet544;
+        return out;
+      });
+      check(d.cardDep > 0 && d.text && d.rented && Math.abs(d.dep - d.base) < .5, '6. «залог за животных» — на карточке по умолчанию, в окне 291 — правило; питомца не взяли — залог без доплаты', d);
+      check(!err2.length, '6. без ошибок (залог)', err2);
+      await ctx2.close();
+    }
+    // ---------- 7. Уход пополам при почти пустом кошельке партнёра ----------
+    if (want(7)) {
+      for (const job of [false, true]) {
+        const { pg, ctx, errors } = await page(browser, { country: 'ru', seed: 5447 + (job ? 1 : 0) });
+        const r = await ev(pg, job => {
+          __adult(35);
+          if (typeof splitSet544 === 'undefined') return { none: 1 };
+          const P = person('Партнер', 34, s.gender === 'f' ? 'm' : 'f'); P.id = 'pt544'; P.inner = { trust: 70, affection: 70, strain: 0 }; P.cohabit = true; P.city18 = residenceCity(); P.partnerSince = s.clock.ticks - 24;
+          P.occupation = job ? 'Кассир' : 'Поиск работы';
+          s.people.push(P);
+          const pet = __pet(); s.cash = 5e6;
+          const half = petMonthly98('dog') / 2;
+          P.privateCash = job ? 0 : half * 2.4;
+          splitSet544(pet.id, true); if ($('#modal').open) closeModal();
+          const F = forecast27514(6), fact = [], wal = [];
+          for (let k = 0; k < 6; k++) { __month(); fact.push(s.cash); wal.push(P.privateCash); }
+          return { F: F.map(f => f.cash), fact, wal, half, bad: __bad() };
+        }, job);
+        check(r.F && r.F.every((f, i) => Math.abs(f - r.fact[i]) <= 2), '7. уход пополам, партнёр ' + (job ? 'с работой и пустым кошельком' : 'без работы, денег на два месяца') + ' — прогноз = факт 6 мес.', r);
+        check(r.wal && r.wal.every(w => w >= 0) && !r.bad?.length && !errors.length, '7. кошелёк партнёра не уходит в минус, без NaN и ошибок', [r.wal, r.bad, errors]);
+        await ctx.close();
+      }
+    }
+    // ---------- 8. Два района, «Неделя не сходится» ----------
+    if (want(8)) {
+      const { pg, ctx, errors } = await page(browser, { country: 'ru', seed: 5444, flags: ['__sport474On'] });
+      const r = await ev(pg, () => {
+        __adult(38);
+        if (typeof farCands544 !== 'function') return { none: 1 };
+        const out = {}; s.cash = 5e7;
+        const a = __kid(7, 'f'), b = __kid(9, 'm');
+        __month();
+        if (!a.school.d474 || !b.school.d474) return { d474: 0 };
+        a.school.d474.r = 1; b.school.d474.r = 1;
+        const C = farCands544(a);
+        out.n = C.length;
+        if (C.length < 2) return out;
+        doFar544(a.id, C[0]); if ($('#modal').open) closeModal();
+        doFar544(b.id, C[0]); if ($('#modal').open) closeModal();
+        out.same = schedule23().fam544;
+        doFar544(b.id, C[1]); if ($('#modal').open) closeModal();
+        out.two = schedule23().fam544;
+        const L = week276();
+        const o = lightenOptions276(L, () => {}, true).find(x => /Школа своего района/.test(x.label));
+        out.opt = !!o;
+        if (o) o.fn();
+        out.after = schedule23().fam544 || 0;
+        out.back = !a.school.d474?.far544 && !b.school.d474?.far544;
+        out.bad = __bad();
+        return out;
+      });
+      check(r.n >= 2 && r.same === 3 && r.two === 6, '8. одна дорога на район: двое в одном районе — 3 ч, в двух — 6 ч', r);
+      check(r.opt && r.after === 0 && r.back, '8. «Неделя не сходится» — «Школа своего района · Имя» освобождает часы', r);
+      check(!r.bad?.length && !errors.length, '8. без NaN и ошибок', [r.bad, errors]);
+      await ctx.close();
     }
   } finally { await browser.close(); }
   console.log(`\n${pass} ok, ${fail} FAIL`);
