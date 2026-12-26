@@ -153,7 +153,8 @@ async function page(browser, { country = 'ru', seed = 554, gender = 'f', on = tr
         }
         s.country = cc0; s.clock.ticks = T0 + 60;
         out.avg = n / tot; out.exp = exp / tot;
-        // заявка на полный метр — шанс = пробы 327
+        // заявка на полный метр — шанс = пробы 327 (в портфолио — короткий метр)
+        creative47().works.push({ id: 'w554', title: 'Короткий метр', track: 'cinema', quality: 60, tick: s.clock.ticks - 2, kind: 'paid', country: s.country, specialty184: 'acting', level184: 1 });
         let o = creativeMarket47('cinema').find(o => o.cast554);
         for (let i = 0; !o && i < 40; i++) { s.clock.ticks += 3; o = creativeMarket47('cinema').find(o => o.cast554); }
         out.o = o ? { v327: !!o.v327, probe: o.probe554, fee: o.fee, kind: o.kind } : null;
@@ -263,7 +264,7 @@ async function page(browser, { country = 'ru', seed = 554, gender = 'f', on = tr
       await prep(pg);
       const r = await ev(pg, () => {
         __actress(); const out = {};
-        s.reputation262 ??= {}; s.reputation262.theatre = { value: 1.5 }; s.reputation262.cinema = { value: 1.2 };
+        s.reputation262 ??= {}; s.reputation262.theatre = { value: 1.5 }; s.reputation262.cinema = { value: 1.35 };
         st328().ag = { name: 'Старый', pct: .12, cc: s.country, t0: s.clock.ticks - 1 };
         __month();
         out.tr = s.stage328.ag.tr;

@@ -411,19 +411,34 @@ function agNext554(T,tr){
  return T+Math.max(E[0],Math.round(E[0]+h554('agn|'+tr+'|'+T)*(span-E[0])));
 }
 function findTitles554(z){return TRS554.map(t=>z?.ag?.[t]?.find?.title).filter(Boolean);}
+// Подборка исчерпана (фоновые кастинги уже подали на всё) — агент находит свой кастинг того же вида, что в подборке.
+function genBrief554(tr,T){
+ if(typeof formats47==='undefined'||!formats47[tr])return null;
+ const mk=tier=>{
+  const casting=['theatre','music'].includes(tr),h=h554('genfee|'+tr+'|'+T+'|'+tier);
+  const b={id:id16('brief47'),track:tr,kind:casting?'casting':'commission',title:formats47[tr][tier+1],country:s.country,created:T,expires:T+3,
+   skill:tier?45:15,samples:tier?2:0,quality:tier?40:0,language:casting?3:2,hours:tier?8:4,duration:tier?3:2,fee:Math.round(fin554(c().wage)*(tier?.035:.012)*(.9+h*.2))};
+  if(typeof creativeBrief184!=='function')return b;
+  const run=()=>creativeBrief184(b,tier);
+  return typeof calm282==='function'?calm282(run):run();
+ };
+ for(const tier of [1,0]){const b=mk(tier);if(b&&!creativeCheck47(b).why.length)return b;}
+ return null;
+}
 function agMonth554(z,T,tr){
  const A=agSt554(z,tr),F=A.find;
- if(F&&(T>F.until||applied554({id:F.id,title:F.title,track:F.track})||!agAt554(tr))){A.find=null;A.findO=null;}
+ if(F&&(T>F.until||(x47_554()?.applications||[]).some(a=>a?.offer?.id===F.id)||!agAt554(tr))){A.find=null;A.findO=null;}
  if(!agAt554(tr)||fin554(s.age)<18||s.dead||A.find||T<fin554(A.next))return;
  if(!home554())return;
  A.next=agNext554(T,tr);
  let o=null;
  if(tr==='cinema'&&h554('agfull|'+T)<C554.agent.fullP&&(typeof rep327==='function'?rep327():1)>=C554.full.rep)o=fullBrief554('ag|'+T,true,T+C554.agent.until+1);
+ if(o&&creativeCheck47(o).why.length)o=null;
  if(!o){
   const market=typeof creativeMarket47==='function'?creativeMarket47():[],busy=findTitles554(z);
   const L=market.filter(b=>b&&b.track===tr&&!b.agent554&&b.expires>T&&!applied554(b)&&!z.seen.includes(b.title)&&!busy.includes(b.title)&&!creativeCheck47(b).why.length)
    .sort((a,b)=>fin554(b.level184)-fin554(a.level184)||fin554(b.fee)-fin554(a.fee));
-  const b=L[0];if(!b)return;
+  const b=L[0]||genBrief554(tr,T);if(!b)return;
   o={...b,id:id16('brief47'),expires:T+C554.agent.until+1,created:T};
   delete o.plan293;delete o.st328;
   try{if(typeof offerPlan293==='function')offerPlan293(o,null);}catch(e){}
