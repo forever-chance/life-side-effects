@@ -116,6 +116,7 @@ const diff578 = (A, B) => { const a = JSON.parse(A), b = JSON.parse(B), out = []
     check(BASE || fs.existsSync(path.join(ROOT, 'CHANGES-578.txt')) && /578/.test(D('CLAUDE.md').split('\n## ')[0]), '0. CHANGES-578.txt и верхняя строка CLAUDE.md');
   }
 
+  if (![1, 2, 3, 4].some(want)) { console.log('\n' + pass + '/' + (pass + fail)); process.exit(fail ? 1 : 0); }
   const browser = await chromium.launch();
   console.log((BASE ? 'BASE: без файлов 578' : 'код: файлы 578') + (INF_OFF ? ' · INF=off' : ' · с индексом'));
   try {
