@@ -22,7 +22,8 @@ const career497Stip={
 const career497Cfg={
  half:{minGap:12,why:['child','care','ill'],frac:.5,months:6,bonus:{tr:.25,jp:.25,kr:.25},bonusDef:.1,offer:['tr','jp','kr']},
  bridge:{minGap:6,pen:.5,cut:.6},
- fam:{minGap:12,p:.22,gap:[8,12],max:2,age:[20,60],press:{in:1.6,eg:1.6,ma:1.6,tr:1.3,kr:1.3,jp:1.2,cn:1.2,ae:1.3,id:1.2,ph:1.2,mx:1.1,br:1.1,ar:1.1,nl:.6,no:.6},
+ fam:{minGap:12,p:.22,gap:[8,12],max:2,age:[20,60],press:{in:1.6,eg:1.6,ma:1.6,tr:1.3,kr:1.3,jp:1.2,cn:1.2,ae:1.3,id:1.2,ph:1.2,
+ pe:1.15 /* 570 */,mx:1.1,br:1.1,ar:1.1,nl:.6,no:.6},
   workWhy:['lost','idle','move','ill'],homeWhy:['child','care'],homeP:{exit:1.4,long:1,anglo:.7,nordic:.5,few:1.1},
   base:.45,trust:.004,aff:.003,strainK:.006,lo:.15,hi:.85,strain:3,calm:2},
  fact:{min:12},

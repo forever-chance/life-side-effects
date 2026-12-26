@@ -115,7 +115,8 @@ function parentHealthMonth143(){
 const childPlacement143={"nl":[44,10],"rs":[44,8],"ru":[28,26],"us":[55,10],"br":[30,15],"jp":[20,55],"fr":[50,15],"es":[42,13],"de":[47,10],"uk":[49,13],"ca":[47,10],"kr":[26,35],"cn":[20,22],"mx":[25,15],"it":[44,14],"au":[48,12],"tr":[23,15],"za":[42,13],"th":[20,20],"no":[49,8],"in":[12,23],"id":[12,22],"eg":[10,22],"ma":[12,23],"pl":[38,14],"kz":[28,26],"ke":[42,13], /* 358: Казахстан — копия ru */
  "ar":[25,15], /* 374 */
  "ae":[20,25], /* 384 */
- "ph":[12,22] /* 397 */};
+ "ph":[12,22] /* 397 */,
+ "pe":[22,18] /* 570 */};
 function residentialPlacement143(country){
  const [family,residential]=childPlacement143[country]||[1,0];
  return chance(residential/(family+residential));

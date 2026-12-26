@@ -76,3 +76,11 @@ if (typeof homeArt95 !== 'undefined' && typeof expansion95 !== 'undefined' && ex
       roomRent:scale(.012,.031),areas:['center','suburb'],note:''});
   }
 }
+/* 570 «Перу, основа»: дома Перу — те же картинки, что у Мексики (квартиры в многоэтажках и дома с внутренним двориком),
+   цены — × отношение цены метра и аренды в столицах (economy97: Лима и Мехико, в евро) и курс (C): покупка ×0,158 в солях,
+   аренда ×0,105. */
+if (typeof expansion95 !== 'undefined' && expansion95.pe) {
+  const k = (a, m) => a.map(n => Math.round(n * m));
+  for (const r of houseCatalog41.filter(x => x.country === 'mx'))
+    houseCatalog41.push({...r, id: r.id.replace('house-mx-', 'house-pe-'), country: 'pe', purchase: k(r.purchase, .158), rent: k(r.rent, .105), roomRent: k(r.roomRent, .105), areas: r.areas ? [...r.areas] : r.areas, note: ''});
+}
