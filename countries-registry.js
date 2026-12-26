@@ -106,7 +106,7 @@ const countryRegistry356 = (function(){
   eu:['nl','fr','de','es','it','pl','no'],        /* свободное передвижение ЕС/ЕЭЗ, как в игре (rights31 freeMovement95; visas86 — ETA Великобритании для европейцев) */
   schengen:['nl','fr','es','de','it','no','pl'],  /* Шенген: страховка поездки 284 */
   euro:['nl','fr','es','de','it','rs'],           /* евро в игре (inflation294Scenario.euro; Сербия — деньги игры в евро) */
-  south:['au','za','br','ar','pe,','nz'],                         /* Южное полушарие: сезоны наоборот */
+  south:['au','za','br','ar','pe','nz'],                         /* Южное полушарие: сезоны наоборот */
   tropic:['th','id','in','eg','ae','ph','ng','jm'],                   /* жарко круглый год: вкусы 275.22, встречи 277m */
   jusSoli:['us','ca','br','mx','ar','pe','jm'],                  /* гражданство по месту рождения (family17, migr332) */
   americas:['us','ca','br','mx','ar','jm','pe'],                 /* Америка: дорогая дорога из России и в Россию (travel52) */
