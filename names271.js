@@ -432,7 +432,9 @@ const marryRates271={ru:.75,rs:.8,pl:.8,de:.7,nl:0,us:.7,uk:.75,ca:.4,au:.7,za:.
  pe:.05, /* 570 */
  ng:0.95, /* 569: B: жена берёт фамилию мужа */
  jm:0.9, /* 572: B: жена берёт фамилию мужа */
- mn:0 /* 573: C */};
+ mn:0, /* 573: C */
+ nz:.7 /* 571: копия au, C */
+};
 function takeName271(x,y,how='take'){
  const prior={surname:x.surname,parts:parts271(x),joiner:joiner271(x),culture:cultureOf271(x)};
  const yParts=parts271(y).map(n=>genderSurname256(n,x.gender,cultureOf271(y)));

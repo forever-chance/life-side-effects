@@ -114,3 +114,19 @@ if (typeof expansion95 !== 'undefined' && expansion95.mn && expansion95.kz) {
   for (const r of houseCatalog41.filter(x => x.country === 'kz'))
     houseCatalog41.push({...r, id: r.id.replace('house-kz-', 'house-mn-'), country: 'mn', purchase: k(r.purchase), rent: k(r.rent), roomRent: k(r.roomRent), areas: r.areas ? [...r.areas] : r.areas, note: ''});
 }
+/* 571 «Новая Зеландия, основа»: дома Новой Зеландии — те же картинки, что у Австралии (homeArt95: деревянные дома
+   с верандой, таунхаусы и квартиры), цены — по той же формуле от расходов страны (expansion95.nz: cost / fx), как у поздних
+   стран (C). Запасной вариант: цену объявления считает housingQuote97 по городу (economy97.nz). */
+if (typeof homeArt95 !== 'undefined' && typeof expansion95 !== 'undefined' && expansion95.nz) {
+  const annual = expansion95.nz.profile.cost / expansion95.nz.fx;
+  for (const art of homeArt95.filter(a => a.country === 'au')) {
+    const flat = art.kind === 'flat';
+    const tier = {low:.7,mid:1,high:1.45}[art.tier];
+    const scale = (low,high) => [low,high].map(n => Math.round(n*annual*tier));
+    houseCatalog41.push({...art, id: art.id.replace('house-au-', 'house-nz-'), country: 'nz', name: flat ? 'Квартира в городском доме' : 'Деревянный дом с верандой',
+      years:[1900,2026], floors:flat?[2,12]:[1,2], area:flat?[40,100]:[90,220],
+      rooms:flat?[2,4]:[4,7], bedrooms:flat?[1,3]:[2,5],
+      purchase:flat?scale(4,13):scale(7,20),rent:flat?scale(.023,.067):scale(.033,.09),
+      roomRent:scale(.012,.031),areas:['center','suburb'],note:''});
+  }
+}

@@ -8,7 +8,9 @@ const marketBaselines98 = {"nl":[17360,1350],"rs":[1950400,70560],"ru":[1203160,
  "pe":[65000,2000], /* 570 */
  "ng":[30000000,150000], /* 569: C: городская машина (подержанная «токунбо» и новая) ≈ 25–35 млн ₦, щенок породы ≈ 150 тыс. ₦ */
  "jm":[3000000,60000], /* 572: C: городская машина (подержанная из Японии) ≈ 3 млн J$, щенок породы ≈ 60 тыс. J$ */
- "mn":[60000000,1100000] /* 573: C: новая городская машина (Accent) ≈ 60 млн ₮ в деньгах 2021 (по проверке: было 90 млн — дороже Corolla 275.9), щенок породы ≈ 1,1 млн ₮ */};
+ "mn":[60000000,1100000], /* 573: C: новая городская машина (Accent) ≈ 60 млн ₮ в деньгах 2021 (по проверке: было 90 млн — дороже Corolla 275.9), щенок породы ≈ 1,1 млн ₮ */
+ nz:[34000,2500] /* 571: машина и щенок, NZ$ (C) */
+};
 
 function carPrice98(model,country,used,condition,age) {
  const baseline=economyLocal97(marketBaselines98[country][0],country);
@@ -74,7 +76,8 @@ const dogSpotlight98 = {
  pe:['shih_tzu','labrador'], /* 570 */
  ng:['german-shepherd','rottweiler'], /* 569: C: сторожевые собаки — как в ke */
  jm:['german-shepherd','rottweiler'], /* 572: C: сторожевые собаки во дворе */
- mn:['german-shepherd','husky'] /* 573: C */
+ mn:['german-shepherd','husky'] /* 573: C */,
+ nz:['labrador','border_collie'] /* 571: лабрадор, бордер-колли (хантавея в каталоге нет; C) */
 };
 
 function breederBreeds98(kind,country=s.country) {

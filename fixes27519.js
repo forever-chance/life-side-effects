@@ -115,7 +115,9 @@ const parentLaw27519={
  pe:{surr:{mf:[[1997,'altruistic']]},adopt:{m:[[1990,true]],f:[[1990,true]]},donor:{f:[[1997,true]]}}, /* 570 */
  ng:{surr:{mf:[[2000,'none']],f:[[2000,'none']]},adopt:{m:[[Y27519,true]],f:[[Y27519,true]]},donor:{f:[[2000,true]]}}, /* 569: C: закона о суррогатном материнстве нет, на деле — серая зона (в игре — нет); усыновление — по закону штата; донорские клетки в клиниках ЭКО Лагоса есть */
  jm:{surr:{mf:[[2000,'none']],f:[[2000,'none']]},adopt:{m:[[Y27519,true]],f:[[Y27519,true]]},donor:{f:[[2000,true]]}}, /* 572: C: закона о суррогатном материнстве нет (в игре — нет); усыновление одному — можно; донорские клетки в клиниках Кингстона есть */
- mn:{surr:{mf:[[1990,'none']],f:[[1990,'none']]},adopt:{m:[[Y27519,true]],f:[[Y27519,true]]},donor:{f:[[2011,true]]}} /* 573: C */
+ mn:{surr:{mf:[[1990,'none']],f:[[1990,'none']]},adopt:{m:[[Y27519,true]],f:[[Y27519,true]]},donor:{f:[[2011,true]]}} /* 573: C */,
+ nz:{order:true,surr:{mf:[[2004,'altruistic']],mm:[[2004,'altruistic']],m:[[2004,'altruistic']]},adopt:{pair:[[2013,true]],m:[[Y27519,true]],f:[[Y27519,true]]},
+  donor:{f:[[1995,true]],ff:[[2005,true]]},co:[[2013,'joint']]} /* 571: HART Act 2004 — только альтруистическое суррогатное материнство; усыновление парами одного пола — с 2013 (A/B) */
 };
 // Страна без строки — самый строгий вариант: только усыновление парой мужчины и женщины.
 function step27519(list,year,def){let v=def;for(const [y,x] of list||[])if(year>=y)v=x;return v;}
@@ -142,7 +144,9 @@ const where27519={nl:['Нидерланды','в Нидерландах'],rs:['�
  pe:['Перу','в Перу'], /* 570 */
  ng:['Нигерия','в Нигерии'], /* 569: A */
  jm:['Ямайка','на Ямайке'], /* 572: A */
- mn:['Монголия','в Монголии'] /* 573: A */};
+ mn:['Монголия','в Монголии'], /* 573: A */
+ nz:['Новая Зеландия','в Новой Зеландии'] /* 571 */
+};
 function in27519(cc){return where27519[cc]?.[1]||'в '+(countries[cc]?.name||cc);}
 function In27519(cc){const t=in27519(cc);return t.charAt(0).toUpperCase()+t.slice(1);}
 const region27519={us:'am',ca:'am',mx:'am',br:'am',za:'af',eg:'af',ma:'af',jp:'as',kr:'as',cn:'as',th:'as',in:'as',id:'as',au:'as',kz:'as'/* 364: Казахстан — дальний перелёт до клиник Испании, США, Канады, Мексики (Алматы — Мадрид ≈ 6 тыс. км; C) */,ke:'af',/* 366: Кения — ближайшие клиники в регионе Африки (ЮАР) */
@@ -152,7 +156,9 @@ const region27519={us:'am',ca:'am',mx:'am',br:'am',za:'af',eg:'af',ma:'af',jp:'a
  pe:'am', /* 570 */
  ng:'af', /* 569: A */
  jm:'am', /* 572: C: регион клиник — Америка */
- mn:'as' /* 573: A */};
+ mn:'as', /* 573: A */
+ nz:'as' /* 571: по образцу au, C */
+};
 // Деньги игры — в валюте страны по курсу economy97 (евро 2021 года).
 function fx27519(cc){const e=typeof economy97!=='undefined'&&economy97.countries?.[cc]?.fx;return e||(typeof fxRates86!=='undefined'&&fxRates86[cc])||1;}
 function eur27519(x,cc=s.country){return Math.round(x*fx27519(cc));}

@@ -108,5 +108,6 @@ const pensionWork2831={
  pe:{start:'age',work:'full',grow:false,c:'Н'}, /* 570 */
  ng:{start:'leave',work:'full',grow:false,c:'Н'}, /* 569: C */
  jm:{start:'age',work:'full',grow:false,c:'Н'}, /* 572: C: NIS платят с 65 лет и работающим (по памяти) */
- mn:{start:'age',work:'full',grow:true,c:'С'} /* 573: C */
+ mn:{start:'age',work:'full',grow:true,c:'С'} /* 573: C */,
+ nz:{start:'age',work:'full',grow:false,c:'A'} /* 571: NZ Super платится и работающим, без проверки дохода (A) */
 };

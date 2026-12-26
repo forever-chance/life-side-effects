@@ -8,7 +8,9 @@ const mortgageRates43={nl:.045,rs:.06,ru:.095,us:.055,br:.09,jp:.025,fr:.04,es:.
  pe:.07, /* 570 */
  ng:0.2, /* 569: C: ипотека почти не развита, ставки ≈ 18–25% (NHF — 6% немногим) */
  jm:0.075, /* 572: C: ипотека банков ≈ 7–9%, у взносщиков NHT — льготные 1–5% */
- mn:0.06 /* 573: B */};
+ mn:0.06, /* 573: B */
+ nz:.045 /* 571: ипотека 2021 — около 4,5% (C) */
+};
 const extraNames43={transport:'Транспорт',medicine:'Медицина',clubs:'Клубы и секции',property:'Содержание дополнительного жилья'};
 function finance43(){return s.finance43??={version:1,serial:0,used:[],deposits:[],limits:{country:s.country,values:{transport:null,medicine:null,clubs:null,property:null}},extra:null};}
 function mortgageTotal43(d){return Math.max(0,d.balance)+Math.max(0,d.mortgage43?.interest||0);}

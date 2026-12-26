@@ -39,7 +39,8 @@ const portraitGalleryOverlap237 = {
  tr:['de','nl','rs','it','eg'],
  uk:['ca','au','us','nl','in'],
  us:['ca','au','uk','mx','br'],
- za:['au','uk','nl','br','in']
+ za:['au','uk','nl','br','in'],
+ nz:['ca','us','uk','nl','za','id','in'] /* 571: копия au, C */
 };
 const portraitGalleryCache237=new WeakMap();
 function creationPortraitCountries237(asset){

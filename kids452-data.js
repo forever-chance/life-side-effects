@@ -52,7 +52,8 @@ const early452Country={
  pe:{age:16,work:true,c:'C'} /* 570 */,
  ng:{"age":15,"work":true,"c":"C"} /* 569: C */,
  jm:{"age":16,"work":true,"c":"C"} /* 572: C */,
- mn:{"age":15,"work":true,"c":"C"} /* 573: C */
+ mn:{"age":15,"work":true,"c":"C"} /* 573: C */,
+ nz:{age:16,work:true,c:'C'} /* 571: копия au, C */
 };
 const early452Def={age:16,work:false,c:'C'};
 const T452={

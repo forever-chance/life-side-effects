@@ -42,7 +42,8 @@ const limit533={
  pe:{soldier:50,police:60,investigator:60,customs:65,borderguard:50,firefighter:null,rescuer:65,pilot:65,flightattendant:null,c:'C'} /* 570 */,
  ng:{"soldier":56,"police":60,"investigator":60,"customs":60,"borderguard":60,"firefighter":60,"rescuer":60,"pilot":65,"flightattendant":null,"c":"C"} /* 569: C */,
  jm:{"soldier":55,"police":60,"investigator":60,"customs":65,"borderguard":65,"firefighter":60,"rescuer":60,"pilot":65,"flightattendant":null,"c":"C"} /* 572: C */,
- mn:{"soldier":50,"police":55,"investigator":55,"customs":55,"borderguard":50,"firefighter":55,"rescuer":55,"pilot":60,"flightattendant":null,"c":"C"} /* 573: C */
+ mn:{"soldier":50,"police":55,"investigator":55,"customs":55,"borderguard":50,"firefighter":55,"rescuer":55,"pilot":60,"flightattendant":null,"c":"C"} /* 573: C */,
+ nz:{soldier:60,police:null,investigator:null,customs:null,borderguard:null,firefighter:null,rescuer:null,pilot:65,flightattendant:null,c:'C'} /* 571: копия au, C */
 };
 
 const cfg533={

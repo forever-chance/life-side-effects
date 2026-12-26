@@ -22,7 +22,8 @@ const countryRights31={
  pe:{hours:20,auth:true,leave:2,notice:3,departure:2,reentry:6,note:'Подработка студенту — с разрешения миграционной службы (Migraciones); больше 20 ч в неделю с учёбой не совместить'}, /* 570 */
  ng:{hours:0,auth:true,leave:2,notice:3,departure:2,reentry:6,note:'Иностранному студенту работать нельзя без отдельного разрешения'}, /* 569: C: копия ke */
  jm:{hours:0,auth:true,leave:2,notice:3,departure:2,reentry:6,note:'Иностранному студенту работать нельзя без отдельного разрешения Министерства труда'}, /* 572: C */
- mn:{"hours": 0, "auth": true, "leave": 2, "notice": 3, "departure": 2, "reentry": 6, "note": "Иностранному студенту работа — только с разрешением на работу (квота для иностранцев)"} /* 573: C */
+ mn:{"hours": 0, "auth": true, "leave": 2, "notice": 3, "departure": 2, "reentry": 6, "note": "Иностранному студенту работа — только с разрешением на работу (квота для иностранцев)"} /* 573: C */,
+ nz:{hours:20,below:10,auth:false,leave:2,notice:3,departure:2,reentry:12,note:'Учебный статус: лимит семестра; без самозанятости'} /* 571: копия uk, C */
 };
 const rightsBase31={jobDetailData20,mobilityView16,finishTask,monthlyFinance,makeVacancies16,startJob16,pauseStudy16,endStudy16};
 // Simplified gameplay rules; hour caps and review periods are balancing parameters.
