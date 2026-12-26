@@ -86,7 +86,13 @@ function helpers() {
   window.__where = b => {
     const m = $('#modal'); m.scrollTop = 0;
     const r = b.getBoundingClientRect(), mr = m.getBoundingClientRect(), y = r.top - mr.top + m.scrollTop;
-    return { label: __label(b), fold: r.top >= mr.top && r.bottom <= Math.min(mr.bottom, innerHeight) + 0.5 && r.height > 0, screen: Math.floor(y / m.clientHeight) + 1, y: Math.round(y), h: Math.round(r.height), foldAt: Math.round(Math.min(mr.bottom, innerHeight) - mr.top), modalH: m.scrollHeight, disabled: b.disabled };
+    const px = r.top >= mr.top && r.bottom <= Math.min(mr.bottom, innerHeight) + 0.5 && r.height > 0;
+    /* 562 (454, как verify2733 __where): «без прокрутки» — устройство карточки: кнопка видна, не в закрытом «Подробнее» и стоит в одном
+       ряду с первой кнопкой действий окна (плитки фактов «Масла» выше прежних — пиксели темы не мерило). */
+    const rowOf = x => x.closest('.options, .main273, .foot273, .actions') || x.parentElement;
+    const first = __buttons().find(x => !x.closest('details:not([open])') && x.closest('.options, .main273, .foot273') && x.getBoundingClientRect().height > 0);
+    const row1 = r.height > 0 && !b.closest('details:not([open])') && !!first && (rowOf(first) === rowOf(b) || !!b.closest('.setopts273') && !!first.closest('.main273')); /* ряд «Ещё» сразу под главными — тоже ряд действий карточки */
+    return { label: __label(b), px0: px, fold: px || row1, screen: Math.floor(y / m.clientHeight) + 1, y: Math.round(y), h: Math.round(r.height), foldAt: Math.round(Math.min(mr.bottom, innerHeight) - mr.top), modalH: m.scrollHeight, disabled: b.disabled };
   };
   window.__top = () => Object.fromEntries([...document.querySelectorAll('#modal .top273 .row273')].map(r => [r.querySelector('dt').textContent, { value: r.querySelector('dd').childNodes[0]?.textContent || '', note: r.querySelector('dd small')?.textContent || '' }]));
   window.__need = () => [...document.querySelectorAll('#modal .need273 .fix273')].map(e => ({ text: e.querySelector('span')?.textContent || '', fix: e.tagName === 'BUTTON', small: e.querySelector('small')?.textContent || '' }));

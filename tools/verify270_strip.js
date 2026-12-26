@@ -185,7 +185,7 @@ const go = (pg, panel, t) => pg.evaluate(([panel, t]) => { s.pending = []; if ($
     await go(pg, 'right', 'story');
     // 393.2: в оформлении «Масло» на телефоне полоса — одной строкой (просьба владелицы 20.12: верх тише и ниже).
     { const ki = await pg.evaluate(kickerInline), oil = await pg.evaluate(() => document.documentElement.classList.contains('oil393'));
-      check(oil ? 'телефон стоя («Масло»): подпись и запись в одну строку' : 'телефон стоя: подпись строки над записью, а не в одну строку', oil ? ki.inline : ki.above, ki); }
+      check(oil ? 'телефон стоя («Масло»): подпись над записью (393.11 «как в прототипе»: oil39312.css — две строки)' : 'телефон стоя: подпись строки над записью, а не в одну строку', ki.above, ki); } /* 562: с 393.11 и в «Масле» подпись над записью */
     const c0 = await pg.evaluate(contrast);
     await pg.hover('#app>.top-strip270 .strip-latest270 .strip-open270');
     await wait(400);
@@ -498,7 +498,7 @@ const go = (pg, panel, t) => pg.evaluate(([panel, t]) => { s.pending = []; if ($
     await wait(300);
     const lay = await pg.evaluate(layout), inl = await pg.evaluate(kickerInline);
     { const oil = await pg.evaluate(() => document.documentElement.classList.contains('oil393')); /* 393.2: в «Масле» — одной строкой */
-      check(oil ? 'обратно стоя («Масло»): подпись и запись снова в одну строку' : 'обратно стоя: подпись снова над записью', (oil ? inl.inline : inl.above) && lay.stripHeight < 110, { lay, inl }); }
+      check(oil ? 'обратно стоя («Масло»): подпись снова над записью (393.11)' : 'обратно стоя: подпись снова над записью', inl.above && lay.stripHeight < 110, { lay, inl }); } /* 562: с 393.11 и в «Масле» подпись над записью */
 
     check('итоговый порядок: без ошибок страницы', !errors.length, errors);
     await ctx.close();

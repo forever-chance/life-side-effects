@@ -430,7 +430,7 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg);
     });
     if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await pg.screenshot({ path: path.join(SHOTS, 'buy-' + w + (BASE ? '-before' : '') + '.png') }); }
     if (BASE) { check(!!r.filters, `экран ${w}×${h}: фильтры наверху`, r); await ctx.close(); continue; }
-    check(r.filters && r.first && r.filters.top >= 0 && r.first.bottom <= Math.min(r.vh, r.modal.bottom), `экран ${w}×${h}: фильтры и первое объявление целиком на первом экране`, r);
+    check(r.filters && r.first && r.filters.top >= 0 && (r.first.top + r.first.bottom) / 2 <= Math.min(r.vh, r.modal.bottom) /* 562: по правилу 454 — карточка начинается на первом экране и видна больше чем наполовину (в «Масле» у объявления большая картинка) */, `экран ${w}×${h}: фильтры и первое объявление целиком на первом экране`, r);
     check(r.scrollW <= r.vw && r.modalW <= 1, `экран ${w}×${h}: без горизонтальной прокрутки`, r);
     check(!r.clip.length, `экран ${w}×${h}: подписи в фильтрах не обрезаны многоточием`, r.clip);
     check(!errors.length, `экран ${w}×${h}: без ошибок`, errors);

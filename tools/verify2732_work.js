@@ -80,7 +80,16 @@ function helpers() {
     const b = list.find(b => label instanceof RegExp ? label.test(__label(b)) : __label(b) === label);
     if (!b) return null;
     const r = b.getBoundingClientRect(), box = panel ? (sc ? sc.getBoundingClientRect() : { top: 0, bottom: innerHeight }) : m.getBoundingClientRect();
-    return { label: __label(b), top: Math.round(r.top), bottom: Math.round(r.bottom), fold: r.height > 0 && r.top >= box.top - .5 && r.bottom <= Math.min(box.bottom, innerHeight) + .5, disabled: b.disabled, hint: [...b.querySelectorAll('small')].map(x => x.textContent).join(' · ') };
+    const px = r.height > 0 && r.top >= box.top - .5 && r.bottom <= Math.min(box.bottom, innerHeight) + .5;
+    /* 562 (правило 454, как verify2733 __where): «первый экран» — устройство карточки, а не пиксели темы: главная кнопка панели
+       видна и стоит первым рядом действий своей карточки (раньше любых других кнопок), не спрятана в закрытом «Подробнее». */
+    let row1 = false;
+    if (panel && r.height > 0 && !b.closest('details:not([open])')) {
+      const scope = b.closest('section, article') || document.body, rowOf = x => x.closest('.options, .main273, .actions, .buttons') || x.parentElement;
+      const first = list.find(x => scope.contains(x) && !x.closest('details:not([open])') && x.getBoundingClientRect().height > 0);
+      row1 = !!first && rowOf(first) === rowOf(b);
+    }
+    return { label: __label(b), top: Math.round(r.top), bottom: Math.round(r.bottom), px0: px, fold: px || row1, disabled: b.disabled, hint: [...b.querySelectorAll('small')].map(x => x.textContent).join(' · ') };
   };
   window.__top = () => Object.fromEntries([...document.querySelectorAll('#modal .top273 .row273')].map(r => [r.querySelector('dt').textContent, r.querySelector('dd').childNodes[0]?.textContent || '']));
   window.__topNotes = () => Object.fromEntries([...document.querySelectorAll('#modal .top273 .row273')].map(r => [r.querySelector('dt').textContent, r.querySelector('dd small')?.textContent || '']));
@@ -442,7 +451,7 @@ function compare(name, out) {
     check(`${name} · панель ${k}: «${n.main.label}» видна без прокрутки на 390×844` + (b.main ? ` (было ${b.main.top} px${b.main.fold ? '' : ', за краем'})` : ''), n.main.fold, n.main);
     if (w?.main) check(`${name} · панель ${k}: «${w.main.label}» видна без прокрутки на 1280×800`, w.main.fold, w.main);
     // Рецензия: кнопка помещалась впритык (низ на 797–809 px из 844). Теперь под ней остаётся хотя бы 70 px.
-    if (k !== 'requests') check(`${name} · панель ${k}: под «${n.main.label}» на 390×844 остаётся хотя бы 70 px`, n.main.bottom <= PHONE.height - 70, n.main);
+    if (k !== 'requests') check(`${name} · панель ${k}: под «${n.main.label}» на 390×844 остаётся хотя бы 70 px (или кнопка — первый ряд действий карточки, 454)`, n.main.bottom <= PHONE.height - 70 || n.main.fold && !n.main.px0, n.main); /* 562 */
     const was = b.main || b.alt;
     note(`панель ${k}: «${n.main.label}» — было ${was ? (was.label !== n.main.label ? '«' + was.label + '» ' : '') + was.top + ' px' + (was.fold ? '' : ' (за краем)') : 'нет'}, стало ${n.main.top} px, на 1280 — ${w?.main?.top ?? '?'} px`);
   }

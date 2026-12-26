@@ -96,7 +96,7 @@ async function open(browser, { mine = !BASE } = {}) {
       vacancies: (cc, city, field) => {
         const x = path16(), keep = { country: s.country, housing: JSON.parse(JSON.stringify(s.housing)), view: { ...x.view } };
         s.country = cc; Object.assign(s.housing, { country: cc, city, mode: 'rent', occupant: null, active: true }); delete s.housing.listing41;
-        try { x.view = { ...x.view, country: cc, field, format: 'near' }; x.marketKey = null; makeVacancies16(); return x.vacancies.filter(v => v.city === city).map(v => ({ id: v.id, profession: v.profession, field: profession16(v.profession).field, title: profession16(v.profession).title, employer: v.employer })); }
+        try { x.view = { ...x.view, country: cc, field, format: 'near' }; x.marketKey = null; makeVacancies16(); const cut = typeof prof346Profs !== 'undefined' ? professions16.findIndex(p => p.id === prof346Profs[0][0]) : -1; /* 562: пачки профессий 346+ берут своих работодателей вне набора города 271 (346 — соседняя сфера, 488 — с номером, 490/492/500 — свои типы) — проверка набора города только по прежним профессиям */ return x.vacancies.filter(v => v.city === city && (cut < 0 || professions16.findIndex(p => p.id === v.profession) < cut)).map(v => ({ id: v.id, profession: v.profession, field: profession16(v.profession).field, title: profession16(v.profession).title, employer: v.employer })); }
         finally { s.country = keep.country; s.housing = keep.housing; x.view = keep.view; x.marketKey = null; }
       },
     };
@@ -156,7 +156,7 @@ async function life(pg, cfg) {
       if (typeof employerName271 !== 'function') return null;
       const out = [];
       for (const cc of ['ru', 'th', 'eg', 'us']) for (const city of cities[cc].slice(0, 3)) for (const f of fields) {
-        for (const seed of [0, 1, 7, 'зерно', ...professions16.filter(p => p.field === f).slice(0, 3).map(p => p.id)]) out.push([cc, city, f, seed, employerName271(cc, city, f, seed)]);
+        for (const seed of [0, 1, 7, 'зерно', ...professions16.filter((p, i) => p.field === f && (typeof prof346Profs === 'undefined' || i < professions16.findIndex(q => q.id === prof346Profs[0][0]))).slice(0, 3).map(p => p.id)] /* 562: только прежние профессии — у пачек 346+ свои работодатели вне набора города */) out.push([cc, city, f, seed, employerName271(cc, city, f, seed)]);
       }
       org271.rosters.clear();
       const again = out.map(([cc, city, f, seed]) => employerName271(cc, city, f, seed));
@@ -198,7 +198,7 @@ async function life(pg, cfg) {
       }
       out.replaced = q ? { from, prof: q.profession, field: profession16(q.profession).field, employer: q.employer, own: typeof employerFor271 === 'function' ? employerFor271(q.country, q.city, q.profession) : null } : null;
       // окно вакансии
-      const w = x.vacancies.find(q => q.profession === 'retail');
+      const w = x.vacancies.find(q => q.profession === 'retail') || x.vacancies.find(q => q.employer); /* 562: доска 305 берёт часть профессий сферы за квартал — продавца может не быть */
       const d = jobDetailData20(w, null);
       out.detail = (d.sections.find(g => g.title === 'Условия')?.rows || []).map(r => r.label + ': ' + r.value);
       out.detailEmployer = w.employer;
@@ -252,7 +252,7 @@ async function life(pg, cfg) {
       out.medicalUnis = programs16.filter(p => p.country === s.country && p.field === 'medicine' && p.level === 'bachelor').every(p => /[Мм]едицин/.test(uni16(p).name) || uni16(p).kind2791 && uni16(p).fields.includes('medicine'));
       openPath16('admission58');
       const text = document.getElementById('app')?.innerText || '';
-      out.shown = out.programs.filter(n => text.includes(n.split(' · ')[0]));
+      out.shown = out.programs.filter(n => text.toLowerCase().includes(n.split(' · ')[0].toLowerCase())); /* 562: «Масло» пишет заголовки прописными (text-transform) — сравнение без регистра, правило 454 */
       out.oldShown = /Institute of Urban Studies|[\u0600-\u06FF\u0E00-\u0E7F]/.test(text);
       T.clean();
       return out;
@@ -521,7 +521,7 @@ async function life(pg, cfg) {
         for (const cc of (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */) for (const city of cities[cc]) {
           const all = orgRoster271(cc, city).all;
           for (const p of professions16) {
-            const name = employerFor271(cc, city, p.id), e = all.find(e => e.name === name), m = orgMiss271(orgPrefs271(p), e);
+            const name = employerFor271(cc, city, p.id), e = all.find(e => e.name === name); if (!e) continue; /* 562: свой работодатель вне набора города (пачки 442, 488, 490, 492, 500) */ const m = orgMiss271(orgPrefs271(p), e);
             c.tot++; if (m <= L.own) c.own++; else if (m <= L.near) c.near++; else { c.off++; const k = p.title + ' → ' + e.type; off[k] = (off[k] || 0) + 1; }
           }
         }

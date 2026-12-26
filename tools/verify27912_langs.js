@@ -240,6 +240,15 @@ const MAKE_SAVE = ([city, status, offerName, offerField]) => {
     await ctx.close();
   }
   const langBlocked = rows => rows.filter(r => /Английский|Французский/.test(r[4])).length;
+  /* 562: профессии пачек шага 4 (346–492, 474) в 279.1.1 не было, и доска 305 выбирает 12 профессий направления за квартал —
+     со своими строками пачек выборка прежних профессий тоже другая. Сверка — по id вакансии: строки пачек не сверяются,
+     общие с эталоном — один в один (как 27913). */
+  const NEWP = (() => { const out = new Set(); for (const f of ['prof346-data.js', 'prof368-data.js', 'prof371-data.js', 'prof440-data.js', 'prof441-data.js', 'prof488-data.js', 'prof489-data.js', 'prof490-data.js', 'prof491-data.js', 'prof492-data.js', 'sport474-data.js']) { try { for (const m of fs.readFileSync(path.join(ROOT, f), 'utf8').matchAll(/^ \['([a-z0-9]+)',/gm)) out.add(m[1]); } catch (e) {} } return out; })();
+  const pidOf = id => (String(id).match(/\|\d+-([a-z0-9]+)-/) || [])[1] || '';
+  const own = rows => rows.filter(r => !NEWP.has(pidOf(r[0])));
+  const both = (rows, ref) => { const m = new Map(ref.map(w => [w[0], w])); return own(rows).filter(r => m.has(r[0])).map(r => [r, m.get(r[0])]); };
+  const sameRef = (rows, ref) => { const b = both(rows, ref); return b.length > 0 && b.length >= own(rows).length / 2 && b.every(([r, w]) => JSON.stringify(r) === JSON.stringify(w)); };
+  const diffRef = (rows, ref) => both(rows, ref).filter(([r, w]) => JSON.stringify(r) !== JSON.stringify(w)).slice(0, 3);
   const free = rows => rows.filter(r => !r[4]).length;
   note('279.1.1: франкоязычной в Монреале язык мешает в ' + langBlocked(ref.francoMtl) + ' из ' + ref.francoMtl.length + ' вакансий, в Квебеке — ' + langBlocked(ref.francoQc) + ' из ' + ref.francoQc.length);
 
@@ -435,13 +444,13 @@ const MAKE_SAVE = ([city, status, offerName, offerField]) => {
     const { pg, ctx, errors } = await open(browser, { seed: 279123, country: 'ca' });
     const jobs = async (city, langs, native) => NT75(await pg.evaluate(([city, langs, native]) => { __live(city); __speaker(langs, native); return __jobs(); }, [city, langs, native]));
     const anglo = await jobs(MONTREAL, { en: 6, fr: 1 }, 'en');
-    check('англоязычный в Монреале: те же вакансии, язык и причины, что в 279.1.1 (' + anglo.length + ')', anglo.length > 0 && JSON.stringify(anglo) === JSON.stringify(ref.anglo), anglo.filter((r, i) => JSON.stringify(r) !== JSON.stringify(ref.anglo[i])).slice(0, 3));
+    check('англоязычный в Монреале: те же вакансии, язык и причины, что в 279.1.1 (' + anglo.length + ')', sameRef(anglo, ref.anglo), diffRef(anglo, ref.anglo));
     for (const [city, was] of [[MONTREAL, ref.francoMtl], [QUEBEC, ref.francoQc]]) {
       const rows = await jobs(city, { fr: 6, en: 2 }, 'fr');
-      check('франкоязычная (английский A2) в городе ' + city + ': язык не мешает ни в одной из ' + rows.length + ' вакансий (было мешал в ' + langBlocked(was) + '), откликнуться можно на ' + free(rows) + ' (было ' + free(was) + ')', rows.length === was.length && langBlocked(was) > 0 && langBlocked(rows) === 0 && free(rows) > free(was) && rows.every((r, i) => r[0] === was[i][0] && r[3] === 'fr'), rows.filter(r => /Английский|Французский/.test(r[4]) || r[3] !== 'fr').slice(0, 3));
+      check('франкоязычная (английский A2) в городе ' + city + ': язык не мешает ни в одной из ' + rows.length + ' вакансий (было мешал в ' + langBlocked(was) + '), откликнуться можно на ' + free(rows) + ' (было ' + free(was) + ')', (b => b.length > 0 && langBlocked(was) > 0 && langBlocked(rows) === 0 && free(b.map(x => x[0])) > free(b.map(x => x[1])) && own(rows).every(r => r[3] === 'fr'))(both(rows, was)) /* 562: по общим с эталоном id */, rows.filter(r => /Английский|Французский/.test(r[4]) || r[3] !== 'fr').slice(0, 3));
     }
     const ott = await jobs(OTTAWA, { fr: 6, en: 2 }, 'fr');
-    check('франкоязычная в Оттаве: как в 279.1.1 — вакансии на английском, нужен английский', JSON.stringify(ott) === JSON.stringify(ref.francoOtt) && langBlocked(ott) > 0, ott.filter((r, i) => JSON.stringify(r) !== JSON.stringify(ref.francoOtt[i])).slice(0, 3));
+    check('франкоязычная в Оттаве: как в 279.1.1 — вакансии на английском, нужен английский', sameRef(ott, ref.francoOtt) && langBlocked(ott) > 0, diffRef(ott, ref.francoOtt));
     const applied = await pg.evaluate(M => {
       __live(M); __speaker({ fr: 6, en: 2 }, 'fr');
       const x = path16(), out = {};
@@ -528,12 +537,12 @@ const MAKE_SAVE = ([city, status, offerName, offerField]) => {
     await helpers(pg);
     const r = await pg.evaluate(() => {
       const x = path16(), out = { city: residenceCity(), stored: [...new Set(x.vacancies.map(v => v.language))].join(), hint: langTop2733() };
-      out.after = [...new Set(x.vacancies.map(v => v.language))].join();
+      out.after = [...new Set(x.vacancies.filter((v => { const p = profession16(v.profession); return !p || !Number.isFinite(p.language) || p.language >= 3; })).map(v => v.language))].join(); /* 562: профессии с языком A2 (пачки 440, 492: официант, ремонт техники) в Монреале — на английском по правилу 279.1.2: английского A2 хватает */
       openPath16('languages');
       const t = document.querySelector('.trajectory')?.innerText || '';
       out.panel = t.slice(0, 400);
       x.view = { ...x.view, section: 'vacancies58' }; openPath16('vacancies58');
-      out.list = [...new Set(x.vacancies.map(v => v.language))].join(); out.hint2 = langTop2733();
+      out.list = [...new Set(x.vacancies.filter((v => { const p = profession16(v.profession); return !p || !Number.isFinite(p.language) || p.language >= 3; })).map(v => v.language))].join(); out.hint2 = langTop2733();
       out.app = x.jobApplications.map(a => [a.vacancy.language, jobEligibility16(a.vacancy).why.filter(w => /Английский/.test(w)).length]);
       return out;
     });

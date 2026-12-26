@@ -73,7 +73,7 @@ function state() {
   return {
     modal: d.open, title: d.open ? d.querySelector('h2')?.textContent || '' : '',
     h2: d.open ? d.querySelectorAll('h2').length : 0, art: d.open ? d.querySelectorAll('.milestone-art178').length : 0,
-    labels: d.open ? [...d.querySelectorAll('.options>button')].map(b => b.textContent) : [],
+    labels: d.open ? [...d.querySelectorAll('.options>button')].map(b => { const c = b.cloneNode(true); c.querySelectorAll('small').forEach(x => x.remove()); return c.textContent; }) : [], /* 562: с 408 у «Пропускать в будущем» пояснение <small> — подпись без него */
     close: d.open ? d.querySelector('button.close')?.getAttribute('aria-label') || '' : '',
     frames: typeof modalFrames38 !== 'undefined' ? modalFrames38.length : -1,
     notice: !!n, noticeTitle: n?.title || '', startAge: s.onboarding180?.startAge,

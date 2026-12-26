@@ -59,7 +59,7 @@ if (require.main === module) (async () => {
     const cache = +(/life-offline-317\.(\d+)/.exec(D('offline-worker.js')) || [0, 0])[1];
     check(BASE || ver.cache(D('offline-worker.js'), 438), '0. кэш life-offline-317.438 или новее', cache);
     const b414 = /const build414=\{name:'(\d+)',title:'([^']*)',cache:'317\.(\d+)'\}/.exec(D('launch414-data.js'));
-    check(BASE || b414 && +b414[1] >= 565 && +b414[3] === cache, '0. build414 — сборка 565 и новее, кэш как у offline-worker.js', b414 && b414[0]);
+    check(BASE || b414 && (+b414[1] >= 565 || (n => { const top = (require('fs').readFileSync(require('path').join(__dirname, '..', 'CLAUDE.md'), 'utf8').match(/Текущая сборка — (\d+)[^;]*?выходит после (\d+)/) || []); return top[1] === n && +top[2] >= 565; })(b414[1])) /* 562: сборка с меньшим номером, вышедшая после — по верхней строке CLAUDE.md */ && +b414[3] === cache, '0. build414 — сборка 565 и новее, кэш как у offline-worker.js', b414 && b414[0]);
     check(BASE || /\['565','[^']+',/.test(D('ui453-data.js')), '0. «Что нового» 453: строка 565');
     check(BASE || /fixes565:\s*(56[5-9]|5[7-9][0-9])/.test(D('tools/order_check.js')), '0. order_check: LATE.fixes565');
     check(BASE || /LIVE_DATA = \{[^}]*'fixes565-data\.js'/.test(D('tools/text_audit.py')), '0. fixes565-data.js — в LIVE_DATA text_audit');

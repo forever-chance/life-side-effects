@@ -144,7 +144,7 @@ async function page(browser, { seed = 27564, country = 'de', age = '18', gender 
   {
     const p2 = await page(browser, { seed: 30364, country: 'it', age: '18', gender: 'm' });
     await p2.pg.evaluate(() => { let n = 0; while (s.age < 24 && !s.dead && n++ < 3000) __H.run(1, .05); __H.texts = []; __H.actions = []; });
-    const r2 = await premise(p2.pg, 'у родителей 24+', .08, 160, 90);
+    const r2 = await premise(p2.pg, 'у родителей 24+', .08, 160, 220) /* 562: за 90 шагов харнесс иногда делал меньше 10 кликов с проверкой экрана */;
     check(!has || r2.click303 >= 1, '1. окна 303 пришли и на них ответили кликом (с проверкой сведения)', { win: r2.win303, click: r2.click303, mode: r2.mode, age: r2.age });
     check(!p2.errors.length, '1. у родителей: ошибок на странице нет', p2.errors.slice(0, 5));
     await p2.ctx.close();

@@ -331,8 +331,9 @@ async function ivf(browser) {
   check(d.t && d.t.emb === 2 && Math.abs(d.t.prob - d.q) < 1e-9, 'донорское ЭКО: задача — число эмбрионов и шанс с карточки', d);
   // 9. Число эмбрионов — на одну жизнь: новая жизнь и открытие другой начинают с одного.
   const dr = await ev(pg, () => {
+    /* 562: сначала новая жизнь, потом открытие другой: после неудачного loadCharacter start() спрашивает «Сыгранное не сохранено» и ждёт ответа */
+    draft287.embryos = 2; let err = ''; try { if (typeof flushSave264 === 'function') flushSave264(); intro(); start(); } catch (e) { err = e.message; } const st = draft287.embryos; /* 541: новая жизнь — с экрана новой жизни, как у игрока */
     draft287.embryos = 3; try { loadCharacter('нет-такой-жизни-287'); } catch (e) {} const load = draft287.embryos;
-      draft287.embryos = 2; let err = ''; try { intro(); start(); } catch (e) { err = e.message; } const st = draft287.embryos; /* 541: новая жизнь — с экрана новой жизни, как у игрока */
     return { load, st, err };
   });
   check(dr.load === 1 && dr.st === 1, 'число эмбрионов сбрасывается при start() и загрузке другой жизни', dr);

@@ -85,7 +85,7 @@ const diff = (A, B) => { const a = JSON.parse(A), b = JSON.parse(B), out = []; c
       const assets = JSON.parse(D('offline-assets.json'));
       check(assets.includes('fixes563.js') && !/\n$/.test(D('offline-assets.json')), '0. офлайн: файл в списке, без перевода строки в конце');
       check(require('./lib/ver454').cache(D('offline-worker.js'), 440), '0. кэш поднят (317.440+)');
-      { const b = D('launch414-data.js').match(/name:'(\d+)'[^}]*cache:'317\.(\d+)'/); check(!!b && +b[1] >= 563 && +b[2] >= 440, '0. build414: 563 и новее, кэш 317.440+', b && b[0]); }
+      { const b = D('launch414-data.js').match(/name:'(\d+)'[^}]*cache:'317\.(\d+)'/); check(!!b && (+b[1] >= 563 || (x => { const top = (require('fs').readFileSync(require('path').join(__dirname, '..', 'CLAUDE.md'), 'utf8').match(/Текущая сборка — (\d+)[^;]*?выходит после (\d+)/) || []); return top[1] === x && +top[2] >= 563; })(b[1])) /* 562: меньший номер, вышедший после */ && +b[2] >= 440, '0. build414: 563 и новее, кэш 317.440+', b && b[0]); }
       check(/\['563','Скорость клика II'/.test(D('ui453-data.js')), '0. «Что нового» — строка 563');
       check(/fixes563: 56[3-9]/.test(D('tools/order_check.js')) && fs.existsSync(path.join(ROOT, 'CHANGES-563.txt')), '0. LATE.fixes563, CHANGES-563.txt');
       const code = D('fixes563.js');

@@ -221,7 +221,7 @@ function apply(pg, pickJunior) {
     const b = await screen();
     const tag = viewport.width < 500 ? 'телефон' : 'компьютер';
     check(a.n > 0 && a.n === b.n, tag + ': «Без опыта» — столько же вакансий после перезагрузки', a.n + ' → ' + b.n);
-    const junior = list => list.filter(t => /^Младший/.test(t)).length;
+    const junior = list => list.filter(t => /^Младший/i.test(t)).length; /* 562: «Масло» пишет заголовки прописными — без регистра (454) */
     check(a.titles.length === a.n && junior(a.titles) > 0, tag + ': «→» проходит все страницы, младшие вакансии в списке', a.titles.length + ' карточек, младших ' + junior(a.titles));
     check(a.titles.join('|') === b.titles.join('|'), tag + ': после перезагрузки — те же карточки по всем страницам', 'младших ' + junior(a.titles) + ' → ' + junior(b.titles));
     check(a.wide && b.wide, tag + ': без горизонтальной прокрутки');

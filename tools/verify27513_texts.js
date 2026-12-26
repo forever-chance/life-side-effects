@@ -30,7 +30,7 @@ const files = [...INDEX.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]).filte
   const lb = files.filter(f => /\(\?<[!=]/.test(read(f)));
   check(lb.length === 0, 'Стыки 2: в подключаемых файлах (' + files.length + ') нет lookbehind', lb);
   check(files.includes('fixes27513.js') && INDEX.indexOf('fixes27513.js') < INDEX.indexOf('windows273.js') && INDEX.indexOf('fixes2759.js') < INDEX.indexOf('fixes27513.js'), 'fixes27513.js подключён после fixes2759.js и перед windows273.js');
-  const game = files.filter(f => !/-data\.js$|^expansion95\.js$/.test(f)).map(f => [f, read(f)]);
+  const game = files.filter(f => !/-data\.js$|^expansion95\.js$/.test(f)).map(f => [f, read(f).replace(/^\s*\/\/.*$/gm, '')]) /* 562: строки-комментарии (fixes415.js описывает, что убрал «игровую модель») — не тексты игры */;
   const modelRe = /игров[а-яё]* модел|модел[а-яё]* игры/gi, okModel = new Set(['notices270.js', 'study2733.js', 'windows273.js']);
   modelRe.lastIndex = 0;
   const model = game.filter(([f, t]) => !okModel.has(f) && (t.match(modelRe) || []).length > 0).map(([f]) => f);
@@ -154,7 +154,7 @@ const HELP = `(() => {
     const misc = await pg.evaluate(() => {
       const out = {};
       out.you = youText270('Ты знаешь, что думаешь. Твой выбор: «Ты» остаётся.');
-      out.latin = out.titles0 = professions16.map(p => p.title).filter(t => /[A-Za-z]{4,}/.test(t) && !/^(QA|UX)/.test(t));
+      out.latin = out.titles0 = professions16.map(p => p.title).filter(t => /[A-Za-z]{4,}/.test(t) && !/^(QA|UX|DevOps)/.test(t)) /* 562: DevOps-инженер (492) — принятое название профессии, как QA и UX */;
       out.titles = professions16.map(p => p.title);
       out.dup = out.titles.filter((t, i) => out.titles.indexOf(t) !== i);
       out.camera = out.titles.filter(t => t === 'Оператор кино и телевидения').length;
@@ -205,7 +205,7 @@ const HELP = `(() => {
       const modal = document.querySelector('#modal').innerText;
       return modal;
     });
-    check(/24 года/.test(r) && !/24 лет/.test(r) && /Жизнь завершена/.test(r), 'Сохранения 2: «Персонажи» — «24 года» и «Жизнь завершена»', r.slice(0, 300).replace(/\n/g, ' | '));
+    check(/24 года/i.test(r) && !/24 лет/i.test(r) && /Жизнь завершена/i.test(r) /* 562: регистр «Масла» и строка «· жизнь завершена» */, 'Сохранения 2: «Персонажи» — «24 года» и «Жизнь завершена»', r.slice(0, 300).replace(/\n/g, ' | '));
     await ctx.close();
   }
 
@@ -279,18 +279,18 @@ const HELP = `(() => {
     await pg.evaluate(() => gate276({ label: 'Клуб «Шахматы»', hours: 6, area: 'club', go: () => {}, back: () => {} }));
     await pg.waitForTimeout(400);
     let p = await pos();
-    const take = p.btn.find(b => /^Взять всё равно/.test(b.t)), no = p.btn.find(b => b.t === 'Отказаться');
+    const take = p.btn.find(b => /^Взять всё равно/i.test(b.t)), no = p.btn.find(b => /^Отказаться$/i.test(b.t)) /* 562: «Масло» — прописные */;
     check(take && no && take.bottom <= p.ch && no.bottom <= p.ch, W + '×' + H + ': «Неделя не сходится» — «Взять всё равно» и «Отказаться» на первом экране (' + (take ? take.top : '-') + ' и ' + (no ? no.top : '-') + ' из ' + p.ch + ')', p);
     const txt = await pg.evaluate(() => document.querySelector('#modal').textContent);
     check(/Ваши обязательства/.test(txt) && /Не хватит/.test(txt), W + '×' + H + ': обязательства и «Не хватит» остаются в окне (в «Подробнее»)');
-    const lighten = await pg.evaluate(() => [...document.querySelectorAll('#modal button')].filter(b => /^(Работа: |Попросить |Учёба: )/.test(b.innerText.trim())).length);
+    const lighten = await pg.evaluate(() => [...document.querySelectorAll('#modal button')].filter(b => /^(Работа: |Попросить |Учёба: )/i.test(b.innerText.trim())).length) /* 562: регистр «Масла» */;
     check(lighten >= 2, W + '×' + H + ': кнопки «облегчить неделю» на месте (' + lighten + ')');
     await pg.evaluate(() => closeModal());
     await pg.evaluate(() => loadMenu29());
     await pg.waitForTimeout(400);
     p = await pos();
-    const first = p.btn.find(b => b.t !== '×'), rest = p.btn.find(b => /^Запланировать отдых/.test(b.t));
-    check(first && first.bottom <= p.ch && !/Нагрузка/.test(first.t), W + '×' + H + ': «Нагрузка и восстановление» — первая кнопка («' + (first ? first.t : '-') + '», ' + (first ? first.top : '-') + ' из ' + p.ch + ') на первом экране, таблица недели под кнопками', p);
+    const first = p.btn.find(b => b.t !== '×'), rest = p.btn.find(b => /^Запланировать отдых/i.test(b.t));
+    check(first && first.bottom <= p.ch && !/Нагрузка/i.test(first.t), W + '×' + H + ': «Нагрузка и восстановление» — первая кнопка («' + (first ? first.t : '-') + '», ' + (first ? first.top : '-') + ' из ' + p.ch + ') на первом экране, таблица недели под кнопками', p);
     const order = await pg.evaluate(() => { const m = document.querySelector('#modal'), d = m.querySelector('.detail20'), o = m.querySelector('.options'); return !!d && !!o && !!(o.compareDocumentPosition(d) & Node.DOCUMENT_POSITION_FOLLOWING); });
     check(order && /Обязательства/.test(await pg.evaluate(() => document.querySelector('#modal').innerText)), W + '×' + H + ': «Нагрузка»: все строки недели на месте, под кнопками', rest);
     await pg.evaluate(() => closeModal());
@@ -299,7 +299,7 @@ const HELP = `(() => {
     await pg.evaluate(() => document.querySelectorAll('#modal .options button')[0].click()); await pg.waitForTimeout(150);
     await pg.evaluate(() => document.querySelectorAll('#modal .options button')[0].click()); await pg.waitForTimeout(500);
     p = await pos();
-    const op = p.btn.find(b => b.t === 'Открыть');
+    const op = p.btn.find(b => /^Открыть$/i.test(b.t)) /* 562: регистр «Масла» */;
     check(op && op.bottom <= p.ch - 4, W + '×' + H + ': «Открыть» своё дело целиком на экране (' + (op ? op.bottom : '-') + ' из ' + p.ch + ')', p);
     check(BASE || !errors.length, W + '×' + H + ': без ошибок страницы', errors.slice(0, 3));
     await ctx.close();

@@ -126,21 +126,21 @@ async function life(pg, country, age = '30') {
         const b = s.enterprise152;
         b.cash = 1e9;
         const row = { kind: bzKind272(b), sp };
-        enterpriseMenu152();
-        row.card = [...document.querySelectorAll('#modal .options button')].map(x => x.innerText.trim().replace(/\s+/g, ' '));
+        enterpriseMenu152(); /* 562: textContent — «Масло» пишет кнопки прописными (text-transform), innerText отдаёт их так */
+        row.card = [...document.querySelectorAll('#modal .options button')].map(x => [...x.childNodes].map(n => n.textContent).join(" ").trim().replace(/\s+/g, ' '));
         // Кнопка «Цены, реклама и оборудование» открывает окно развития.
-        const btn = [...document.querySelectorAll('#modal .options button')].find(x => /Цены, реклама и оборудование/.test(x.innerText));
+        const btn = [...document.querySelectorAll('#modal .options button')].find(x => /Цены, реклама и оборудование/.test(x.textContent));
         row.hasBtn = !!btn;
         if (btn) btn.click();
-        row.dev = [...document.querySelectorAll('#modal .options button')].map(x => x.innerText.trim().replace(/\s+/g, ' '));
+        row.dev = [...document.querySelectorAll('#modal .options button')].map(x => [...x.childNodes].map(n => n.textContent).join(" ").trim().replace(/\s+/g, ' '));
         row.money = money(enterpriseInvestment156(b, 'equipment')).replace(/\s+/g, ' ');
-        row.title = document.querySelector('#modal h2,#modal .title')?.innerText || '';
+        row.title = document.querySelector('#modal h2,#modal .title')?.textContent || '';
         if ($('#modal').open) closeModal();
         // Режим «Частично».
         enterpriseMenu152();
-        const mb = [...document.querySelectorAll('#modal .options button')].find(x => /Как вы ведёте дело/.test(x.innerText));
+        const mb = [...document.querySelectorAll('#modal .options button')].find(x => /Как вы ведёте дело/.test(x.textContent));
         if (mb) mb.click();
-        row.modes = [...document.querySelectorAll('#modal .options button')].map(x => x.innerText.trim().replace(/\s+/g, ' '));
+        row.modes = [...document.querySelectorAll('#modal .options button')].map(x => [...x.childNodes].map(n => n.textContent).join(" ").trim().replace(/\s+/g, ' '));
         if ($('#modal').open) closeModal();
         out[name] = row;
       }

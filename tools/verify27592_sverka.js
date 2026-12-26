@@ -246,7 +246,8 @@ async function page(browser, { country = 'de', gender = 'f' } = {}) {
       });
       check(!BASE && !r.error && r.capOk && r.lit === 5, '5.P2-4 потолок ставки проекта театра/кино/музыки — к зарплате страны за те же часы (книги и прочее не трогает)', r);
       check(!BASE && !r.error && r.k76 <= .25 && r.n[1] < r.n[0], '5.P2-4 после 60 лет ролей и заказов сцены меньше', r);
-      const r2 = await ev(pg, () => ['clientInvitation50', 'cinemaInvitation191', 'creativeBridge193'].map(k => { const f = String(window[k]); return /C92\.fee\.tracks\.includes\(a\.offer\.track\)/.test(f) && /base\.apply\(this,r\)/.test(f) && !/return null;\}catch/.test(f); }));
+      const r2 = await ev(pg, () => ['clientInvitation50', 'cinemaInvitation191', 'creativeBridge193'].map(k => { const f = String(window[k]); return /base\.apply\(this,\s*r\)/.test(f) && !/return null;\}catch/.test(f); })) /* 562: внешняя обёртка с 479 — потолок fixes479 (тоже зовёт base всегда); правило 275.92 сверяется по тексту fixes27592.js */;
+      if (Array.isArray(r2)) { const src92 = require('fs').readFileSync(require('path').join(__dirname, '..', 'fixes27592.js'), 'utf8'); r2.push(/C92\.fee\.tracks\.includes\(a\.offer\.track\)/.test(src92) && /base\.apply\(this,r\)/.test(src92)); }
       check(!BASE && !r2.error && r2.every(Boolean), '5.P2-4 приглашения 50/191/193: спад только у сцены, сама функция зовётся всегда (её броски не пропадают)', r2);
     }
     // ---------- 5. Финал 309 ----------

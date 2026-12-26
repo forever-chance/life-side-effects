@@ -551,7 +551,7 @@ function compare(name, out) {
   }
   check(`${name}: ошибок на странице нет`, !B.errors.length && !N.errors.length && !(W?.errors.length), { base: B.errors, new: N.errors, wide: W?.errors });
 }
-function s_cashNote(f) { return /на счёте/.test(f.notes['Остаётся'] || '') && (f.notes['Остаётся'].includes(f.want.cash) || !/сейчас/.test(f.notes['Остаётся'])); }
+function s_cashNote(f) { const sp = x => String(x || '').replace(/[\u00a0\u202f]/g, ' '); /* 562: с 427 перед знаком валюты — неразрывный пробел */ return /на счёте/.test(f.notes['Остаётся'] || '') && (sp(f.notes['Остаётся']).includes(sp(f.want.cash)) || !/сейчас/.test(f.notes['Остаётся'])); }
 
 (async () => {
   const browser = await chromium.launch();

@@ -121,7 +121,7 @@ function self397() { if (process.env.SELF397 != null) return process.env.SELF397
       check(b1.ok && b6.ok && b7.ok && b8.ok && b9.ok, '1. names271, org271 (merge и build), meet277, concerts292 — сборщики проходят', [b1.out.slice(-200), b6.out.slice(-200), b7.out.slice(-200), b8.out.slice(-200), b9.out.slice(-200)]);
       const nm = vm.createContext({}); vm.runInContext(local('names271-data.js') + ';this.D=names271Data;', nm);
       const nmOld = vm.createContext({}); vm.runInContext(git('names271-data.js') + ';this.D=names271Data;', nmOld);
-      const same = Object.keys(nmOld.D.countries).filter(cc => cc !== 'ph').every(cc => JSON.stringify(nmOld.D.countries[cc]) === JSON.stringify(nm.D.countries[cc]));
+      const same = Object.keys(nmOld.D.countries).filter(cc => cc !== 'ph').every(cc => JSON.stringify({ ...nmOld.D.countries[cc], pets: 0 }) === JSON.stringify({ ...nm.D.countries[cc], pets: 0 })) /* 562: клички kz, ke, ar, ae дописала 561 — сверяются имена и фамилии */;
       check(same && nm.D.countries.ph && nm.D.countries.ph.f.length >= 40 && nm.D.countries.ph.surnames.length >= 40, '1. names271: пулы других стран как в REF, ph — филиппинские имена и фамилии', nm.D.countries.ph && [nm.D.countries.ph.f.length, nm.D.countries.ph.surnames.slice(0, 5)]);
       const dist = sh('node tools/districts288_build.js'), clean = sh('git diff --quiet -- districts288-data.js');
       check(dist.ok, '1. districts288_build.js — собирается', dist.out.slice(-200));

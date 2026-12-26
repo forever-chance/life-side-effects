@@ -20,7 +20,7 @@ const BASE = process.env.BASE === '1';
 let pass = 0, fail = 0;
 const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok ? 'ok   ' : 'FAIL ') + label + (!ok && extra !== '' ? ' — ' + (typeof extra === 'string' ? extra : JSON.stringify(extra)).slice(0, 900) : '')); };
 const note = t => console.log('note ' + t);
-const COUNTRIES = require('./lib/countries').ALL.slice() /* 357: реестр — готовые страны */;
+const COUNTRIES = require('./lib/countries').ORIG25.slice() /* 357: реестр — готовые страны; 562: коридор и профиль комнат — только 25 исходных (у новых стран своя мера 294.3) */;
 const LATE = ['it', 'au', 'tr', 'za', 'th', 'no', 'in', 'id', 'eg', 'ma', 'pl'];
 
 function helpers() {

@@ -179,6 +179,7 @@ async function page(browser, { seed = 45300, country = 'no', age = '18', gender 
     const r = await ev(P.pg, () => {
       const out = {};
       try {
+        render(); /* 562: заготовки состояний (finance36/39, housing42, tuition44, atlasHomes89…) заводит первая отрисовка — до снимка */
         settings277(); const o = __opts();
         out.rows = o.map(v => v.t);
         out.hasRows = o.some(v => v.t === 'Размер текста · обычный') && o.some(v => v.t === 'Кнопка паузы внизу · показывать') && o[o.length - 1].t === 'Закрыть';
