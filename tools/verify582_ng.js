@@ -10,7 +10,7 @@
 //   ONLY=0,1,2,3,4,5,6,7 — только эти разделы; MONTHS=60 — сколько месяцев жизней; LREF=1 — побайтовая сверка §6.
 // Разделы: 0 — подключение; 7 — Д2; 1 — фильмы; 2 — книги и пьесы; 3 — артисты; 5 — открытие данными;
 // 4 — браузер: открытие, клуб, студия, репертуар, кино, концерты в Лагосе, свои дела (7 вариантов, 24 мес.), названия; жизни ng с рождения и с 18 лет;
-// 6 — жизни ru (с рождения), de (с 18), ke (с рождения) в REF и в 582 при __pendingCountries = ['ng'] (побайтово — только LREF=1).
+// 6 — жизни ru (с рождения), de (с 18), ke (с рождения) в REF и в 582 при __pendingCountries = ['ng', 'pe'] (побайтово — только LREF=1).
 'use strict';
 const fs = require('fs'), path = require('path'), cp = require('child_process');
 const ROOT = path.resolve(__dirname, '..');
@@ -180,7 +180,7 @@ if (on(5)) {
   async function page({ old = false, seed = 582, country = 'ng', age = '0', gender = 'f', pending = false, viewport = { width: 1280, height: 900 } } = {}) {
     const useOld = old || BASE;
     const ctx = await browser.newContext({ viewport, deviceScaleFactor: 1 });
-    await ctx.addInitScript(([inf, pending]) => { if (inf === 'off') window.__inf294Off = true; if (pending) window.__health409Off = /* 400: сравнение с REF до 409 — прежний риск смерти (409 меняет его нарочно) */ window.__pendingCountries = ['ng']; /* §6 — страна снова не готова */ }, [INF, pending]);
+    await ctx.addInitScript(([inf, pending]) => { if (inf === 'off') window.__inf294Off = true; if (pending) window.__health409Off = /* 400: сравнение с REF до 409 — прежний риск смерти (409 меняет его нарочно) */ window.__pendingCountries = ['ng', 'pe']; /* §6 — страна снова не готова; pe открыта после REF (579); неготовые jm, mn, nz перечислять не нужно */ }, [INF, pending]);
     await ctx.route('**/*', r => {
       const u = new URL(r.request().url());
       if (u.hostname !== 'game.local') return r.abort();
