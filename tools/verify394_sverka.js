@@ -97,7 +97,7 @@ async function page(browser, { country = 'ru', seed = 394, gender = 'f', lvl = '
       const off = JSON.parse(D('offline-assets.json'));
       check(off.includes('fixes394-data.js') && off.includes('fixes394.js') && !D('offline-assets.json').endsWith('\n'), '0. офлайн-список');
       check(+((D('offline-worker.js').match(/'life-offline-317\.(\d+)'/) || [])[1] || 0) >= 194, '0. кэш 317.194 и новее'); /* 395: следующая сборка поднимает кэш */
-      check(/fixes394\.js\?v=394/.test(INDEX0) && /oil39314\.js\?v=394/.test(INDEX0), '0. ?v=394');
+      check(require('./lib/ver454').fv(INDEX0, 'fixes394.js', 394) && require('./lib/ver454').fv(INDEX0, 'oil39314.js', 394), '0. ?v=394');
       check(/(Текущая сборка|до неё) 394 «Сверка №25»|Текущая сборка — 394 «Сверка №25»/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-394.txt')), '0. CLAUDE.md и CHANGES-394.txt');
       const ta = cp.execSync('python3 tools/text_audit.py', { cwd: ROOT }).toString();
       check(BASE ? false : /имя после предлога: 0/.test(ta), '0. text_audit: имя после предлога — 0', (ta.match(/имя после предлога: .*/) || [''])[0]);

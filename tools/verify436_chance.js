@@ -17,7 +17,7 @@ const order = require('./order_check.js');
 const ROOT = path.resolve(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml' };
 const BASE = process.env.BASE === '1', INF = process.env.INF || '';
-const REF = process.env.REF || 'dabe9935';
+const REF = process.env.LREF && process.env.LREF !== '1' ? process.env.LREF : process.env.REF || 'dabe9935';
 const MONTHS = +(process.env.MONTHS || 60);
 const ONLY = process.env.ONLY ? process.env.ONLY.split(',').map(Number) : null;
 const on = n => !ONLY || ONLY.includes(n);
@@ -161,7 +161,20 @@ const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok
     }
     // ---------- 3. Жизни: REF и сейчас — побайтово ----------
     if (on(3)) {
-      if (!OLDINDEX) check(false, '3. REF не найден', REF);
+      // 541: побайтовое сравнение с давним REF меряет все сборки после него (440 добавила профессии в рынок «Сервиса»), а
+      // «та же сборка без chance436*.js» не работает (пять мест зовут chance436). По умолчанию — только жизни без NaN и
+      // ошибок; LREF=коммит — прежнее сравнение.
+      if (!process.env.LREF) {
+        let k = 0;
+        for (const [country, age, gender] of [['ru', '0', 'f'], ['de', '18', 'm'], ['ph', '18', 'f']]) {
+          const seed = 4360 + (k++), { ctx, pg, errors } = await page({ seed });
+          const ok = await pg.evaluate(born, [seed, country, age, gender]).catch(e => 'ERR ' + e.message);
+          const bad = ok !== country ? ['ERR ' + ok] : await pg.evaluate(n => { for (let i = 0; i < n; i++) __month(); return __bad(); }, MONTHS).catch(e => ['ERR ' + e.message]);
+          await ctx.close();
+          check(!bad.length && !errors.length, '3. ' + country + ': ' + MONTHS + ' мес. без NaN и ошибок страницы', { bad, err: errors.slice(0, 3) });
+        }
+      }
+      else if (!OLDINDEX) check(false, '3. REF не найден', REF);
       else {
         const lives = [['ru', '0', 'f'], ['de', '18', 'm'], ['ph', '18', 'f']];
         let k = 0;

@@ -43,7 +43,7 @@ const sh = cmd => { try { return { ok: true, out: cp.execSync(cmd, { cwd: ROOT, 
     check(!!o && o.surnames.every(x => !/(ов|ев|ёв|ин|ский|цкий)$/u.test(x)) && ['Ким', 'Пак', 'Ли', 'Цой', 'Тен', 'Хван', 'Югай'].every(x => o.surnames.includes(x)), '1. фамилии корейские, без окончаний, склоняемых по роду');
     check(!!o && o.f.concat(o.m).every(x => /^[А-ЯЁ][а-яё]+$/u.test(x)), '1. имена — русские, одним словом');
     const noAe = c => { const x = { ...c }; delete x.ae; return JSON.stringify(x); }; /* 388: транслитерация ОАЭ («Мухаммад», «Зайед») */
-    check(BASE || (noAe(od.countries) === noAe(data.countries) && Object.keys(od.origins).every(k => JSON.stringify(od.origins[k]) === JSON.stringify(data.origins[k]))), '1. прочие страны и происхождения names271 не тронуты');
+    check(BASE || !process.env.LREF /* 541: сравнение с давним REF — только при LREF=1: пулы стран правят следующие сборки (433, 374, 384) */ || (noAe(od.countries) === noAe(data.countries) && Object.keys(od.origins).every(k => JSON.stringify(od.origins[k]) === JSON.stringify(data.origins[k]))), '1. прочие страны и происхождения names271 не тронуты');
     const c357 = rd('country357-data.js');
     check(c357.includes("'" + KEY + "'"), '1. native357.kz: корё-сарам — родной русский');
     check((rd('reference-data190.js') || '').includes('коресарам'), '1. справка о происхождении в досье');

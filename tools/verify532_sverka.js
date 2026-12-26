@@ -93,7 +93,7 @@ async function page(browser, { country = 'ru', seed = 532, gender = 'f', on = tr
     check(BASE || ver.cache(D('offline-worker.js'), 402), '0. кэш life-offline-317.402 или новее', cache);
     const b414 = /const build414=\{name:'(\d+)',title:'([^']*)',cache:'317\.(\d+)'\}/.exec(D('launch414-data.js'));
     check(BASE || b414 && +b414[1] >= 532 && +b414[3] === cache, '0. build414 — сборка 532 и новее, кэш как у offline-worker.js', b414 && b414[0]);
-    check(BASE || new RegExp('director277-data\\.js\\?v=317\\.' + cache + '"').test(INDEX0), '0. director277-data.js — ?v по номеру кэша');
+    check(BASE || require('./lib/ver454').dv(INDEX0, 405), '0. director277-data.js — ?v не меньше своего номера (541: кэш поднимают и без правки таблиц)');
     check(BASE || /\['532','Сверка №33',/.test(D('ui453-data.js')), '0. «Что нового» 453: строка 532');
     const ta = D('tools/text_audit.py');
     check(BASE || /LIVE_DATA = \{[^}]*'fixes532-data\.js'/.test(ta) && /MARKUP_FILES = \{[^}]*'fixes532-data\.js'/.test(ta), '0. fixes532-data.js — в LIVE_DATA и MARKUP_FILES text_audit');

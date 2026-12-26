@@ -309,7 +309,7 @@ async function helpers(pg) {
     const plays = r.pick ? r.pick.main.filter(l => /^«/.test(l)) : [];
     check('выбор пьесы — карточка 273: фильтры «Жанр», «Для кого», 8–12 пьес', r.pick && r.pick.kind === 'pick286' && r.pick.main.some(l => /^Жанр · /.test(l)) && r.pick.main.some(l => /^Для кого · /.test(l)) && plays.length >= 8 && plays.length <= 12 && !/undefined|NaN/.test(r.pick.text), r.pick);
     check('фильтр «Для кого · детские» — 8–12 сказок', r.pickKids && r.pickKids.main.filter(l => /^«/.test(l)).length >= 8, r.pickKids);
-    check('карточка пьесы: главная «Начать репетиции», цена и премьера', r.play && r.play.kind === 'play286' && r.play.main.includes('Начать репетиции') && /Постановка/.test(r.play.text) && /премьера в /.test(r.play.text) && !/undefined|NaN/.test(r.play.text), r.play);
+    check('карточка пьесы: главная «Начать репетиции», цена и премьера', r.play && r.play.kind === 'play286' && r.play.main.includes('Начать репетиции') && /Постановка/i.test(r.play.text) && /премьера в /i.test(r.play.text) /* 541: «Масло» — прописные */ && !/undefined|NaN/.test(r.play.text), r.play);
     check('сами: выдохшийся спектакль — пункт «Спектакль выдохся · «…»», открывает «Репертуар», «×» прячет, класс ordinary',
       r.item && /^Спектакль выдохся · «/.test(r.item.title) && r.itemOpens && r.hidden && r.cls === 'ordinary', [r.item, r.itemOpens, r.hidden, r.cls]);
     check('«×» — тема театра (другой выдохшийся спектакль того же театра молчит); пункт — перед мыслями 277.1', r.topic && r.order, [r.topic, r.order]);

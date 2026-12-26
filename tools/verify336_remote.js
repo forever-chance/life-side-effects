@@ -2,7 +2,7 @@
 // Игра раздаётся с диска:  node tools/verify336_remote.js   (BASE=1 — без файлов 336: проверки падают;
 // INF=off — без индекса 294).
 // 1. Данные и порядок: 25 стран в remote336Country и nomad336, порядок файлов, офлайн, кэш, классы записей.
-// 2. Вакансии: удалённых и гибридных — по доле страны и типу профессии; у сервиса гибрида нет.
+// 2. Вакансии: удалённых и гибридных — по доле страны и типу профессии; у сервиса гибрид только у профессий с удалёнкой (541).
 // 3. Просьба о формате: шанс на кнопке = исход (h2752), Math.random не тратится, отказ — повтор через год, дорога 0.
 // 4. Работать из другой страны: согласие руководителя (шанс = исход), переезд прежним путём — работа уезжает с вами
 //    (курс и пересчёт, без записи «ушли из-за переезда»); без согласия — работа кончается, как раньше.
@@ -102,7 +102,7 @@ async function page(browser, { country = 'us', gender = 'f', age = '18', seed = 
         { Object.assign(x.view, { country: 'us', field: 'business', format: 'remote', page: 0 }); let a = 0, b = 0; const keep = s.clock.ticks;
           for (let q = 0; q < 8; q++) { s.clock.ticks = keep + q * 3; x.marketKey = null; window.__remote336On = false; makeVacancies16(); a += x.vacancies.length; x.marketKey = null; window.__remote336On = true; makeVacancies16(); b += x.vacancies.length; }
           s.clock.ticks = keep; x.marketKey = null; out.vUs = b / a; }
-        out.hService = cnt('us', 'service', 'hybrid'); out.hIt = cnt('us', 'computing', 'hybrid');
+        out.hService = cnt('us', 'service', 'hybrid'); { const keep = s.clock.ticks, bad = []; for (let q = 0; q < 8; q++) { s.clock.ticks = keep + q * 3; x.marketKey = null; makeVacancies16(); bad.push(...x.vacancies.filter(v => !professions16.find(p => p.id === v.profession)?.remote).map(v => v.profession)); } s.clock.ticks = keep; x.marketKey = null; out.hBad = bad; } out.hIt = cnt('us', 'computing', 'hybrid');
         Object.assign(x.view, { country: s.country, field: 'computing', format: 'near' }); x.marketKey = null;
         // ---- 3. Просьба о формате ----
         __job('developer', 'near');
@@ -129,7 +129,8 @@ async function page(browser, { country = 'us', gender = 'f', age = '18', seed = 
         check(r.cls.every(c => c === 'answer') && r.sketch.every(c => c === 'sketch') && r.pend === 'answer', '1. классы записей и окна (director277-data.js)', r);
         check(r.vNl > r.vEg + .3 && r.vNl > .5 && r.vEg < .3, '2. удалённых вакансий в Нидерландах больше, чем в Египте (доля страны × тип)', { nl: r.vNl, eg: r.vEg });
         check(r.vUs > .2 && r.vUs < .8, '2. фильтр «Удалённо» в своей стране: часть профессий в квартал', r.vUs);
-        check(r.hService === 0 && r.hIt > .9, '2. гибрид: у сервиса нет, у ИТ в США — почти всегда', { svc: r.hService, it: r.hIt });
+        // 541: с 440 в «Сервисе» есть офисные профессии с удалёнкой (менеджер по туризму, оператор колл-центра) — гибрид только у них
+        check(!r.hBad.length && r.hService < .2 && r.hIt > .9, '2. гибрид: у сервиса — только у профессий с удалёнкой, у ИТ в США — почти всегда', { svc: r.hService, bad: r.hBad, it: r.hIt });
         const bR = r.btns.find(b => /^Попросить удалёнку/.test(b.t)), bH = r.btns.find(b => /^Попросить гибрид/.test(b.t));
         check(bR && bR.t.includes('шанс ' + Math.round(r.p.remote * 100) + '%') && bH && bH.t.includes('шанс ' + Math.round(r.p.hybrid * 100) + '%'), '3. «Формат работы»: шанс на кнопке', r.btns);
         check(r.res === r.expect && r.rand === 0, '3. исход просьбы = h2752 < шанса, Math.random не тратится', r);

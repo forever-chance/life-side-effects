@@ -108,7 +108,7 @@ async function page(browser, { country = 'de', seed = 441, gender = 'f', index =
       check(BASE || ['prof441.js', 'prof441-data.js'].every(x => off.includes(x)) && JSON.stringify(off) === raw.trim() && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: оба файла, одна строка, по порядку');
       check(BASE || require('./lib/ver454').cache(D('offline-worker.js'), 301), '0. имя кэша поднято (life-offline-317.301 или новее)');
       for (const f of ['prof290-data.js', 'prof295-data.js', 'skills318-data.js', 'practice343-data.js', 'fixes27577-data.js', 'injury315-data.js', 'emigr310-data.js', 'fixes27590-q.js'])
-        check(BASE || new RegExp(f.replace(/[.]/g, '\\.') + '\\?v=(44[1-9]|4[5-9]\\d)').test(INDEX0), '0. ' + f + ' — ?v поднят');
+        check(BASE || require('./lib/ver454').fv(INDEX0, f, 441), '0. ' + f + ' — ?v поднят'); // 541: «не меньше 441» (fixes27590-q.js уже 534)
       check(BASE || /LIVE_DATA = \{[^}]*'prof441-data\.js'/.test(D('tools/text_audit.py')), '0. prof441-data.js — в LIVE_DATA text_audit');
       check(BASE || /prof441:\s*441/.test(D('tools/order_check.js')), '0. order_check: LATE.prof441');
       check(BASE || /verify441_prof[\s\S]*run bench/.test(D('docs/handoff/release-suite.sh')), '0. release-suite: verify441 перед bench');
