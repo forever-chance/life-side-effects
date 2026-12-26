@@ -172,7 +172,7 @@
   "kindergarten": {"default": {"entry": "college", "conf": "С"}, "countries": {
    "jp": {"entry": "college_license", "conf": "В", "steps": "госквалификация"}, "kr": {"entry": "college_license", "conf": "В", "steps": "госквалификация"},
    "ph": {"entry": "uni_license", "conf": "С", "steps": "бакалавриат дошкольного образования, экзамен LET"},
-   "pe": {"entry": "uni", "conf": "С", "steps": "бакалавриат начального образования (инисиаль); 579"}
+   "pe": {"entry": "uni", "conf": "С", "steps": "бакалавриат дошкольного образования; 579"}
   }},
   "civil": {"default": {"entry": "uni", "conf": "С", "steps": "бакалавр любого направления"}, "countries": {
    "jp": {"entry": "uni_license", "conf": "В", "steps": "экзамен"}, "kr": {"entry": "uni_license", "conf": "В", "steps": "экзамен"},
