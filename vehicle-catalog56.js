@@ -38,7 +38,9 @@ if (typeof expansion95 !== 'undefined') {
  pe:['city','mtb','road'], /* 570 */
  ng:['city','mtb'], /* 569: C */
  jm:['city','mtb'], /* 572: C */
- mn:['city','mtb'] /* 573: C */}; /* 360: Казахстан */
+ mn:['city','mtb'],
+ gt:['city','mtb','road'] /* 584 */
+ /* 573: C */}; /* 360: Казахстан */
   for (const id of Object.keys(expansion95)) bikePresets56[id] = late349[id] || ['city','trekking','mtb'];
 }
 for(const [id,name,price] of bikeRows56)vehicleCatalog56.push({id:'bike56-'+id,name,kind:'bike',price,seats:['cargo','seat','mamachari'].includes(id)?2:1,weights:Object.fromEntries(Object.entries(bikePresets56).filter(([,ids])=>ids.includes(id)).map(([c])=>[c,5]))});
@@ -61,6 +63,7 @@ if (typeof expansion95 !== 'undefined') {
  pe:{bike:.7,car:.5,parking:.01}, /* 570 */
  ng:{bike:.85,car:.4,parking:.004}, /* 569: C: машина нужнее, чем в ke: дорог для велосипеда нет */
  jm:{bike:.85,car:.5,parking:.006}, /* 572: C: машина нужнее велосипеда: жарко, холмы, узкие дороги */
- mn:{bike:.92,car:.62,parking:.008} /* 573: C */
+ mn:{bike:.92,car:.62,parking:.008} /* 573: C */,
+ gt:{bike:.5,car:.45,parking:.01} /* 584 */
   });
 }

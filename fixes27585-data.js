@@ -83,7 +83,8 @@ const pat27585={
  ng:{priv:'ok',kid:true,c:'C'}, /* 569: C */
  jm:{priv:'ok',kid:true,c:'C'}, /* 572: C */
  mn:{priv:'ok',kid:true,c:'C'} /* 573: C */,
- nz:{priv:'consent',kid:true,c:'B'} /* 571: копия au, C */
+ nz:{priv:'consent',kid:true,c:'B'} /* 571: копия au, C */,
+ gt:{priv:'ok',kid:true,c:'C'} /* 584 */
 };
 const T27585={
  // ---------- 4.1. Договорённость о верности ----------

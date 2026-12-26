@@ -10,7 +10,7 @@ const countryRegistry356 = (function(){
     («не готова»: данные ещё заводятся). order — готовые страны (их перебирают выбор страны, случайная страна, переезды,
     поездки, вакансии за границей): countriesOf() без аргумента, countryReady357, liveCountries357. Пока у страны
     ready:false, её нет ни в одном выборе, а строки в таблицах (Д1, Д2) жизни 25 стран не меняют. */
- const known = ['nl','rs','ru','us','br','jp','fr','es','de','uk','ca','kr','cn','mx','it','au','tr','za','th','no','in','id','eg','ma','pl','kz','ke','ar','ae','ph','pe','ng','jm','mn','nz'];
+ const known = ['nl','rs','ru','us','br','jp','fr','es','de','uk','ca','kr','cn','mx','it','au','tr','za','th','no','in','id','eg','ma','pl','kz','ke','ar','ae','ph','pe','ng','jm','mn','nz','gt'];
  /* Свойства страны. lang — язык страны в игре (country16[cc][0]), currency — знак валюты (countries[cc].currency),
     region — регион поездок (travelRegions52), nameStyle — как устроено имя (cjk — фамилия впереди, two — две фамилии,
     arab-chain — имя отца и деда, gendered — фамилия по роду, one — одна фамилия), script — письменность (справочно,
@@ -91,7 +91,14 @@ const countryRegistry356 = (function(){
   /* 571 «Новая Зеландия, К0 и Д1»: английский — язык страны (маори как отдельного языка в игре нет — решение по умолчанию);
      фамилия одна для обоих полов; Южное полушарие (лето — декабрь–февраль), как Австралия — регион oceania. Гражданство
      по рождению только у детей граждан и ПМЖ (с 2006) — не jusSoli. ready:false: данные Д1 571, Д2 и Д3 — позже. */
-  nz:{lang:'en',currency:'NZ$',region:'oceania',nameStyle:'one',script:'latn',ready:false}
+  nz:{lang:'en',currency:'NZ$',region:'oceania',nameStyle:'one',script:'latn',ready:false},
+  /* 584 «Гватемала, К0 и Д1»: испанский — язык страны, работы, учёбы и документов; у майя (киче, какчикель, мам, кекчи и др.)
+     свои языки в жизни, в игре — только справка (решение по умолчанию, как кечуа у pe). Две фамилии — отцовская и материнская,
+     как mx; у женщины свои остаются (birthSurname; «де + фамилия мужа» — только обычай). Тропики: жара на побережьях и в Петене,
+     в нагорье — «вечная весна», но без зимы и листопада (tropic, как jm). Гражданство по месту рождения (Конституция ст. 144,
+     jusSoli), Америка (americas), регион поездок — Северная Америка (na, как mx). Данные — Д1 584, Д2 и Д3 — следующими
+     сборками; ready:false. */
+  gt:{lang:'es',currency:'Q',region:'na',nameStyle:'two',script:'latn',ready:false}
  };
  /* 360: только для тестов (navigator.webdriver): window.__pending360 = ['kz'] — страна снова «не готова», как до 360, чтобы
     проверить, что данные Д2 не меняют жизни остальных стран (verify357, verify358, verify360 §4). В игре не действует.
@@ -108,10 +115,10 @@ const countryRegistry356 = (function(){
   schengen:['nl','fr','es','de','it','no','pl'],  /* Шенген: страховка поездки 284 */
   euro:['nl','fr','es','de','it','rs'],           /* евро в игре (inflation294Scenario.euro; Сербия — деньги игры в евро) */
   south:['au','za','br','ar','pe','nz'],                         /* Южное полушарие: сезоны наоборот */
-  tropic:['th','id','in','eg','ae','ph','ng','jm'],                   /* жарко круглый год: вкусы 275.22, встречи 277m */
-  jusSoli:['us','ca','br','mx','ar','pe','jm'],                  /* гражданство по месту рождения (family17, migr332) */
-  americas:['us','ca','br','mx','ar','jm','pe'],                 /* Америка: дорогая дорога из России и в Россию (travel52) */
-  birthSurname:['nl','es','mx','br','pe'],             /* фамилия по документам остаётся от рождения (names271) */
+  tropic:['th','id','in','eg','ae','ph','ng','jm','gt'],                   /* жарко круглый год: вкусы 275.22, встречи 277m */
+  jusSoli:['us','ca','br','mx','ar','pe','jm','gt'],                  /* гражданство по месту рождения (family17, migr332) */
+  americas:['us','ca','br','mx','ar','jm','pe','gt'],                 /* Америка: дорогая дорога из России и в Россию (travel52) */
+  birthSurname:['nl','es','mx','br','pe','gt'],             /* фамилия по документам остаётся от рождения (names271) */
   dossierArt:['nl','rs','ru','us','br','jp','fr','es','de','uk','ca','kr','cn','mx','it','au','tr','za','th','no','in','id','eg','ma','pl'], /* 365: есть картинки «Семьи, в которой вы родились» (dossier-art114/<cc>-modest.webp и -affluent.webp; dossier87 dossierArt114) — новая страна без картинок просто без картинки */
   eaeu:['ru','kz']                                /* 360: ЕАЭС — граждане работают и учатся без разрешений (rights31 citizenRight31), машины без пошлины (import2737 union) */
  };

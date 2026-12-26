@@ -29,7 +29,8 @@ const view383Country={
  ng:{"world":-0.2,"trust":-0.7,"c":"C"}, /* 569: C */
  jm:{"world":0.1,"trust":-0.5,"c":"C"}, /* 572: C */
  mn:{"world":0.1,"trust":-0.4,"c":"C"} /* 573: C */,
- nz:{world:.3,trust:.3,c:'C'} /* 571: копия au, C */
+ nz:{world:.3,trust:.3,c:'C'} /* 571: копия au, C */,
+ gt:{world:0,trust:-.8,c:'C'} /* 584 */
 };
 
 // ---------- Числа ----------
