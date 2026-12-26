@@ -143,13 +143,16 @@ function b2942Of294(st){return Number.isFinite(st?.b2942)?st.b2942:Infinity;}
    жизнь — 2022, старое сохранение — год открытия, без поля — ∞ (всё по-старому). */
 function b2943Of294(st){return Number.isFinite(st?.b2943)?st.b2943:Infinity;}
 function b429Of294(st){return Number.isFinite(st?.b429)?st.b429:Infinity;} /* 429: привязка валюты (cfg429.peg) — с года b429 */
-function ser294(st,cc){return st?series294(st.seed,cc,b2942Of294(st),b2943Of294(st),b429Of294(st)):null;}
-function series294(seed,cc,b,b3,b4){
+/* 566: b5 — год, с которого страна со своей валютой перешла на евро (557) и её цены идут за еврозоной (euroFrom566 в fixes566.js); без 566 — ∞ */
+function b566Of294(st,cc){try{return typeof euroFrom566==='function'?euroFrom566(st,cc):Infinity;}catch(e){return Infinity;}}
+function ser294(st,cc){return st?series294(st.seed,cc,b2942Of294(st),b2943Of294(st),b429Of294(st),b566Of294(st,cc)):null;}
+function series294(seed,cc,b,b3,b4,b5){
  b=b===Infinity?Infinity:Number.isFinite(b)?Math.max(Y0_294,Math.round(b)):Y0_294;
  b3=b3===Infinity?Infinity:Number.isFinite(b3)?Math.max(Y0_294,Math.round(b3)):b; /* 294.3: без b3 — как b (тесты: правила с 2022) */
  if(cacheSeed294!==seed){cacheSeed294=seed;cache294={};}
  b4=Number.isFinite(b4)?Math.max(Y0_294,Math.round(b4)):Infinity; /* 429 */
- const key=cc+'|'+b+'|'+b3+(b4===Infinity?'':'|'+b4);
+ b5=Number.isFinite(b5)?Math.max(Y0_294+1,Math.round(b5)):Infinity; /* 566 */
+ const key=cc+'|'+b+'|'+b3+(b4===Infinity?'':'|'+b4)+(b5===Infinity?'':'|e'+b5);
  if(cache294[key])return cache294[key];
  const d0=typeof inflation294Data!=='undefined'?inflation294Data[cc]:null;if(!d0)return null;
  const dOld=d0.o294?{...d0,...d0.o294}:d0; // 294.2: параметры сценария 294 (у Сербии — прежние)
@@ -158,15 +161,15 @@ function series294(seed,cc,b,b3,b4){
  const pi=new Float64Array(N),w=new Float64Array(N),fxShock=new Float64Array(N).fill(1),dvPi=new Float64Array(N),shocks=[];
  const P=new Float64Array(N),W=new Float64Array(N),F=new Float64Array(N),I=new Float64Array(N);
  P[0]=W[0]=F[0]=I[0]=1;
- const euro=sc.euro.includes(cc),spot=fxSpot294(cc);
+ const euro=sc.euro.includes(cc),spot=fxSpot294(cc),j5=b5===Infinity?-1:yi294(b5); /* 566 */
  let prev=d0.y[2025]?.[0]??d0.mu;
  for(let i=0;i<N;i++){
-  const Y=Y0_294+i,row=d0.y[Y],nw=Y>=b,d=nw?d0:dOld;
+  const Y=Y0_294+i,row=d0.y[Y],nw=Y>=b,d=nw?d0:dOld,eu5=j5>=0&&i>=j5; /* 566: после перехода на евро */
   if(row){pi[i]=row[0];w[i]=row[2];prev=row[0];}
   else{
-   const n=Y-2025,hi=d.g==='hi',mu=muAt294(d,Y);
+   const n=Y-2025,hi=d.g==='hi',mu=eu5?sc.eurMu:muAt294(d,Y); /* 566: после перехода — цель еврозоны */
    // После проверки 294: разброс сходится в той же доле, что якорь (σ·μ(Y)/μ), реальный рост зарплат выше wrLong — к нему.
-   const sd=d.mu>sc.muLong?d.sd*mu/d.mu:d.sd;
+   const sd=eu5?Math.min(d.sd,sc.eurSd):d.mu>sc.muLong?d.sd*mu/d.mu:d.sd;
    let wr=d.wr>sc.wrLong?sc.wrLong+(d.wr-sc.wrLong)*Math.pow(sc.conv,n):d.wr;
    /* 294.3: с года b3 — рост «границы» wrLong и догоняющий рост стран ниже уровня Германии (уровень L — таблица 294.3 ×
       реальная зарплата W/P страны к «границе», растущей на wrLong в год с 2026): 100·beta·ln(1/L) п. п. */
@@ -176,12 +179,14 @@ function series294(seed,cc,b,b3,b4){
     wr=sc.wrLong+(L>0&&L<1?100*X3.beta*Math.log(1/L):0);
    }
    // 294.2: евро — тяга к уровню цен еврозоны прибавляется к якорю (не к π: через phi она копилась бы до cap/(1−phi)).
-   const muE=nw&&euro?anchor2942(mu,P[i]/E.P[i]):mu;
+   /* 566: страна, перешедшая на евро, — тот же якорь, но уровень цен к еврозоне считается от января перехода (скачка нет) */
+   const muE=eu5?anchor2942(mu,(P[i]/E.P[i])/(P[j5]/E.P[j5])):nw&&euro?anchor2942(mu,P[i]/E.P[i]):mu;
    let p=muE+sc.phi*(prev-muE)+sd*z294(seed+'|'+cc+'|'+Y),wAdj=0;
    const chance=hi?sc.shock.oecd+((sc.shock[d.g]||0)-sc.shock.oecd)*Math.pow(sc.conv,n):(sc.shock[d.g]||0);
    if(u294(seed+'|'+cc+'|shock|'+Y)<chance){
     let kind=u294(seed+'|'+cc+'|kind|'+Y)<(sc.devalShare[d.g]||0)?'deval':'recession';
     if(kind==='deval'&&Y>=b4&&typeof cfg429!=='undefined'&&cfg429.peg?.[cc])kind='recession'; /* 429: валюта привязана — вместо девальвации спад */
+    if(kind==='deval'&&eu5)kind='recession'; /* 566: в евро своей валюты нет */
     if(kind==='deval'){
      const a=u294(seed+'|'+cc+'|dv|'+Y),bb=u294(seed+'|'+cc+'|df|'+Y),x=sc.deval.pi[0]+(sc.deval.pi[1]-sc.deval.pi[0])*a;
      p+=x;dvPi[i]=x;
@@ -197,6 +202,7 @@ function series294(seed,cc,b,b3,b4){
   W[i+1]=W[i]*(1+w[i]/100);
   I[i+1]=I[i]*Math.max(.9,1+penGrowth294(d,pi[i],w[i])/100);
   if(euro)F[i+1]=1;
+  else if(eu5)F[i+1]=F[i]; /* 566: курс закреплён на курсе перехода */
   else if(row&&Y>=2022)F[i+1]=row[1]/spot;
   else if(nw){
    // 294.2: курс следует за относительной инфляцией и возвращается к реальному уровню 2021 года.
@@ -241,6 +247,9 @@ function create294(mode){
   st.b2943=Number.isFinite(carry294.b2943)?carry294.b2943:(Number.isFinite(s.year)?s.year:st.a);
   if(Number.isFinite(carry294.b429))st.b429=carry294.b429; /* 429: продолжение переносит год правил 429 */}
  else if(mode==='new'&&typeof on429==='function'&&on429())st.b429=st.a; /* 429: новая жизнь — правила 429 с начала рядов, до первого расчёта цен (стартовые деньги) */
+ /* 566: год правил 566 — продолжение переносит, новая жизнь — с начала рядов (до первого расчёта цен) */
+ if(carry294&&carry294.seed!=null){if(Number.isFinite(carry294.b566))st.b566=carry294.b566;}
+ else if(mode==='new'&&typeof flag566==='function'&&flag566())st.b566=st.a;
  return st;
 }
 function state294(){
@@ -642,6 +651,7 @@ function dep294(cc,Y){
  const sc=inflation294Scenario,n=Y-2025;
  let mu=muAt294(dd,Y);
  if(nw&&sc.euro.includes(cc)){const E=euro294Series(st.seed);mu=anchor2942(mu,S.P[yi294(Y)]/E.P[yi294(Y)]);}
+ else{const b5=b566Of294(st,cc);if(Y>=b5){const E=euro294Series(st.seed),j=yi294(b5);mu=anchor2942(sc.eurMu,(S.P[yi294(Y)]/E.P[yi294(Y)])/(S.P[j]/E.P[j]));}} /* 566 */
  // Спред выше depReal294 сходится к нему, отрицательный — к 0 к 2040, от 0 до depReal294 — как есть (data).
  const R=typeof depReal294==='number'?depReal294:1;
  const sp=d.spread>R?R+(d.spread-R)*Math.pow(sc.conv,n):d.spread<0?d.spread*Math.max(0,1-n/15):d.spread;
