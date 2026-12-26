@@ -1,0 +1,519 @@
+[
+{
+"code": "pe",
+"note": "исследование до К0: реальные прототипы, game_name — рабочие названия (правило 271 о вымышленных названиях — решить в Д1, как у ph)",
+"institutions": [
+{
+"game_name": "Национальный университет Сан-Маркос · Лима",
+"city": "Лима",
+"kind": "national research university",
+"public": true,
+"fields": [
+"science",
+"medicine",
+"care",
+"law",
+"business",
+"education",
+"arts",
+"engineering",
+"media"
+],
+"prestige": 5,
+"selectivity": 5,
+"tuition_local": "free (государственный)",
+"foreigners": true,
+"languages": "испанский",
+"programs": [
+"медицина",
+"право",
+"экономика",
+"литература",
+"история",
+"психология",
+"инженерия",
+"педагогика"
+]
+},
+{
+"game_name": "Папский католический университет Перу · Лима",
+"city": "Лима",
+"kind": "private university",
+"public": false,
+"fields": [
+"science",
+"engineering",
+"law",
+"business",
+"arts",
+"media",
+"education",
+"computing"
+],
+"prestige": 5,
+"selectivity": 5,
+"tuition_local": "high",
+"foreigners": true,
+"languages": "испанский",
+"programs": [
+"инженерия",
+"право",
+"экономика",
+"архитектура",
+"коммуникации",
+"театр",
+"психология"
+]
+},
+{
+"game_name": "Университет Кайетано Эредиа · Лима",
+"city": "Лима",
+"kind": "private medical university",
+"public": false,
+"fields": [
+"medicine",
+"care",
+"science"
+],
+"prestige": 5,
+"selectivity": 5,
+"tuition_local": "high",
+"foreigners": true,
+"languages": "испанский",
+"programs": [
+"медицина",
+"стоматология",
+"сестринское дело",
+"биология",
+"общественное здоровье"
+]
+},
+{
+"game_name": "Национальный инженерный университет · Лима",
+"city": "Лима",
+"kind": "national technical university",
+"public": true,
+"fields": [
+"engineering",
+"computing",
+"science"
+],
+"prestige": 5,
+"selectivity": 5,
+"tuition_local": "free (государственный)",
+"foreigners": true,
+"languages": "испанский",
+"programs": [
+"гражданская инженерия",
+"горная инженерия",
+"механика",
+"электроника",
+"архитектура",
+"информатика"
+]
+},
+{
+"game_name": "Тихоокеанский университет · Лима",
+"city": "Лима",
+"kind": "private university",
+"public": false,
+"fields": [
+"business",
+"law",
+"computing"
+],
+"prestige": 5,
+"selectivity": 4,
+"tuition_local": "high",
+"foreigners": true,
+"languages": "испанский",
+"programs": [
+"экономика",
+"бухгалтерия",
+"право",
+"менеджмент"
+]
+},
+{
+"game_name": "Университет Лимы · Лима",
+"city": "Лима",
+"kind": "private university",
+"public": false,
+"fields": [
+"business",
+"engineering",
+"media",
+"law",
+"arts"
+],
+"prestige": 4,
+"selectivity": 4,
+"tuition_local": "high",
+"foreigners": true,
+"languages": "испанский",
+"programs": [
+"коммуникации",
+"промышленная инженерия",
+"архитектура",
+"право",
+"психология"
+]
+},
+{
+"game_name": "Национальный сельскохозяйственный университет Ла-Молина · Лима",
+"city": "Лима",
+"kind": "national university",
+"public": true,
+"fields": [
+"agriculture",
+"science",
+"engineering",
+"business"
+],
+"prestige": 4,
+"selectivity": 4,
+"tuition_local": "free (государственный)",
+"foreigners": true,
+"languages": "испанский",
+"programs": [
+"агрономия",
+"пищевая инженерия",
+"лесное дело",
+"экономика"
+]
+},
+{
+"game_name": "Технологический институт SENATI · Лима",
+"city": "Лима",
+"kind": "technical institute",
+"public": false,
+"fields": [
+"trade",
+"engineering",
+"computing"
+],
+"prestige": 3,
+"selectivity": 2,
+"tuition_local": "low",
+"foreigners": true,
+"languages": "испанский",
+"programs": [
+"механика автомобилей",
+"электротехника",
+"сварка",
+"информатика"
+]
+},
+{
+"game_name": "Национальная консерватория музыки · Лима",
+"city": "Лима",
+"kind": "arts university",
+"public": true,
+"fields": [
+"arts"
+],
+"prestige": 4,
+"selectivity": 4,
+"tuition_local": "low",
+"foreigners": true,
+"languages": "испанский",
+"programs": [
+"инструментальное исполнительство",
+"композиция",
+"музыкальная педагогика"
+]
+},
+{
+"game_name": "Национальный университет Сан-Агустин · Арекипа",
+"city": "Арекипа",
+"kind": "national university",
+"public": true,
+"fields": [
+"science",
+"medicine",
+"law",
+"engineering",
+"business",
+"education"
+],
+"prestige": 4,
+"selectivity": 4,
+"tuition_local": "free (государственный)",
+"foreigners": true,
+"languages": "испанский",
+"programs": [
+"медицина",
+"горная инженерия",
+"право",
+"педагогика",
+"биология"
+]
+},
+{
+"game_name": "Католический университет Санта-Мария · Арекипа",
+"city": "Арекипа",
+"kind": "private university",
+"public": false,
+"fields": [
+"engineering",
+"medicine",
+"law",
+"business"
+],
+"prestige": 3,
+"selectivity": 3,
+"tuition_local": "medium",
+"foreigners": true,
+"languages": "испанский",
+"programs": [
+"инженерия",
+"медицина",
+"право",
+"стоматология"
+]
+},
+{
+"game_name": "Национальный университет Трухильо · Трухильо",
+"city": "Трухильо",
+"kind": "national university",
+"public": true,
+"fields": [
+"science",
+"medicine",
+"law",
+"engineering",
+"education",
+"agriculture"
+],
+"prestige": 3,
+"selectivity": 3,
+"tuition_local": "free (государственный)",
+"foreigners": true,
+"languages": "испанский",
+"programs": [
+"медицина",
+"агроинженерия",
+"право",
+"археология"
+]
+},
+{
+"game_name": "Университет Сесара Вальехо · Трухильо",
+"city": "Трухильо",
+"kind": "private university",
+"public": false,
+"fields": [
+"business",
+"law",
+"care",
+"education",
+"engineering"
+],
+"prestige": 2,
+"selectivity": 1,
+"tuition_local": "medium",
+"foreigners": true,
+"languages": "испанский",
+"programs": [
+"психология",
+"право",
+"сестринское дело",
+"бизнес",
+"инженерия"
+]
+},
+{
+"game_name": "Национальный университет Сан-Антонио-Абад · Куско",
+"city": "Куско",
+"kind": "national university",
+"public": true,
+"fields": [
+"science",
+"medicine",
+"law",
+"engineering",
+"education",
+"arts",
+"agriculture"
+],
+"prestige": 3,
+"selectivity": 3,
+"tuition_local": "free (государственный)",
+"foreigners": true,
+"languages": "испанский; кечуа — как предмет",
+"programs": [
+"медицина",
+"туризм",
+"археология",
+"антропология",
+"агрономия",
+"кечуа"
+]
+},
+{
+"game_name": "Андский университет Куско · Куско",
+"city": "Куско",
+"kind": "private university",
+"public": false,
+"fields": [
+"business",
+"law",
+"care",
+"engineering"
+],
+"prestige": 2,
+"selectivity": 2,
+"tuition_local": "medium",
+"foreigners": true,
+"languages": "испанский",
+"programs": [
+"туризм и гостеприимство",
+"право",
+"стоматология",
+"инженерия"
+]
+},
+{
+"game_name": "Национальный университет Педро Руиса Гальо · Чиклайо",
+"city": "Чиклайо",
+"kind": "national university",
+"public": true,
+"fields": [
+"science",
+"medicine",
+"engineering",
+"agriculture",
+"education"
+],
+"prestige": 3,
+"selectivity": 3,
+"tuition_local": "free (государственный)",
+"foreigners": true,
+"languages": "испанский",
+"programs": [
+"медицина",
+"агрономия",
+"инженерия",
+"педагогика"
+]
+},
+{
+"game_name": "Католический университет Санто-Торибио · Чиклайо",
+"city": "Чиклайо",
+"kind": "private university",
+"public": false,
+"fields": [
+"medicine",
+"law",
+"business",
+"engineering"
+],
+"prestige": 3,
+"selectivity": 3,
+"tuition_local": "medium",
+"foreigners": true,
+"languages": "испанский",
+"programs": [
+"медицина",
+"право",
+"архитектура",
+"бизнес"
+]
+},
+{
+"game_name": "Университет Пьюры · Пьюра",
+"city": "Пьюра",
+"kind": "private university",
+"public": false,
+"fields": [
+"engineering",
+"business",
+"law",
+"media",
+"education"
+],
+"prestige": 4,
+"selectivity": 4,
+"tuition_local": "high",
+"foreigners": true,
+"languages": "испанский",
+"programs": [
+"промышленная инженерия",
+"экономика",
+"право",
+"коммуникации"
+]
+},
+{
+"game_name": "Национальный университет Пьюры · Пьюра",
+"city": "Пьюра",
+"kind": "national university",
+"public": true,
+"fields": [
+"science",
+"medicine",
+"engineering",
+"agriculture",
+"education"
+],
+"prestige": 2,
+"selectivity": 2,
+"tuition_local": "free (государственный)",
+"foreigners": true,
+"languages": "испанский",
+"programs": [
+"медицина",
+"нефтяная инженерия",
+"агрономия",
+"педагогика"
+]
+},
+{
+"game_name": "Национальный университет Перуанской Амазонии · Икитос",
+"city": "Икитос",
+"kind": "national university",
+"public": true,
+"fields": [
+"science",
+"medicine",
+"agriculture",
+"education",
+"engineering"
+],
+"prestige": 2,
+"selectivity": 2,
+"tuition_local": "free (государственный)",
+"foreigners": true,
+"languages": "испанский",
+"programs": [
+"лесное дело",
+"биология",
+"медицина",
+"экология",
+"педагогика"
+]
+},
+{
+"game_name": "Технологический институт TECSUP · Арекипа",
+"city": "Арекипа",
+"kind": "technical institute",
+"public": false,
+"fields": [
+"trade",
+"engineering",
+"computing"
+],
+"prestige": 3,
+"selectivity": 2,
+"tuition_local": "medium",
+"foreigners": true,
+"languages": "испанский",
+"programs": [
+"горное оборудование",
+"электротехника",
+"автоматизация"
+]
+}
+]
+}
+]
