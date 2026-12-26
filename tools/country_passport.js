@@ -42,6 +42,10 @@ const TEMPLATE = (() => { const i = ARGS.indexOf('--template'); return i >= 0 ? 
 // паспорт видит её строки (Д1, Д2). Без CC — только готовые, как было.
 const PENDING358 = [ONE, TEMPLATE].filter((cc, i, a) => cc && a.indexOf(cc) === i && KNOWN.includes(cc) && !FIRST.concat(LATE).includes(cc));
 const ALL = FIRST.concat(LATE, PENDING358), ALLSET = new Set(ALL);
+// 571 по проверке: «таблица стран ли это» — по всем кодам реестра (KNOWN), а не только по столбцам паспорта: строка новой
+// страны (nz) в маленькой таблице (prof295Data.license.countries.midwife: ru uk nl kz ke ar ae ph nz) иначе опускала долю
+// «наших» ключей ниже половины, и таблица пропадала из паспорта и чек-листов. Столбцы (ALL) — прежние.
+const KNOWNSET = new Set(KNOWN.concat(ALL));
 const OUTARG = (ARGS.find(a => a.startsWith('--out=')) || '').slice(6);
 // Сознательные пропуски (законы, которых в стране нет, слои поздних стран и т. п.): таблица → почему.
 // --check их не считает. Дописывайте сюда только с причиной.
@@ -198,7 +202,7 @@ function findTables(G){
       if(d < 3 && v.length <= 60) v.forEach((x, i) => visit(x, p + '[' + i + ']', d + 1, root));
       return;
     }
-    const cck = keys.filter(k => ALLSET.has(k));
+    const cck = keys.filter(k => KNOWNSET.has(k)); /* 571 по проверке */
     if(cck.length >= 10 || (cck.length >= 4 && cck.length * 2 >= keys.length)){
       tables.push({ path: p, root, obj: v, kind: 'cc', keys });
       return;

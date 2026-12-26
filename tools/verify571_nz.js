@@ -7,7 +7,8 @@
 // 1 — данные без браузера (vm): строки основы у nz есть, страна не готова, деньги в согласованной мере, законы, вузы, дома, районы,
 // сборщики собраны из источников, паспорт CC=nz --check-new — дыры только в каталогах культуры (Д3);
 // 2 — браузер, nz: жизни с рождения (Окленд) и с 18 лет по MONTHS мес. без ошибок и NaN, объявления, вузы, вакансии и выход на работу;
-// 4 — жизни других стран не изменились: ru с рождения, de с 18, au с рождения — MONTHS мес. в REF и в 571 при
+// 3 — прогноз = факт: семья в Окленде (работа, партнёр, двое детей, кредит), 12 месяцев (571 по проверке);
+// 4 — жизни других стран не изменились: ru с рождения, de с 18, au с рождения и с 18, uk с рождения и с 18 — MONTHS мес. в REF и в 571 при
 // window.__pendingCountries = ['nz'], JSON.stringify(s) побайтово (det27567).
 'use strict';
 const fs = require('fs'), path = require('path'), cp = require('child_process'), vm = require('vm'), os = require('os');
@@ -42,7 +43,7 @@ const D1 = ['adm345Country.nz', 'biz312Country.nz', 'businessMarket165.nz', 'cam
   'carCountry2759.nz', 'climateCountry2772.nz', 'view383Country.nz', 'wed359Country.nz', 'kin339Holiday.nz', 'localCalendar99.nz', 'tourDestinations102.nz',
   'concert292Data.tiers.nz', 'meet277Data.museums.nz', 'health409Country.nz', 'care520Country.nz', 'care555Country.nz'];
 // Дыры паспорта CC=nz --check-new, которые ждут каталогов культуры (Д3).
-const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCatalog269|houseCrop553|news333Real)/; /* 571: houseCrop553 — у nz картинки домов au; news333Real — настоящих новостей nz нет, необязательно */
+const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCatalog269|houseCrop553)/; /* 571: houseCrop553 — у nz картинки домов au; 571 по проверке: news333Real — три настоящие новости nz (KiwiSaver 2007, бесплатный первый год учёбы 2018, NZ Super 2024) */
 
 (async () => {
   console.log((BASE ? 'BASE: index.html и файлы игры из ' + REF : 'код: 571') + (INF === 'off' ? ' · INF=off' : ' · с индексом') + ' · ' + MONTHS + ' мес.');
@@ -80,10 +81,13 @@ const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCa
     const rdy = ev("countryReady357('nz')") === false && ev("countriesOf().includes('nz')") === false && ev("countryRegistry356.meta.nz.ready") === false;
     check(rdy && ev("countryRegistry356.known.includes('nz')") === true && ev("inGroup('nz','south')&&!inGroup('nz','jusSoli')&&!inGroup('nz','eu')&&countryRegistry356.meta.nz.lang==='en'&&countryRegistry356.meta.nz.region==='oceania'") === true, '1. Новая Зеландия в реестре, но не готова (ready:false): нет в countriesOf() и в выборе; английский, Океания, Южное полушарие');
     const m = ev("(()=>{const e=economy97.countries,C=countries,R=cc=>12*e[cc].salary/C[cc].cost;return {wage:C.nz.wage,salary:e.nz.salary,cost:C.nz.cost,Rnz:R('nz'),Rde:R('de'),T:inflation2943.rows.nz.T,K:inflation2943.rows.nz.K,om:inflation2943.rows.nz.om,nu:inflation2943.rows.nz.nu,fx:fxRates86.nz,efx:e.nz.fx,city:C.nz.city,first:cities.nz[0],lang:country16.nz[0]}})()") || {};
-    check(Math.abs(m.wage / (m.salary * 12 * 1.2) - 1) < .002 && Math.abs(m.Rnz / (m.T * m.Rde) - 1) < .02 && m.K === 1 && m.om === 1 && Math.abs(m.fx / m.efx - 1) < .001 && m.city === 'Окленд' && m.first === 'Окленд' && m.lang === 'en' && m.nu > 1.2 && m.nu < 2,
-      '1. деньги в согласованной мере: wage = 12·salary·1,2 (K = 1), 12·salary / cost = T·R(de) (om = 1), курс игры = курс economy97, Окленд — первый город, nu по пробе', m);
+    check(Math.abs(m.wage / (m.salary * 12 * 1.2) - 1) < .002 && Math.abs(m.Rnz / (m.T * m.Rde) - 1) < .02 && m.K === 1 && m.om === 1 && Math.abs(m.fx / m.efx - 1) < .001 && m.city === 'Окленд' && m.first === 'Окленд' && m.lang === 'en' && (m.nu ?? 1) === 1 /* 571 по проверке: без nu — как au, uk, de (CHANGES-571) */,
+      '1. деньги в согласованной мере: wage = 12·salary·1,2 (K = 1), 12·salary / cost = T·R(de) (om = 1), курс игры = курс economy97, Окленд — первый город, корзина без nu (как au, uk, de)', m);
     const law = ev("JSON.stringify([law27580('nz',2010),law27580('nz',2014),citizenshipRules231.nz.dual,retireAge283('nz',2025,'f'),retireAge283('nz',2025,'m'),taxRate266('nz'),poly27588('nz',2025).need])");
     check(law === JSON.stringify(['union', 'marry', true, 65, 65, .2, 'no']), '1. законы nz: гражданский союз с 2005, брак пар одного пола с 2013, двойное гражданство, NZ Super с 65, налог ≈20%, многожёнства нет', law);
+    /* 571 по проверке: NZ Super — порог лет жительства по году 65-летия (10 → 20 лет за 2024–2033), floor283 читает needRes283 */
+    const sup = ev("(()=>{const k=s,n=pensionTable283.nz.min.need,r=[];for(const [y,a] of [[2010,60],[2023,64],[2020,60],[2026,62],[2030,40],[2040,20]]){s={year:y,age:a};r.push(needRes283(n));}s=k;r.push(needRes283(10),needRes283(0));return r;})()");
+    check(JSON.stringify(sup) === JSON.stringify([10, 11, 12, 16, 20, 20, 10, 0]), '1. NZ Super: порог жительства по году 65-летия — 10 лет до июля 2024, 11 у тех, кому 65 в 2024, 16 — в 2029, 20 — с 2033; число — как было', sup);
     const tx = ev("(()=>{const t={business:1000,creative:2000,rent:500,practice343:300,interest294:100,free330:0,back327:0};return [taxBase266(t,0,0)*taxRate266('nz')]})()");
     check(Array.isArray(tx) && tx.every(x => x > 0 && Number.isFinite(x)), '1. налог за год 266 в Новой Зеландии — число, не NaN', tx);
     const ucities = ev("[...new Set(unis2791Data.countries.nz.map(r=>r[1]))].length"), ncities = ev("cities.nz.length");
@@ -113,7 +117,7 @@ const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCa
     }
   }
   // ---------- 2–4. Браузер ----------
-  if (on(2) || on(4)) {
+  if (on(2) || on(3) || on(4)) {
     const browser = await chromium.launch();
     const cache = {};
     const fromRef = rel => { if (!(rel in cache)) cache[rel] = git(rel); return cache[rel]; };
@@ -208,9 +212,30 @@ const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCa
           await ctx.close();
         }
       }
+      // ---------- 3. Прогноз = факт: семья в Окленде, 12 месяцев (571 по проверке) ----------
+      if (on(3)) {
+        const bsrc = fs.readFileSync(path.join(ROOT, 'tools/verify27514_budget.js'), 'utf8');
+        const h0 = bsrc.indexOf('function helpers() {'), h1 = bsrc.indexOf('\n}\n', h0);
+        const HELPERS = bsrc.slice(h0, h1 + 2);
+        const { pg, ctx, errors } = await page({ seed: 5715, age: '18', gender: 'f', mode: 'local' });
+        const r = await pg.evaluate(([H, M]) => {
+          (0, eval)('(' + H + ')()');
+          if (s.housing) s.housing.city = 'Окленд';
+          window.__seed = 5715;
+          const setup = __family({ salary: 1, nanny: 0, kid8: true, kids: [[4, 'f']], club: false, loan: true, mortgage: false, study: false, pet: false, car: false, partner: true });
+          const city = residenceCity(), fact = [], rand = Math.random; Math.random = __calm(rand); /* как verify27514: прогноз и месяцы — без случайных событий */
+          let F = [];
+          try { F = forecast27514(M); for (let k = 0; k < M; k++) { __month(); fact.push(s.cash); } } finally { Math.random = rand; }
+          return { setup, city, F: F.map(f => ({ cash: f.cash, notes: f.notes || [], label: dateLabel86(f.tick) })), fact, bad: __bad(), nan: window.__nan27573 || null };
+        }, [HELPERS, 12]).catch(e => ({ error: String(e.message) }));
+        const diffs = r.error ? [] : r.F.map((f, i) => Math.round(f.cash - r.fact[i]));
+        check(!r.error && r.city === 'Окленд' && diffs.length === 12 && diffs.every(d => Math.abs(d) <= 2) && !r.bad.length && !(r.nan && r.nan.n), '3. Окленд, семья с работой, партнёром, двумя детьми и кредитом: прогноз на 12 месяцев = факт (разница ' + diffs.join(', ') + ')', r.error || r.F.map((f, i) => f.label + ' ' + Math.round(f.cash) + '/' + Math.round(r.fact[i]) + ' ' + f.notes.join(';')));
+        check(!errors.length, '3. прогноз: ошибок страницы нет', errors.slice(0, 3));
+        await ctx.close();
+      }
       // ---------- 4. Жизни других стран не изменились ----------
       if (on(4)) {
-        for (const [country, age, gender, seed] of [['ru', '0', 'f', 5716], ['de', '18', 'm', 5717], ['au', '0', 'm', 5718]]) {
+        for (const [country, age, gender, seed] of [['ru', '0', 'f', 5716], ['de', '18', 'm', 5717], ['au', '0', 'm', 5718], ['au', '18', 'f', 5719] /* 571 по проверке: и Австралия с 18, и Великобритания */, ['uk', '0', 'f', 5720], ['uk', '18', 'm', 5721]]) {
           const run = async old => {
             const { pg, ctx, errors } = await page({ old, seed, country, age, gender, all: false });
             const snaps = await pg.evaluate(n => { const out = [SNAP()]; for (let i = 0; i < n; i++) { __month(); if (i % 12 === 11 || i === n - 1) out.push(SNAP()); } return out; }, MONTHS).catch(e => ['ERR ' + e.message]);
