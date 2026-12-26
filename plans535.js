@@ -63,13 +63,20 @@ function duty535(t,n){
  try{if(typeof onDuty417!=='function')return false;for(let k=0;k<=n;k++)if(onDuty417(t+k))return true;}catch(e){}
  return false;
 }
-// Что ещё держит: уведомление 275.76, переезд 484 или к партнёру 377; при решении — ещё любой свой план 385 (две траты
-// своих планов сразу герой не задумывает; в месяц шага план 385 уже не помеха).
+// Что ещё держит: уведомление 275.76, переезд 484 или к партнёру 377; при решении — ещё любой свой план 385 и 412 (две
+// траты своих планов сразу герой не задумывает: шаг 412 с деньгами, задуманный за 1–3 месяца до этого, пришёлся бы на
+// месяц шага 535, и шаг 535 видел бы деньги к началу месяца без траты 412 — прогноз ≠ факт; в месяц шага они уже не помеха).
 function busy535(decide){
  if(s.lease27576)return true;
  if(s.move484?.plan)return true;
  if(s.move377?.far)return true;
- if(decide&&s.plans385?.plan)return true;
+ if(decide&&(s.plans385?.plan||s.plans412?.plan))return true;
+ return false;
+}
+// Служба или стража в окне до шага (с запасом на сдвиги) — как 420 у своих планов 385/412 (blockedWin420).
+function blocked535(t){
+ if(duty535(t,C535.lead+C535.shift))return true;
+ try{if(typeof blockedWin420==='function'&&typeof on420==='function'&&on420()&&blockedWin420(C535.lead,C535.shift))return true;}catch(e){}
  return false;
 }
 
@@ -116,8 +123,9 @@ function cost535(pl){return pl?.x?.q?move535(pl.x.q):0;}
 // '' — шаг пройдёт, иначе причина (ключ T535.fail). cash — деньги к началу месяца.
 function ready535(pl,cash,t=t535()){
  if(gone535(pl))return 'gone';
+ // На службе или со следующего месяца — шаг тихо уходит, как у 385/412 (dutyStep420): без «Не вышло» и паузы.
+ if(duty535(t,1))return 'gone';
  const f=free535(t);if(f)return f;
- if(duty535(t,0))return 'away';
  if(fin535(s.age)<C535.age||busy535())return 'gone';
  const q=pl.x?.q;if(!q||(s.housingMarket41?.used||[]).includes(q.id)||q.country!==s.country)return 'noHome';
  if(!(cash>=cost535(pl)+C535.keep*M535()))return 'money';
@@ -148,7 +156,7 @@ function plan535(z){
  if(z.since==null)z.since=t;
  if(t-z.since<C535.wait)return false;
  if(z.no!=null&&t-z.no<C535.again)return false;
- if(busy535(true)||free535(t)||duty535(t,C535.lead))return false;
+ if(busy535(true)||free535(t)||blocked535(t))return false;
  const hx=pick535();if(!hx)return false;
  const at=t+C535.lead;
  const pl={id:'pl535-'+t,k:'home',at,t0:t,sh:0,cc:s.country,city:hx.city,x:hx};
@@ -157,6 +165,16 @@ function plan535(z){
  log535(T535.title,fill535(T535.text,{X:desc535(hx.q),M:money(fin535(hx.q.rent)),D:dIn535(at),S:money(fin535(cost))}));
  return true;
 }
+// Отсрочка «×» (519, notices270): ключ пункта и тема 'plan535' — плана нет (выполнен, отменён, ушёл), отсрочка снимается,
+// чтобы не спрятать следующий план (sweep519 знает только 385/412/484).
+function sweep535(z){
+ const S=s?.notices59?.snoozed;if(!S)return;
+ const live=z.plan&&!gone535(z.plan)?z.plan.id:null;
+ for(const k of Object.keys(S)){
+  if(k==='plan535'){if(!live)delete S[k];}
+  else if(k.startsWith('plan535:')&&k!=='plan535:'+live)delete S[k];
+ }
+}
 function month535(){
  if(!on535())return;
  const z=st535(),t=t535();
@@ -164,6 +182,7 @@ function month535(){
  z.mt=t;
  try{exec535(z);}catch(e){console.error(e);}
  try{plan535(z);}catch(e){console.error(e);}
+ try{sweep535(z);}catch(e){console.error(e);}
 }
 if(B535.autonomousMonth)autonomousMonth=function(...a){
  const out=B535.autonomousMonth.apply(this,a);
@@ -180,6 +199,28 @@ function due535(){
  return ready535(pl,cash535(),t)?0:c0;
 }
 const B535at27514=typeof at27514==='function'?at27514:null;
+// Партнёр, который живёт с вами без адреса (435: временное жильё кончилось — «оба без адреса; следующая аренда возьмёт
+// обоих»), снимет жильё вместе с вами: rentHouse41 → rentTogether288 оставляет его «с вами» (cohabit, договорённость
+// family54 в вашем городе). asHome385 писался для съезда от родителей и партнёра разлучает (как leaveHome) — без этой
+// поправки месяцы прогноза после шага шли без его доли общих расходов.
+function mate535(q){try{return typeof rentMate288Of==='function'?rentMate288Of(q)||null:null;}catch(e){return null;}}
+function asHome535(pl,a0,mate,fn){
+ return asHome385(pl,a0,()=>{
+  if(!mate||mate.alive===false)return fn();
+  const keep={};for(const k of ['cohabit','separateHome61','city18'])keep[k]=[Object.prototype.hasOwnProperty.call(mate,k),mate[k]];
+  const z=s.family54,ag=z?.agreements,addAg=!!(ag&&!ag[mate.id]&&typeof householdDefault54==='function');
+  let ag0=null;
+  try{
+   mate.cohabit=true;mate.separateHome61=false;mate.city18=pl.x.q.city;
+   if(addAg)ag[mate.id]=householdDefault54(mate);
+   else if(ag?.[mate.id]){ag0={country:ag[mate.id].country,city:ag[mate.id].city};ag[mate.id].country=s.country;ag[mate.id].city=pl.x.q.city;}
+   return fn();
+  }finally{
+   for(const k of Object.keys(keep)){if(keep[k][0])mate[k]=keep[k][1];else delete mate[k];}
+   if(addAg)delete ag[mate.id];else if(ag0){ag[mate.id].country=ag0.country;ag[mate.id].city=ag0.city;}
+  }
+ });
+}
 function costAt535(pl){
  const T=t535();
  try{if(pl.at>T&&B535at27514)return B535at27514(pl.at-T,()=>cost535(pl));}catch(e){}
@@ -199,7 +240,10 @@ if(B535at27514){
    try{Z535.fcH={T,a0,id:pl.id,ok:!ready535(pl,cash535(),a0)};}catch(e){}
    return fn.apply(this,a);
   },cash,...rest);
-  if(tk>a0&&homeOk535(pl,T,a0))return B535at27514.call(this,k,function(...a){return asHome385(pl,a0,()=>fn.apply(this,a));},cash,...rest);
+  if(tk>a0&&homeOk535(pl,T,a0)){
+   const mate=mate535(pl.x.q); // партнёр, который живёт с вами, — по нынешнему состоянию (до подмены жилья)
+   return B535at27514.call(this,k,function(...a){return asHome535(pl,a0,mate,()=>fn.apply(this,a));},cash,...rest);
+  }
   return B535at27514.call(this,k,fn,cash,...rest);
  };
 }

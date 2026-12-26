@@ -11,6 +11,9 @@
 //  4. Деньги кончились к шагу — «Не вышло», прогноз = факт и пометка заранее; адрес появился сам — план тихо снят.
 //  5. «Самостоятельность» «нет» — ничего; уведомление 275.76, служба 417 — ничего; «Отменить план» — без шага и пауза;
 //     блок «Свои планы» 519 знает план; без адреса меньше месяца — ещё не решает.
+//  6. (проверка) Партнёр, который живёт с вами без адреса (435), снимает жильё вместе с вами — прогноз = факт и после шага.
+//  7. (проверка) Свой план 412 при решении держит (две траты своих планов сразу — нет); «×» у плана снимается, когда
+//     плана нет (тема 'plan535' не прячет следующий план); служба со следующего месяца в месяц шага — план тихо уходит.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const det = require('./det27567.js');
@@ -243,6 +246,65 @@ function SETUP() {
       check(r.k519, '5. блок «Свои планы» 519 знает план 535', r);
       check(!r.cancel.plan && r.cancel.no != null && r.cancel.rec && r.after.mode === 'unstable42' && !r.after.plan, '5. «Отменить план»: шага нет, запись, пауза', r);
       check(!r.bad?.length && !b.errors.length, '5. NaN и ошибок нет', [r.bad, b.errors]);
+      await b.ctx.close();
+    }
+    // ---------- 6. партнёр живёт с вами без адреса ----------
+    if (want(6)) {
+      const b = await page(browser, { seed: 53506 });
+      await b.pg.evaluate(SETUP);
+      const r = await ev(b.pg, () => {
+        const out = { mode0: __noHome({ cashK: 5 }) };
+        const P = __partner({}); P.cohabit = true; P.separateHome61 = false; P.privateCash = c().cost * 3;
+        const z = family54(); if (!z.agreements[P.id]) z.agreements[P.id] = householdDefault54(P);
+        out.mate = !!partnerHere2759(P.id);
+        const pl = __plan535(); if (!pl) return { ...out, noplan: 1 };
+        out.kind = pl.x.q.kind;
+        const snap = JSON.stringify([P, s.family54.agreements, s.housing]);
+        const rows = forecast27514(6), F = rows.map(f => f.cash), fact = [];
+        out.same = JSON.stringify([P, s.family54.agreements, s.housing]) === snap;
+        for (let k = 0; k < 6; k++) { __month(); fact.push(s.cash); }
+        out.F = F; out.fact = fact; out.cohabit = P.cohabit; out.mode = s.housing.mode; out.bad = __bad();
+        return out;
+      });
+      check(r.mode0 === 'unstable42' && r.mate && !r.noplan && r.kind !== 'room', '6. без адреса с партнёром: план — квартира или дом, не комната', r);
+      check(r.F && r.F.every((f, i) => Math.abs(f - r.fact[i]) < 1), '6. партнёр живёт с вами: прогноз = факт до единицы на 6 месяцев (и после шага — с его долей общих расходов)', r.F ? r.F.map((f, i) => Math.round(f) + '/' + Math.round(r.fact[i])) : r);
+      check(r.same && r.mode === 'rent' && r.cohabit === true && !r.bad?.length && !b.errors.length, '6. прогноз не пишет в партнёра и договорённость; переехали вдвоём', [r, b.errors]);
+      await b.ctx.close();
+    }
+    // ---------- 7. план 412, «×», служба ----------
+    if (want(7)) {
+      const b = await page(browser, { seed: 53507 });
+      await b.pg.evaluate(SETUP);
+      const r = await ev(b.pg, () => {
+        const out = {};
+        __noHome({ cashK: 4 }); st535().since = s.clock.ticks - 2;
+        s.plans412 = { v: 412, plan: { id: 'pl412-t', k: 'travel', at: s.clock.ticks + 4, x: {} }, n: {}, no: {}, ok: {}, hist: [] };
+        s.plans535.mt = null; month535(); out.p412 = !!s.plans535.plan;
+        s.plans412 = null; s.plans535.mt = null; month535(); out.p412off = !!s.plans535.plan;
+        const pl = s.plans535.plan;
+        if (pl) {
+          quickDismiss59('plan535', pl.id);
+          out.hidden = !decisionItems24().some(i => i.ref?.kind === 'plan535');
+          out.keys = Object.keys(s.notices59?.snoozed || {}).filter(k => /^plan535/.test(k));
+          openDecision24('plan535', pl.id); __click(/^Отменить план/); __close();
+          s.plans535.mt = null; month535();
+          out.keysAfter = Object.keys(s.notices59?.snoozed || {}).filter(k => /^plan535/.test(k));
+        }
+        // служба со следующего месяца в месяц шага: план тихо уходит, без «Не вышло» и паузы
+        __noHome({ cashK: 4 }); const p2 = __plan535(); out.p2 = !!p2;
+        if (p2) {
+          while (s.clock.ticks < p2.at - 1) __month();
+          const od = window.onDuty417, at = p2.at; window.onDuty417 = t => t >= at + 1;
+          const L0 = s.log.length; __month(); window.onDuty417 = od;
+          out.duty = { plan: s.plans535.plan, no: s.plans535.no, why: s.plans535.hist.at(-1)?.why, fail: s.log.slice(0, s.log.length - L0).filter(e => /^Не вышло/.test(e.title)).length, mode: s.housing.mode };
+        }
+        out.bad = __bad();
+        return out;
+      });
+      check(r.p412 === false && r.p412off === true, '7. свой план 412 при решении держит, без него — план 535', r);
+      check(r.hidden && r.keys?.includes('plan535') && r.keysAfter && !r.keysAfter.length, '7. «×» прячет план, после отмены отсрочка и тема снимаются', r);
+      check(r.p2 && r.duty && !r.duty.plan && r.duty.why === 'gone' && !r.duty.fail && r.duty.no == null && r.duty.mode === 'unstable42', '7. служба со следующего месяца в месяц шага — план тихо уходит, без «Не вышло» и паузы', r);
+      check(!r.bad?.length && !b.errors.length, '7. NaN и ошибок нет', [r.bad, b.errors]);
       await b.ctx.close();
     }
   } catch (e) { console.error(e); fail++; }
