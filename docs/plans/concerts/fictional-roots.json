@@ -1614,7 +1614,8 @@
   "ng": [["en", 1.0]],
   "jm": [["en", 1.0]],
   "mn": [["ru", 0.6], ["en", 0.4]],
-  "nz": [["en", 1]]
+  "nz": [["en", 1]],
+  "tz": [["sw", 0.75], ["en", 0.25]]
  },
  "genre_base": {
   "pop": 26,
@@ -1753,7 +1754,8 @@
   "ng": {"afro": 40, "hiphop": 8, "rnb": 6},
   "jm": {"hiphop": 15, "rnb": 10, "folk": 10},
   "mn": {"rock": 15, "folk": 10, "hiphop": 10},
-  "nz": {"indie": 5, "rock": 3, "electronic": 2}
+  "nz": {"indie": 5, "rock": 3, "electronic": 2},
+  "tz": {"afro": 30, "folk": 3}
  },
  "genre_patterns": {
   "pop": {

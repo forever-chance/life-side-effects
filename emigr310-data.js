@@ -44,7 +44,8 @@ const emigr310Country={
  ng:{"low":[0.5,1,"Н"],"en":[0.9,"С"],"recog":{"fee":0.02,"months":6,"chance":0.6,"c":"Н","who":"признание диплома — Национальная комиссия по университетам (NUC)"},"reg":{"months":6,"fee":0.03,"chance":0.5,"c":"Н"}}, /* 569: C */
  jm:{"low":[0.5,1,"Н"],"en":[0.95,"С"],"recog":{"fee":0.02,"months":4,"chance":0.65,"c":"Н","who":"признание диплома — Университетский совет Ямайки (UCJ)"},"reg":{"months":4,"fee":0.03,"chance":0.6,"c":"Н"}}, /* 572: C */
  mn:{"low": [0.5, 1, "С"], "en": [0.15, "С"], "recog": {"fee": 0.01, "months": 4, "chance": 0.8, "c": "С", "who": "признание дипломов — Минобразования"}, "reg": {"months": 6, "fee": 0.02, "chance": 0.7, "c": "С"}} /* 573: C */,
- nz:{low:[.5,2,'С'],recog:{fee:.01,months:3,chance:.85,c:'С',who:'NZQA'},reg:{months:6,fee:.03,chance:.65,c:'С'}} /* 571: по образцу au, C */
+ nz:{low:[.5,2,'С'],recog:{fee:.01,months:3,chance:.85,c:'С',who:'NZQA'},reg:{months:6,fee:.03,chance:.65,c:'С'}} /* 571: по образцу au, C */,
+ tz:{low:[.45,2,'Н'],en:[.6,'С'],recog:{fee:.01,months:3,chance:.8,c:'С',who:'признание — Комиссия по университетам (TCU)'},reg:{months:6,fee:.02,chance:.7,c:'Н'}} /* 581: C */
 };
 const emigr310Cfg={
  // Профессии, куда в части мест берут почти без языка (доля и уровень — low страны).

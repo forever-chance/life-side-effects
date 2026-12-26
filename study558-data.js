@@ -20,7 +20,8 @@ const track558Country = {
  ng:{ sys: 'prof', age: 15, c: 'C' } /* 569: C */,
  jm:{ sys: 'prof', age: 16, c: 'C' } /* 572: C: после CSEC — профиль CAPE */,
  mn:{ sys: 'prof', age: 15, c: 'C' } /* 573: C */,
- nz:{ sys: 'none', age: 15, c: 'B' } /* 571: копия au, C */
+ nz:{ sys: 'none', age: 15, c: 'B' } /* 571: копия au, C */,
+ tz:{ sys: 'prof', age: 14, c: 'C' } /* 581: C: после начальной школы — средняя (O-level), после Form Four — A-level или колледж */
 };
 // Огород и дача: насколько распространены (доля семей) — по памяти. От share .1 огород можно завести и без своего дома.
 const garden558Country = {
@@ -34,7 +35,8 @@ const garden558Country = {
  ng:{ share: .35, c: 'C' } /* 569: C */,
  jm:{ share: .3, c: 'C' } /* 572: C: огород у дома — частое дело */,
  mn:{ share: .3, c: 'C' } /* 573: C */,
- nz:{ share: .12, c: 'C' } /* 571: копия au, C */
+ nz:{ share: .12, c: 'C' } /* 571: копия au, C */,
+ tz:{ share: .25, c: 'C' } /* 581: копия ke */
 };
 const cfg558 = {
  track: {

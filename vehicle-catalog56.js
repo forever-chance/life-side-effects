@@ -38,12 +38,14 @@ if (typeof expansion95 !== 'undefined') {
  pe:['city','mtb','road'], /* 570 */
  ng:['city','mtb'], /* 569: C */
  jm:['city','mtb'], /* 572: C */
- mn:['city','mtb'] /* 573: C */}; /* 360: Казахстан */
+ mn:['city','mtb'] /* 573: C */,
+ tz:['city','mtb'] /* 581: копия ke */}; /* 360: Казахстан */
   for (const id of Object.keys(expansion95)) bikePresets56[id] = late349[id] || ['city','trekking','mtb'];
 }
 for(const [id,name,price] of bikeRows56)vehicleCatalog56.push({id:'bike56-'+id,name,kind:'bike',price,seats:['cargo','seat','mamachari'].includes(id)?2:1,weights:Object.fromEntries(Object.entries(bikePresets56).filter(([,ids])=>ids.includes(id)).map(([c])=>[c,5]))});
 const mobilityRules56={nl:{bike:.52,car:1.05,parking:.035},jp:{bike:.65,car:1.05,parking:.025},us:{bike:.95,car:.53,parking:.012},ca:{bike:.88,car:.58,parking:.014},rs:{bike:.8,car:.7,parking:.009},ru:{bike:.9,car:.67,parking:.009},uk:{bike:.7,car:.8,parking:.022},fr:{bike:.65,car:.85,parking:.022},de:{bike:.62,car:.76,parking:.02},es:{bike:.72,car:.8,parking:.018},kr:{bike:.72,car:.88,parking:.022},cn:{bike:.68,car:.85,parking:.02},br:{bike:.9,car:.7,parking:.012},mx:{bike:.9,car:.7,parking:.012},
- nz:{bike:.75,car:.85,parking:.016} /* 571: машин много, велосипедов мало (C) */
+ nz:{bike:.75,car:.85,parking:.016},
+ tz:{bike:.85,car:.3,parking:.004} /* 581: C: как ke, машин меньше */ /* 571: машин много, велосипедов мало (C) */
 };
 
 if (typeof expansion95 !== 'undefined') {
@@ -61,6 +63,7 @@ if (typeof expansion95 !== 'undefined') {
  pe:{bike:.7,car:.5,parking:.01}, /* 570 */
  ng:{bike:.85,car:.4,parking:.004}, /* 569: C: машина нужнее, чем в ke: дорог для велосипеда нет */
  jm:{bike:.85,car:.5,parking:.006}, /* 572: C: машина нужнее велосипеда: жарко, холмы, узкие дороги */
- mn:{bike:.92,car:.62,parking:.008} /* 573: C */
+ mn:{bike:.92,car:.62,parking:.008} /* 573: C */,
+ tz:{bike:.85,car:.35,parking:.004} /* 581: копия ke */
   });
 }

@@ -191,7 +191,8 @@ const familyRates133={
  ng:{singleBirth:.15,separationPerThousand:6}, /* 569: C: развод редок, вне брака рожают реже, чем в Кении */
  jm:{singleBirth:.45,separationPerThousand:6}, /* 572: C: большинство детей рождается вне брака */
  mn:{singleBirth:.25,separationPerThousand:14} /* 573: C */,
- nz:{singleBirth:0.08,separationPerThousand:14} /* 571: копия au, C */
+ nz:{singleBirth:0.08,separationPerThousand:14} /* 571: копия au, C */,
+ tz:{singleBirth:.2,separationPerThousand:7} /* 581: C: оценка, рядом с ke */
 };
 function singleParentStart131(unknown=false) {
  const parents=parents17();
