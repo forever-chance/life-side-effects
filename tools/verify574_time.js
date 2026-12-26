@@ -117,6 +117,17 @@ async function page(browser, { country = 'de', seed = 574, on = true } = {}) {
             const b0 = B574.start; B574.start = function () {}; start(); out.z1 = Z574.want; B574.start = b0;
           }
           out.stall = window.__stall574 || null;
+          // З. Новая жизнь начинается на паузе: без стартового окна 180 (или после окна рождения) время само не идёт.
+          if (typeof Z574 !== 'undefined') {
+            Z574.want = true; s = null; intro();
+            const set = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; };
+            set('country', 'de'); set('startAge', '18'); set('gender', 'm'); set('familyOrigin17', 'local');
+            start(); out.nw = Z574.want;
+            try { const n = typeof startupNotice180 === 'function' ? startupNotice180() : null; if (n) n.status = 'read'; } catch (e) {}
+            try { $('#modal').close(); } catch (e) {}
+            s.pending = []; s.clock.running = false; s.clock.resumeAfterChoice = false; s.clock.choiceActive = false;
+            __pulse(Date.now()); __pulse(Date.now()); __pulse(Date.now()); out.nr = s.clock.running;
+          }
           return out;
         });
         if (on) {
@@ -128,6 +139,7 @@ async function page(browser, { country = 'de', seed = 574, on = true } = {}) {
           check(r.jw === 'journey' && r.j === false && r.j2 === true, '1Е: поездка ждёт решения — держит время; ушла — время идёт', r);
           check(r.z0 === false && r.z1 === false, '1Ж: start без новой жизни не пускает время прежней', r);
           check(r.stall && r.stall.n >= 2, '1: __stall574 пишет, где вернулся ход', r.stall);
+          check(r.nw === false && r.nr === false, '1З: новая жизнь начинается на паузе — время само не идёт', r);
         } else {
           check(r.a === false && r.b === false, '1: без __fix574On — как было (время стоит)', r);
         }

@@ -6,7 +6,7 @@
 //    и другие), а вернуть ход умеет только settleChoice по флагу resumeAfterChoice — его съедали окна, открытые из ответа
 //    (choiceActive оставался поднятым, и следующее окно уже не запоминало, что время шло), и источники, которые
 //    останавливают время посреди месяца без записи в stop27563. Одно общее правило вместо починки каждого места:
-//    игра помнит, хотел ли игрок, чтобы время шло (want — память страницы: «Продолжить», начало жизни, пробел), и
+//    игра помнит, хотел ли игрок, чтобы время шло (want — память страницы: «Продолжить», пробел; новая жизнь — по своим часам, на паузе), и
 //    сбрасывает это только паузой игрока, открытием жизни, «До следующего важного», остановкой после сбоя (381, 275.98)
 //    и началом обучения. Хотел, а время стоит без причины — оно идёт само: сразу после ответа на окно (settleChoice,
 //    закрытие окна) и в часах (pulse) после двух проверок подряд.
@@ -96,9 +96,10 @@ if(B574.toggleClock)toggleClock=function(...a){
  try{if(s&&s.clock)Z574.want=!!(s.clock.running||s.clock.resumeAfterChoice);Z574.idle=0;}catch(e){}
  return out;
 };
-// Только если жизнь правда началась (s — новый объект): start, остановленный окном «Сыгранное не сохранено» 275, не
-// пускает время прежней жизни после «Отмена» (проверка 574).
-if(B574.start)start=function(...a){const s0=s;const out=B574.start.apply(this,a);try{if(s&&s!==s0&&s.clock&&!s.dead){Z574.want=true;Z574.idle=0;}}catch(e){}return out;};
+// Новая жизнь начинается на паузе (ensureClock: running:false) и ждёт «Продолжить», как до 574: «хотел» — по её часам,
+// а не всегда «да» (иначе после окна рождения или без стартового окна 180 время шло само). start, остановленный окном
+// «Сыгранное не сохранено» 275 (s — прежний объект), не трогает «хотел» прежней жизни (проверка 574).
+if(B574.start)start=function(...a){const s0=s;const out=B574.start.apply(this,a);try{if(s&&s!==s0&&s.clock){Z574.want=!s.dead&&!!(s.clock.running||s.clock.resumeAfterChoice);Z574.idle=0;}}catch(e){}return out;};
 // Конец ответа на окно — время сразу идёт, если ждать нечего.
 if(B574.settleChoice)settleChoice=function(...a){const out=B574.settleChoice.apply(this,a);check574('settle');return out;};
 if(B574.closeModal)closeModal=function(...a){const out=B574.closeModal.apply(this,a);check574('close');return out;};
@@ -107,7 +108,9 @@ function pulse574(...a){
  const out=B574.pulse?B574.pulse.apply(this,a):undefined;
  try{
   if(on574()&&s&&s.clock&&!s.dead){
-   if(s.clock.running){Z574.want=true;Z574.idle=0;}
+   // «До следующего важного» 277b двигает месяцы сам и между ними может пустить время (resume27563) — это не «хотел»:
+   // его конец оставляет время стоять, как было (проверка 574).
+   if(s.clock.running){if(!(typeof skip277!=='undefined'&&skip277))Z574.want=true;Z574.idle=0;}
    else if(stalled574()){if(++Z574.idle>=cfg574.watch.pulses)resume574('pulse');}
    else Z574.idle=0;
   }
