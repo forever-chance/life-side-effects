@@ -9,6 +9,7 @@
 //  5. Завещание: строка «Ухаживали за вами».  6. Карточка «Романтика» с причиной.
 //  7. Настройка «Подсказки о близких».  8. Людям мира: черты и адаптация в симпатии 316, строка адаптации.
 //  9. Жизнь 18→40 со всем включённым: без ошибок и NaN.
+// 10. Продолжение 274: выбор подсказок и учёт ухода за родителями — из прежней жизни, с заменой id (ревью).
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const det = require('./det27567.js');
@@ -200,15 +201,22 @@ function SETUP() {
         const H = heirs58(M.id); out.H = H; out.sum = H.reduce((n, h) => n + h.share, 0);
         const me = H.find(h => h.person === 'player'), br = H.find(h => h.person === Q.id);
         out.me = me?.share; out.br = br?.share;
+        // ревью: ухаживал брат — больше ему, сумма та же
+        if (s.ppl543?.cg?.[M.id]) { const keep = JSON.stringify(s.ppl543.cg[M.id]); s.ppl543.cg[M.id] = { pl: 0, sb: { [Q.id]: 300 }, t: 0 };
+          const H2 = heirs58(M.id); out.sib = [H2.find(h => h.person === Q.id)?.share, H2.find(h => h.person === 'player')?.share, H2.reduce((n, h) => n + h.share, 0), !!H2.find(h => h.person === Q.id)?.care543];
+          s.ppl543.cg[M.id] = JSON.parse(keep); }
         M.alive = false; M.died54 = { year: s.year, age: 75 };
         const q = openEstate58(M.id); if (q) { q.ready = s.clock.ticks; const L = s.log.length; prepareEstate58(q); out.rec = s.log.slice(0, s.log.length - L).map(e => e.title + ': ' + e.text);
-          out.qh = q.heirs.map(h => [h.person === 'player' ? 'me' : 'x', Math.round(h.share * 1000) / 1000]); }
+          out.qh = q.heirs.map(h => [h.person === 'player' ? 'me' : 'x', Math.round(h.share * 1000) / 1000]);
+          try { out.more = JSON.stringify(card419(q, { opts: [], detail: null }).more); } catch (e) { out.more = String(e); } }
         return out;
       });
       if (on) {
         check(!BASE && r.me > r.br && Math.abs(r.sum - 1) < 1e-9, '4. кто ухаживал за мамой — больше наследства, доли в сумме 1', r);
         check(!BASE && (r.rec || []).some(x => /Доля за заботу/.test(x)), '4. запись «Доля за заботу»', r.rec);
         check(!BASE && JSON.stringify(r.qh).includes('me'), '4. дело о наследстве — та же доля', r.qh);
+        check(!BASE && r.sib && r.sib[0] > r.sib[1] && Math.abs(r.sib[2] - 1) < 1e-9 && r.sib[3], '4. ухаживал брат — больше ему, доли в сумме 1 (ревью)', r.sib);
+        check(!BASE && /за уход/.test(r.more || '') && /Ваша доля больше/.test(r.more || ''), '4. карточка наследства 419 объясняет большую долю (ревью)', r.more);
       } else check(r.me && Math.abs(r.me - r.br) < 1e-9, '4. без флага — доли поровну', r);
       check(!b.errors.length, '4. ошибок нет' + (on ? '' : ' (без флага)'), b.errors);
       await b.ctx.close();
@@ -234,11 +242,17 @@ function SETUP() {
         const B = __kin('Знакомый', { age: 31, gender: s.gender }); B.orientation = 'hetero';
         const C = __kin('Знакомый', { age: 31, gender: g }); C.orientation = 'hetero'; C.married = true;
         const row = p => (__card(p).rows || []).find(x => x.label === 'Романтика');
-        return { a: row(A), b: row(B), c: row(C) };
+        const D = __kin('Знакомый', { age: 31, gender: g }); D.orientation = 'hetero'; D.city18 = cities[s.country].find(x => x !== residenceCity());
+        const E = __kin('Знакомый', { age: 12, gender: g }); E.orientation = 'hetero';
+        const out = { a: row(A), b: row(B), c: row(C), d: row(D), e: row(E) || null };
+        const age0 = s.age; s.age = 12; out.kid = row(A) || null; s.age = age0;
+        return out;
       });
       check(!BASE && r.a && /Можно/.test(r.a.value) && /симпатия \d+%/.test(r.a.note), '6. «Романтика · Можно позвать» с симпатией', r.a);
       check(!BASE && r.b && /Не получится/.test(r.b.value) && /пол/.test(r.b.note), '6. ориентация — «не тот пол»', r.b);
       check(!BASE && r.c && /в браке/.test(r.c.note), '6. в браке — с причиной', r.c);
+      check(!BASE && r.d && /Сейчас нельзя/.test(r.d.value) && /другом городе/.test(r.d.note), '6. другой город — «Сейчас нельзя», как у кнопки свидания (ревью)', r.d);
+      check(!BASE && r.e === null && r.kid === null, '6. ребёнку и о ребёнке строки «Романтика» нет (ревью)', r);
       check(!b.errors.length, '6. ошибок нет', b.errors);
       await b.ctx.close();
     }
@@ -286,6 +300,24 @@ function SETUP() {
       const r = await ev(b.pg, () => { for (let i = 0; i < 12 * 22; i++) { __month(); if (s.dead) break; } return { age: s.age, bad: __bad() }; });
       check(!r.error && !r.bad?.length, '9. жизнь 18→40: без NaN', r);
       check(!b.errors.length, '9. ошибок страницы нет', b.errors.slice(0, 5));
+      await b.ctx.close();
+    }
+    if (want(10)) {
+      const b = await page(browser, { seed: 5440 });
+      await b.pg.evaluate(SETUP);
+      const r = await ev(b.pg, () => {
+        const keep = B543.transformLife274; B543.transformLife274 = () => null;
+        try {
+          const F = { people: [{ id: 'x1', arc543: [{ n: 1 }] }], ppl543: undefined };
+          const O = { ppl543: { v: 543, hints: 'rare', cg: { M1: { pl: 200, sb: { S1: 50, R1: 80 }, t: 3 } }, me: { z: 9 }, mm: { z: 9 } } };
+          transformLife274(F, O, { id: 'R1' }, 'D1');
+          const F2 = { people: [] }; transformLife274(F2, { people: [] }, { id: 'R1' }, 'D1');
+          return { p: F.ppl543, arc: F.people[0].arc543 ?? null, f2: F2.ppl543 ?? null };
+        } finally { B543.transformLife274 = keep; }
+      });
+      check(!BASE && r.p?.hints === 'rare' && r.p?.cg?.M1?.pl === 80 && r.p.cg.M1.sb.D1 === 200 && r.p.cg.M1.sb.S1 === 50 && !('R1' in r.p.cg.M1.sb) && !Object.keys(r.p.me).length && r.arc === null && r.f2 === null,
+        '10. продолжение 274: подсказки и уход за родителями — из прежней жизни, с заменой id', r);
+      check(!b.errors.length, '10. ошибок нет', b.errors);
       await b.ctx.close();
     }
   } catch (e) { console.error(e); fail++; }

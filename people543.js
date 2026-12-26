@@ -99,11 +99,12 @@ function goalMonth543(t){
  let active=ps.filter(p=>p.goal543?.st==='on').length;
  for(const p of ps){
   if(active>=C543.goal.max)break;
-  if(!goalPool543(p))continue;
+  // 543 ревью: сначала дешёвые проверки (свой месяц, шанс), круг близких (close350, родство) — потом.
+  if(((t%12)+12)%12!==Math.floor(h543('gm|'+p.id)*12))continue;
   const g=p.goal543;
   if(g&&(g.st==='on'||t-fin543(g.t1)<C543.goal.cool))continue;
-  if(((t%12)+12)%12!==Math.floor(h543('gm|'+p.id)*12))continue;
   if(h543('gp|'+p.id+'|'+t)>=C543.goal.p)continue;
+  if(!goalPool543(p))continue;
   const ks=goalKinds543(p);if(!ks.length)continue;
   const k=ks[Math.floor(h543('gk|'+p.id+'|'+t)*ks.length)%ks.length],T=C543.goal.kinds[k].term;
   const len=T[0]+Math.floor(h543('gl|'+p.id+'|'+t)*(T[1]-T[0]+1));
@@ -191,7 +192,8 @@ function careLead543(id,kids){
  return L;
 }
 function childOf543(x,id){
- if(x==='player'){try{return typeof heroParents58==='function'&&heroParents58().includes(id);}catch(e){return false;}}
+ // 543 ревью: герой — ребёнок умершего так же, как в familyChildren58 (по древу или по роли «Мать»/«Отец»).
+ if(x==='player'){try{if(typeof heroParents58==='function'&&heroParents58().includes(id))return true;}catch(e){}return ['Мать','Отец'].includes(alive543(id)?.role||(s.people||[]).find(p=>p&&p.id===id)?.role);}
  const q=alive543(x);return !!q&&(q.bio27?.parents||[]).includes(id);
 }
 if(B543.heirs58)heirs58=function(id,...a){
@@ -216,13 +218,43 @@ if(B543.prepareEstate58)prepareEstate58=function(q,...a){
     q.care543=L.person;
     const P=(s.people||[]).find(p=>p&&p.id===q.person),R=P?(typeof kinLabel2757==='function'?kinLabel2757(P):P.role)||P.role:'';
     const G=P?.gender||'m';
-    if(L.person==='player')rec543(fill543(X543.care.recTitle,{N:q.name}),fill543(X543.care.recMe,{R:R?R.charAt(0).toUpperCase()+R.slice(1)+' — '+q.name:q.name},G));
+    if(L.person==='player')rec543(fill543(X543.care.recTitle,{N:q.name}),fill543(X543.care.recMe,{R:R?R.charAt(0).toUpperCase()+R.slice(1)+' — '+q.name:q.name,S:sibWord543(q)},G));
     else{const X=alive543(L.person);if(X)rec543(fill543(X543.care.recTitle,{N:q.name}),fill543(X543.care.recSib,{X:X.name},X.gender));}
    }
   }
  }catch(e){console.error(e);}
  return out;
 };
+// 543 ревью: «чем брату / сестре / братьям и сёстрам» — по тем детям умершего, кто наследует вместе с вами.
+function sibWord543(q){
+ const S=X543.care.sibs,ps=(q?.heirs||[]).filter(h=>h&&h.person!=='player'&&childOf543(h.person,q.person)).map(h=>alive543(h.person)).filter(Boolean);
+ if(ps.length===1)return ps[0].gender==='f'?S.one.f:S.one.m;
+ return ps.length&&ps.every(p=>p.gender==='f')?S.many.f:ps.length&&ps.every(p=>p.gender!=='f')?S.many.m:S.many.x;
+}
+// 543 ревью: карточка наследства 419 объясняет большую долю — в «Наследниках» пометка у того, кто ухаживал,
+// в «Почему ваша доля такая» — за что (только чтение того, что лежит в деле: q.care543, h.care543).
+if(typeof why419==='function'){const W419=why419;why419=function(q,h,p,...r){
+ let out=W419.call(this,q,h,p,...r);
+ try{
+  if(out&&q&&typeof q.care543==='string'){
+   const G=p?.gender||'m';
+   if(q.care543==='player'&&h?.person==='player')out+=fill543(X543.care.why419Me,{},G);
+   else if(q.care543!=='player'){const X=alive543(q.care543);if(X)out+=fill543(X543.care.why419Sib,{X:X.name},X.gender);}
+  }
+ }catch(e){}
+ return out;
+};}
+if(typeof card419==='function'){const C419=card419;card419=function(q,ctx,...r){
+ const card=C419.call(this,q,ctx,...r);
+ try{
+  if(card&&q&&typeof q.care543==='string'&&Array.isArray(card.more)&&typeof T419==='object'){
+   const m=card.more.find(x=>x&&x.title===T419.heirsTitle);
+   if(m&&typeof heirName419==='function'&&typeof pct419==='function')
+    m.text=(q.heirs||[]).map(x=>heirName419(x)+' — '+pct419(x.share)+(x.care543?' · '+X543.care.heirNote:'')+(T419.st[x.status]?' · '+T419.st[x.status]:'')).join('; ')+'.';
+  }
+ }catch(e){}
+ return card;
+};}
 function meRows543(){
  const z=st543r();if(!z?.me)return [];
  return Object.entries(z.me).map(([id,h])=>({p:alive543(id),h,m:fin543(z.mm?.[id])})).filter(x=>x.p&&x.m>=C543.care.meMin)
@@ -236,7 +268,7 @@ if(B543.willMenu27582)willMenu27582=function(...a){
  show=function(title,text,opts,...rest){
   show=sh;
   try{
-   if(Array.isArray(opts))opts=opts.map(o=>o&&typeof o.label==='string'&&[...ids].some(n=>o.label.includes(n))?{...o,hint:(o.hint||'')+X543.care.hint}:o);
+   if(Array.isArray(opts))opts=opts.map(o=>o&&typeof o.label==='string'&&[...ids].some(n=>o.label.startsWith(n+' · '))?{...o,hint:(o.hint||'')+X543.care.hint}:o);/* 543 ревью: только строка человека «Имя · N частей», не «Жильё — Имя» */
    const nc=typeof nextCard273!=='undefined'?nextCard273:null;
    if(nc&&nc.kind==='will27582'&&typeof nc.build==='function'){
     const b=nc.build;
@@ -253,21 +285,29 @@ function wants543(o,g,other){return o==='bi'||o==='ace'||(o==='gay'?g===other:g!
 function compat543(p){
  if(!p||p.alive===false||p.id==='player')return null;
  const K=C543.compat,a=fin543(p.age),ha=fin543(s.age);
- if(ha<K.age&&a<K.age)return null;
+ // 543 ревью: кому-то из двоих меньше 16 — строки «Романтика» нет вовсе (ребёнку и о ребёнке о свиданиях не пишем).
+ if(ha<K.age||a<K.age)return null;
  try{if(typeof relative2757==='function'&&relative2757(p))return null;}catch(e){}
  if(typeof kin27==='function'&&kin27(p))return null;
  if(typeof currentPartner==='function'&&currentPartner()?.id===p.id)return null;
  const W=X543.compat.why,why=[];
- if(a<K.age)why.push('age');
- if(ha<K.age)why.push('ageHero');
- if(!why.length&&(a<18)!==(ha<18)&&Math.abs(a-ha)>K.teenGap)why.push('teen');
+ // Подросток и взрослый: в игре таких свиданий нет (teenEligible54 — оба 15–17, dateWalk — оба взрослые).
+ if((a<18)!==(ha<18))why.push('teen');
  if(!wants543(p.orientation,p.gender,s.gender))why.push('orient');
  if(!wants543(s.orientation,s.gender,p.gender))why.push('orientMe');
  if(p.married&&p.agency55?.partner!=='player')why.push('married');
  else{try{if(typeof taken27584==='function'&&taken27584(p))why.push('taken');}catch(e){}}
- if(a>=18&&ha>=18&&Math.abs(a-ha)>K.gap)why.push('gap');
+ if(a>=18&&ha>=18&&Math.abs(a-ha)>K.gap||a<18&&ha<18&&Math.abs(a-ha)>K.teenGap)why.push('gap');
  if(p.country&&p.country!==s.country)why.push('far');
  if(why.length)return {ok:false,value:X543.compat.no,note:why.map(k=>fill543(W[k],{},p.gender)).join(', ')};
+ // 543 ревью: «можно» — только если кнопка свидания правда доступна (другой город, «останемся друзьями» 316,
+ // отъезд — та же причина, что у серой кнопки; meetingWhy53 только читает, её зовут «Знакомства» 453 и «Люди» 426).
+ try{
+  let now=[];
+  if(a>=18&&ha>=18){if(typeof meetingWhy53==='function')now=[].concat(meetingWhy53(p,'dateWalk')||[]).filter(Boolean);}
+  else if(typeof teenEligible54==='function'&&!teenEligible54(p)&&p.city18&&typeof residenceCity==='function'&&p.city18!==residenceCity())now=[fill543(W.city,{},p.gender)];
+  if(now.length)return {ok:false,value:X543.compat.now,note:String(now[0])};
+ }catch(e){}
  let note='';
  try{if(typeof spark316==='function'){const r=spark316(p,{invited:true});if(r&&Number.isFinite(r.p))note=fill543(X543.compat.yesS,{P:Math.round(r.p*100)});}}catch(e){}
  return {ok:true,value:X543.compat.yes,note};
@@ -361,8 +401,31 @@ if(B543.autonomousMonth)autonomousMonth=function(...a){
  try{if(on543()&&s.age>=0){const t=t543();goalMonth543(t);careMonth543(t);}}catch(e){console.error(e);}
  return out;
 };
-if(B543.transformLife274)transformLife274=function(F,O,...r){
- const out=B543.transformLife274.call(this,F,O,...r);
- try{const N=F;for(const p of N?.people||[])if(p&&p.arc543)delete p.arc543;if(N&&N.ppl543){const h=N.ppl543.hints;delete N.ppl543;if(h&&h!=='often')N.ppl543={v:543,cg:{},me:{},mm:{},hints:h};}}catch(e){}
+// 543 ревью: продолжение 274. Новая жизнь (F) собрана из start() и прежней ppl543 не несёт: выбор подсказок берём из
+// прежней жизни (O). Учёт ухода за родителями (cg) переносим с заменой id, как transformLife274: прежний герой — id
+// умершего (его доля в наследство не идёт — он умер), выбранный человек — 'player' (его прежний уход за родителем —
+// ваш). Кто ухаживал за прежним героем (me) — о нём, не переносится.
+function carryCare543(cg,rid,did){
+ if(!cg||typeof cg!=='object'||!rid)return null;
+ const out={};
+ for(const [pid,c] of Object.entries(cg)){
+  if(!c||pid===rid||pid==='player')continue;
+  const sb={};
+  for(const [id,v] of Object.entries(c.sb||{}))if(id!==rid&&fin543(v)>0)sb[id]=fin543(v);
+  if(did&&fin543(c.pl)>0)sb[did]=fin543(c.pl);
+  out[pid]={pl:fin543(c.sb?.[rid]),sb,t:c.t};
+ }
+ return Object.keys(out).length?out:null;
+}
+if(B543.transformLife274)transformLife274=function(F,O,R,deceasedId,...r){
+ const out=B543.transformLife274.call(this,F,O,R,deceasedId,...r);
+ try{
+  for(const p of F?.people||[])if(p&&p.arc543)delete p.arc543;
+  if(F){
+   const old=O?.ppl543,h=old?.hints,cg=carryCare543(old?.cg,R?.id,deceasedId);
+   delete F.ppl543;
+   if(h&&h!=='often'||cg)F.ppl543={v:543,cg:cg||{},me:{},mm:{},hints:h||'often'};
+  }
+ }catch(e){console.error(e);}
  return out;
 };
