@@ -50,7 +50,8 @@ const import2737={
  ke:{mode:'max',years:8,duty:.8,duty2:.8,union:'',c:'С'}, /* 366: Кения — ввоз машин не старше 8 лет, пошлины и сборы высокие (С); 372: своей строкой — проверка «правила ввоза на всех» ищет строку страны */
  ar:{mode:'ban',duty:.35,duty2:.35,union:'',c:'С'}, /* 374 */
  ae:{mode:'free',duty:.05,duty2:.05,union:'',c:'С'}, /* 384 */
- ph:{mode:'ban',duty:.4,duty2:.4,union:'',c:'С'} /* 397 */
+ ph:{mode:'ban',duty:.4,duty2:.4,union:'',c:'С'}, /* 397 */
+ mn:{mode:'free',duty:.3,duty2:0,union:'',c:'С'} /* 573: C */
 };
 // Сколько стоит перевозка и оформление без пошлины, как раньше: доля расходов страны за год (в стране назначения).
 const bring2737Cfg={carSame:.008,carAbroad:.07,bikeSame:.001,bikeAbroad:.006,reliefMonths:6};

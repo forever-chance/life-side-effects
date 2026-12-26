@@ -43,7 +43,7 @@ const regCtx = src => { const c = vm.createContext({ window: { __pending360: ['k
   if (on(0)) {
     const order = ORD.scripts(INDEX || '');
     const at = f => order.indexOf(f);
-    check(order[1] === 'countries-registry.js' && /countries-registry\.js\?v=(35[7-9]|3[6-9]\d)"/.test(INDEX || ''), '0. countries-registry.js — второй скрипт, ?v=357 или новее');
+    check(order[1] === 'countries-registry.js' && /countries-registry\.js\?v=(35[7-9]|3[6-9]\d|[4-9]\d\d)"/.test(INDEX || ''), '0. countries-registry.js — второй скрипт, ?v=357 или новее');
     check(at('country357-data.js') === at('continue2742.js') + 1 && at('lang357.js') === at('country357-data.js') + 1 && at('langs27913.js') === at('lang357.js') + 1 && at('unis2791-data.js') === at('langs27913.js') + 1,
       '0. country357-data.js и lang357.js — после continue2742.js, сразу перед langs27913.js (langs27913 — по-прежнему перед unis2791-data.js)', order.slice(Math.max(0, at('continue2742.js')), at('continue2742.js') + 5));
     check(at('country357.js') === at('fixes355.js') + 1 && at('country357.js') < at('fixes27590-data.js') && at('fixes27590-data.js') < at('forks306.js'), '0. country357.js — сразу после fixes355.js, перед fixes27590*.js и forks306.js');

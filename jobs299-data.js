@@ -41,7 +41,8 @@ const jobs299={
  kz:{seek:[4,'С'],apps:[20,50],net:[.55,.7],promo:[.06,.09],raise:[8,15],surv:[.7,.45,.35],uni:{broad:.8,top:.1,exam:true,retry:true},pt:.05,flex:{right:'req',since:0,size:0,ans:1,ok:.6},hunt:.6},ke:{seek:[6,'С'] /* 370: было 12 (как Египет): игра считает только формальный рынок, как у других стран; при 12 у 18–24-летних в Найроби без работы 74–86% (проба jobs305_lives, 8 жизней до 40), при 6 — 61%, как Индия (С) */,apps:[60,200],net:[.65,.75],promo:[.05,.08],raise:[6,10],surv:[.65,.4,.25],uni:{broad:.4,top:.05,exam:true,retry:true},pt:.08,flex:{right:'none',since:0,size:0,ans:1,ok:.4},hunt:.5}, /* 358: Казахстан — безработица 4,9% (БНС 2021); ЕНТ можно пересдавать */
  ar:{seek:[4,'Н'],apps:[30,80],net:[.5,.65],promo:[.06,.09],raise:[20,40],surv:[.7,.45,.35],uni:{broad:.9,top:.05,exam:false,retry:true},pt:.2,flex:{right:'none',since:0,size:0,ans:1,ok:.4},hunt:.6}, /* 374 */
  ae:{seek:[3,'Н'],apps:[40,100],net:[.55,.7],promo:[.07,.1],raise:[3,6],surv:[.85,.55,.4],uni:{broad:.85,top:.1,exam:false,retry:true},pt:.05,flex:{right:'none',since:0,size:0,ans:1,ok:.35},hunt:1.2}, /* 384 */
- ph:{seek:[5,'Н'],apps:[30,80],net:[.6,.75],promo:[.06,.1],raise:[5,7],surv:[.75,.5,.35],uni:{broad:.75,top:.08,exam:true,retry:false},pt:.15,flex:{right:'none',since:0,size:0,ans:1,ok:.35},hunt:.6} /* 397 */
+ ph:{seek:[5,'Н'],apps:[30,80],net:[.6,.75],promo:[.06,.1],raise:[5,7],surv:[.75,.5,.35],uni:{broad:.75,top:.08,exam:true,retry:false},pt:.15,flex:{right:'none',since:0,size:0,ans:1,ok:.35},hunt:.6}, /* 397 */
+ mn:{"seek": [5, "С"], "apps": [20, 50], "net": [0.65, 0.8], "promo": [0.06, 0.09], "raise": [8, 15], "surv": [0.7, 0.45, 0.35], "uni": {"broad": 0.85, "top": 0.1, "exam": true, "retry": true}, "pt": 0.04, "flex": {"right": "req", "since": 0, "size": 0, "ans": 1, "ok": 0.6}, "hunt": 0.6} /* 573: C */
 };
 
 // Числа механики. mult — общий регулятор (решение владелицы 04.12): 1 — медиана поиска как в стране; 0,7 — на треть

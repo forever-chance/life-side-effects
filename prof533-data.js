@@ -38,7 +38,8 @@ const limit533={
  ke:{soldier:58,police:60,investigator:60,customs:60,borderguard:60,firefighter:60,rescuer:60,pilot:65,flightattendant:null,c:'C'},
  ar:{soldier:55,police:60,investigator:null,customs:null,borderguard:60,firefighter:null,rescuer:null,pilot:65,flightattendant:null,c:'C'},
  ae:{soldier:60,police:60,investigator:60,customs:60,borderguard:60,firefighter:60,rescuer:60,pilot:65,flightattendant:null,c:'C'},
- ph:{soldier:56,police:56,investigator:null,customs:null,borderguard:56,firefighter:56,rescuer:56,pilot:65,flightattendant:null,c:'B'}
+ ph:{soldier:56,police:56,investigator:null,customs:null,borderguard:56,firefighter:56,rescuer:56,pilot:65,flightattendant:null,c:'B'},
+ mn:{"soldier":50,"police":55,"investigator":55,"customs":55,"borderguard":50,"firefighter":55,"rescuer":55,"pilot":60,"flightattendant":null,"c":"C"} /* 573: C */
 };
 
 const cfg533={

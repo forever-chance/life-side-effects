@@ -76,3 +76,12 @@ if (typeof homeArt95 !== 'undefined' && typeof expansion95 !== 'undefined' && ex
       roomRent:scale(.012,.031),areas:['center','suburb'],note:''});
   }
 }
+
+/* 573 «Монголия, К0 и Д1»: дома Монголии — те же типы и картинки, что у Казахстана (панельные и новые квартиры, частные дома),
+   цены — × отношение расходов Монголии и Казахстана (expansion95: cost / fx) (C). Своего вида «юрта на участке» пока нет — Д2. */
+if (typeof expansion95 !== 'undefined' && expansion95.mn && expansion95.kz) {
+  const m = (expansion95.mn.profile.cost / expansion95.mn.fx) / (expansion95.kz.profile.cost / expansion95.kz.fx);
+  const k = a => a.map(n => Math.round(n * m));
+  for (const r of houseCatalog41.filter(x => x.country === 'kz'))
+    houseCatalog41.push({...r, id: r.id.replace('house-kz-', 'house-mn-'), country: 'mn', purchase: k(r.purchase), rent: k(r.rent), roomRent: k(r.roomRent), areas: r.areas ? [...r.areas] : r.areas, note: ''});
+}

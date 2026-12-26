@@ -29,7 +29,8 @@ const ins529Country={
  es:{k:.9,c:'B'},de:{k:1,c:'A'},uk:{k:1,c:'B'},ca:{k:1.1,c:'B'},kr:{k:.9,c:'C'},cn:{k:.8,c:'C'},mx:{k:1.1,c:'C'},
  it:{k:1,c:'C'},au:{k:1.15,c:'B'},tr:{k:1,c:'C'},za:{k:1.2,c:'C'},th:{k:.85,c:'C'},no:{k:1.1,c:'B'},in:{k:.7,c:'C'},
  id:{k:.75,c:'C'},eg:{k:.8,c:'C'},ma:{k:.8,c:'C'},pl:{k:.8,c:'C'},kz:{k:.8,c:'C'},ke:{k:1,c:'C'},ar:{k:1.2,c:'C'},
- ae:{k:1,c:'C'},ph:{k:.8,c:'C'}
+ ae:{k:1,c:'C'},ph:{k:.8,c:'C'},
+ mn:{"k":1,"c":"C"} /* 573: C */
 };
 const ins529Def={k:1,c:'C'};
 const T529={
