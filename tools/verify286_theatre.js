@@ -319,7 +319,7 @@ async function helpers(pg) {
     check('«Отменить постановку» — через подтверждение', r.cancel && r.cancel.confirm && r.cancel.still && r.cancel.gone, r.cancel);
     check('управляющий заменяет выдохшийся спектакль сам: без окна, пункта и записи', r.mgr && r.mgr.replaced && r.mgr.mgr && !r.mgr.log.length && !r.mgr.pending.length && !r.mgr.item, r.mgr);
     check('строка управляющего в карточке дела: «репертуар — снял «…», ставит «…»»', /репертуар — снял «.+», ставит «/.test(r.mgrLine || ''), r.mgrLine);
-    check('премьера постановки управляющего — запись с припиской «Пьесу выбрал управляющий.»', r.mgrPrem && r.mgrPrem.length >= 1 && r.mgrPrem.every(x => /Пьесу выбрал управляющий\.( В роли [^]*)?$/ /* 317: «В роли …» дописывается после */.test(x)) && r.mgrCash, r.mgrPrem);
+    check('премьера постановки управляющего — запись с припиской «Пьесу выбрал управляющий.»', r.mgrPrem && r.mgrPrem.length >= 1 && r.mgrPrem.every(x => /Пьесу выбрал управляющий\.( (В роли|В зале) [^]*)?$/ /* 317: «В роли …», 330: «В зале — постоянные зрители» дописываются после */.test(x)) && r.mgrCash, r.mgrPrem);
     check('3. без ошибок страницы', !errors.length, errors.slice(0, 3));
     await ctx.close();
   }

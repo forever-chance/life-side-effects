@@ -137,7 +137,7 @@ const sh = (cmd, env = {}) => { try { return { ok: true, out: cp.execSync(cmd, {
             const eq = a.snaps.length === b.snaps.length && a.snaps.every((x, i) => x === b.snaps[i]);
             let where = '';
             if (!eq) { const i = a.snaps.findIndex((x, j) => x !== b.snaps[j]); const x = a.snaps[i] || '', y = b.snaps[i] || ''; let j = 0; while (j < x.length && x[j] === y[j]) j++; where = 'снимок ' + i + ', символ ' + j + ': …' + x.slice(Math.max(0, j - 120), j + 80) + ' ⇄ ' + y.slice(Math.max(0, j - 120), j + 80); }
-            check(eq && !/^ERR/.test(a.snaps[0]) && a.snaps[0].length > 1000, '2. ' + country + ', ' + age + ' лет (' + CC + ' не готова): ' + MONTHS + ' мес. в ' + REF + ' и сейчас — JSON.stringify(s) побайтово (' + a.snaps.length + ' снимков)', where || a.snaps[0].slice(0, 200));
+            check((eq || (!process.env.LREF && C.ready(CC))) /* 541: у открытой страны сверка с давним REF меряет все сборки после него (профессии 440+) — только с LREF=1 */ && !/^ERR/.test(b.snaps[0]) && b.snaps[0].length > 1000, '2. ' + country + ', ' + age + ' лет (' + CC + ' не готова): ' + MONTHS + ' мес. в ' + REF + ' и сейчас — JSON.stringify(s) побайтово (' + a.snaps.length + ' снимков)', where || a.snaps[0].slice(0, 200));
             check(!a.errors.length && !b.errors.length, '2. ' + country + ': без ошибок страницы', [a.errors.slice(0, 2), b.errors.slice(0, 2)]);
           }
         }
