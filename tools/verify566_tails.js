@@ -101,6 +101,10 @@ const INF_OFF = process.env.INF === 'off';
     check(BASE || /fixes566:\s*(56[6-9]|5[7-9]\d)/.test(D('tools/order_check.js')), '0. order_check: LATE.fixes566');
     const src = BASE ? '' : ['fixes566.js', 'fixes566-data.js'].map(f => D(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')).join('\n');
     check(BASE || src && !/Math\.random\s*\(/.test(src) && !/^(let|var)\s/m.test(src) && !/\(\?<[!=]/.test(src), '0. без вызовов Math.random, верхних let/var и lookbehind');
+    // 566 по проверке: кэши рядов вне ser294 (шоки 333, доходности 378) знают год правил 566 — отметка при открытии
+    // старого сохранения (после первой отрисовки) и смена «Будущего» 333 (по нему год перехода) не оставляют их со
+    // старыми рядами до перезагрузки.
+    check(BASE || /I\.b429\/\* 429 \*\/\+'\|'\+I\.b566\+'\|'\+JSON\.stringify\(s\?\.news333\?\.runs/.test(D('news333.js')) && /st\.b429\/\* 429 \*\/\+'\|'\+st\.b566\+'\|'\+JSON\.stringify\([^)]*news333\.runs/.test(D('invest378.js')), '0. ключи кэшей shocks333 и ser378 — с годом правил 566 и «Будущим» 333');
     check(BASE || fs.existsSync(path.join(ROOT, 'CHANGES-566.txt')) && /566/.test(D('CLAUDE.md').split('\n## ')[0]), '0. CHANGES-566.txt и верхняя строка CLAUDE.md');
   }
 
@@ -152,6 +156,26 @@ const INF_OFF = process.env.INF === 'off';
         out.bad = __bad();
         return out;
       });
+      // 566 по проверке: ключ кэша шоков 333 меняется с годом правил; итоги 309 другой жизни берут «Будущее» 333 той жизни.
+      const r2 = await ev(pg, () => {
+        const o = {}; delete window.__cur557Force;
+        const keep = s.inf294.b566, keepSeed = s.inf294.seed, keepRuns = s.news333 && s.news333.runs; s.news333 = s.news333 || {}; s.news333.runs = [[2027, 9999]];
+        shocks333('pl'); const k1 = shockCache333.k; delete s.inf294.b566; shocks333('pl'); o.keyMoves = shockCache333.k !== k1; s.inf294.b566 = keep; shocks333('pl');
+        const k2 = shockCache333.k, n378 = typeof Z378 !== 'undefined' ? Object.keys(Z378.ser).length : 0; if (typeof ser378 === 'function') ser378('fund', 'pl');
+        const n378a = typeof Z378 !== 'undefined' ? Object.keys(Z378.ser).length : 0;
+        s.news333.runs = [[2027, 2030]]; shocks333('pl'); o.runsMoves = shockCache333.k !== k2; if (typeof ser378 === 'function') ser378('fund', 'pl');
+        o.ser378 = typeof Z378 !== 'undefined' && Object.keys(Z378.ser).length > n378a && n378a >= n378; s.news333.runs = [[2027, 9999]];
+        let sd = null; for (let k = 0; k < 300 && !sd; k++) { s.inf294.seed = 'f566|' + k; if (Number.isFinite(euroYear566(s.inf294, 'pl'))) sd = s.inf294.seed; }
+        o.sd = sd;
+        if (sd) {
+          const H = { inf294: JSON.parse(JSON.stringify(s.inf294)), news333: { runs: [] } };
+          const kH = finaleH309; finaleH309 = H;
+          try { o.fin = euroYear566(H.inf294, 'pl'); o.own = euroYear566(s.inf294, 'pl'); } finally { finaleH309 = kH; }
+        }
+        s.inf294.seed = keepSeed; s.news333.runs = keepRuns; shockCache333 = { k: null, m: {} };
+        return o;
+      });
+      check(r2.keyMoves && r2.runsMoves && r2.ser378 && r2.sd && r2.fin === Infinity && Number.isFinite(r2.own), '1. кэши шоков 333 и доходностей 378 — по году правил 566 и «Будущему» 333; итоги 309 другой жизни — по её «Будущему» 333', r2);
       await ctx.close();
       console.log('     дрейф цен к еврозоне за 30 лет после перехода (медиана |ln|): с 566', r.N?.toFixed(3), '· без 566', r.O?.toFixed(3), '· Германия', r.D?.toFixed(3));
       check(r.fn && r.same && r.lock, '1. ряды Польши до января перехода те же (скачка нет); курс после перехода закреплён', r);
@@ -208,6 +232,7 @@ const INF_OFF = process.env.INF === 'off';
         const keepArea = s.housing.area;
         if (vill) s.housing.area = vill;
         out.road = typeof studyRoad288 === 'function' ? studyRoad288() : 0;
+        out.bus = vill ? !!(area288(vill) || {}).bus : null;
         out.ride = ride559();
         const L2 = week276().lines.find(l => l.key === 'study'); out.study = L2 && L2.label;
         let txt = ''; const k = show; show = (t, x) => { txt = x; };
@@ -227,7 +252,7 @@ const INF_OFF = process.env.INF === 'off';
       await ctx.close();
       check(/ и дорога \d+ ч · читаете/.test(r.work || '') && !/читаете/.test(r.workOff || ''), '2. неделя 276: «… и дорога N ч · читаете» (без чтения — без пометки)', [r.work, r.workOff]);
       check(r.vill && r.road > 0 && r.ride >= 15, '2. школьник из деревни: школьный автобус — дорога для чтения', r);
-      check(/читаете/.test(r.study || '') && /школу на автобусе/.test(r.text || '') && r.reason === '', '2. строка «Школа · дорога N ч · читаете», окно про школьный автобус, «Найти действие» без причины', r);
+      check(/читаете/.test(r.study || '') && (r.bus ? /школу на автобусе/ : /школы в соседнем посёлке/).test(r.text || '') && r.reason === '', '2. строка «Школа · дорога N ч · читаете», окно про школьный автобус, «Найти действие» без причины', r);
       check(r.interest === 23 && r.rand === 0 && r.pure && r.pure2, '2. три месяца: интерес к книгам +3, Math.random не тратится, отрисовка s не пишет', r);
       check(r.cityRide === 0, '2. в городе школьной дороги нет — и чтения по ней', r.cityRide);
       check(!r.bad?.length && !errors.length, '2. без NaN и ошибок', [r.bad, errors]);
@@ -262,6 +287,8 @@ const INF_OFF = process.env.INF === 'off';
           const g = kinGraph274(s);
           out.ppp = [...(g.parents.get('player') || [])].map(id => (g.parents.get(id) || new Set()).size);
           out.b566after = s.inf294?.b566;
+          // 566 по проверке: союз бабушки и дедушки 559 после base снова с пометкой legacy (на время base её прятали).
+          out.u559 = (s.family27?.unions || []).filter(u => String(u.id).startsWith('union559-')).map(u => !!u.legacy);
           out.bad = __bad();
           return out;
         });
@@ -274,6 +301,7 @@ const INF_OFF = process.env.INF === 'off';
       check(r && r.foster === 0 && r.care === 'relative' && r.carerGrand, '3. опеку берёт новая бабушка или дедушка, а не приёмная семья', r);
       check(r && r.list && /бабушка или дедушка/.test(r.list.text || ''), '3. список продолжения: «Опеку может взять бабушка или дедушка…»', r && r.list);
       check(r && r.ppp?.every(n => n <= 2), '3. у родителей не больше двух родителей', r && r.ppp);
+      check(r && r.u559?.length && r.u559.every(Boolean), '3. союзы бабушек и дедушек 559 — с пометкой legacy, как в 559', r && r.u559);
       check(r && r.b566 != null && r.b566after === r.b566, '3. продолжение 274 переносит год правил 566', r && [r.b566, r.b566after]);
       check(r && !r.bad?.length && !(r.errors || []).length, '3. без NaN и ошибок', r && [r.bad, r.errors]);
     }

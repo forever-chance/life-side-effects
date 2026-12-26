@@ -70,7 +70,7 @@ function infl378(){try{return !(typeof off294==='function'&&off294())&&!!(typeof
 // Доходность вида за год, % (чистая): ряд на годы C378.years, кэш по зерну мира, правилам 294.2/294.3, стране и виду.
 function ser378(k,cc){
  const st=typeof state294==='function'?state294():null,inf=infl378();
- const key=(st?st.seed+'|'+st.b2942+'|'+st.b2943+'|'+st.b429/* 429 */:'-')+'|'+cc+'|'+k+'|'+(inf?1:0);
+ const key=(st?st.seed+'|'+st.b2942+'|'+st.b2943+'|'+st.b429/* 429 */+'|'+st.b566+'|'+JSON.stringify(typeof s!=='undefined'&&s&&s.news333?s.news333.runs:null)/* 566: и «Будущее» 333 — по нему год перехода на евро */:'-')+'|'+cc+'|'+k+'|'+(inf?1:0);
  if(Z378.ser[key])return Z378.ser[key];
  const [Y0,Y1]=C378.years,N=Y1-Y0+1,R=new Float64Array(N),A=new Float64Array(N+1),K=C378.kinds[k]||C378.kinds.bond;
  const seed=st?String(st.seed):'378';

@@ -34,7 +34,9 @@ function euroYear566(st,cc){
   try{if(WD566&&window.__cur557Force)forced=(Array.isArray(window.__cur557Force)?window.__cur557Force:[window.__cur557Force]).filter(f=>f&&f.cc===cc);}catch(e){}
   if(forced&&forced.length){const f=forced.find(x=>x.k==='euro');return f&&Number.isFinite(f.ey)?f.ey:Infinity;}
   if(!E)return Infinity;
-  const runs=typeof s!=='undefined'&&s&&s.news333?s.news333.runs:null;
+  let runs=typeof s!=='undefined'&&s&&s.news333?s.news333.runs:null;
+  /* 566 по проверке: итоги 309 другой жизни (finaleH309) — «Будущее» 333 той жизни, а не открытой */
+  try{if(typeof finaleH309!=='undefined'&&finaleH309&&finaleH309!==s&&finaleH309.inf294===st)runs=finaleH309.news333?finaleH309.news333.runs:null;}catch(e){}
   const key=String(st.seed)+'|'+JSON.stringify(runs||null);
   if(M566.k!==key){M566.k=key;M566.v={};}
   if(cc in M566.v)return M566.v[cc];
@@ -107,7 +109,8 @@ function readSrc566(){
   const base=B566.ride559?fin566(B566.ride559()):0;
   if(base){
    const j=s.job,R=typeof cfg559!=='undefined'?cfg559.read:{min:15};
-   if(j&&j.workplace&&j.format!=='remote'&&typeof commuteFor16==='function'){
+   const off=typeof leaveNow302==='function'&&leaveNow302(); /* 566 по проверке: как ride559 — в отпуске 302 дорога на работу не считается */
+   if(j&&j.workplace&&j.format!=='remote'&&!off&&typeof commuteFor16==='function'){
     const w=j.workplace,m=fin566(commuteFor16({...j,country:w.country,city:w.city,area:w.area}));
     if(m>=R.min)return 'work';
    }
@@ -136,7 +139,8 @@ if(B566.readText559)readText559=function(...a){
    const m=schoolRide566();
    if(m){
     const z=typeof st559r==='function'?st559r():null;
-    let t=fill566(X566.read.school,{M:m});
+    let bus=true;try{const A=typeof homeArea288==='function'?homeArea288():null;bus=!A||!!A.bus;}catch(e){}
+    let t=fill566(bus||!X566.read.schoolFar?X566.read.school:X566.read.schoolFar,{M:m}); /* 566 по проверке: без автобуса — «в соседнем посёлке» */
     if(z&&z.read&&typeof T559!=='undefined'){const b=z.rd&&typeof bookById559==='function'?bookById559(z.rd.id):null;t+=' '+(b?fill566(T559.read.book,{B:b.title,A:b.author||''}):T559.read.noBook);}
     return t;
    }
@@ -161,7 +165,13 @@ if(B566.finishTransform274)finishTransform274=function(F,...rest){
   // (у героя их не было), — по-прежнему после base, как в 559.
   if(F&&fin566(F.age,99)<18&&grandOn566()){const keep=s;s=F;try{grand559(F);}finally{s=keep;}}
  }catch(e){console.error(e);}
- return B566.finishTransform274.call(this,F,...rest);
+ // 566 по проверке: союз бабушки и дедушки 559 помечен legacy, а base (continue274) берёт «союз родителей героя» как
+ // первый союз с legacy — без своих родителей в союзе он принял бы за него союз бабушки и дедушки (separation132 при
+ // овдовевшей бабушке). На время base пометку прячем — как было, когда 559 заводил их после base.
+ const hid=[];
+ try{for(const u of (F&&F.family27&&F.family27.unions)||[])if(u&&u.legacy&&String(u.id).startsWith('union559-')&&F.grand559&&Array.isArray(F.grand559.ids)&&F.grand559.ids.includes(u.a)){u.legacy=false;hid.push(u);}}catch(e){console.error(e);}
+ try{return B566.finishTransform274.call(this,F,...rest);}
+ finally{for(const u of hid)u.legacy=true;}
 };
 // Список продолжения (только чтение): ребёнку «приёмная семья», а у родителя в древе нет родителей — их заведёт 559.
 if(B566.minorHome274)minorHome274=function(st,g,p,...rest){
