@@ -1,0 +1,26 @@
+/* 553: объявления жилья и карточки людей в «Масле». */
+/* Объявления: картинка во всю ширину карточки — видна только непрозрачная часть рисунка (fixes553.js, houseCrop553). */
+html.oil393 #modal .options>button.offer27525>.ph553{order:0;display:block;position:relative;width:100%;height:150px;margin:0 0 8px;overflow:hidden;--bh:150px;background:none}
+html.oil393 #modal .options>button.offer27525>.ph553>img.thumb27525{position:absolute!important;left:50%;top:50%;width:max(calc(100% / var(--rw,1)),calc(var(--bh) * var(--k,0)))!important;height:auto!important;max-width:none!important;max-height:none!important;margin:0!important;object-fit:fill!important;transform:translate(calc(var(--cx,.5) * -100%),calc(var(--cy,.5) * -100%));background:none!important;clip-path:none!important;filter:none!important;border:0;border-radius:0}
+html.oil393 #modal .options>button.offer27525>.ph553.nocrop553>img.thumb27525{width:100%!important;height:100%!important;object-fit:cover!important;transform:translate(-50%,-50%)}
+@media (max-width:600px){html.oil393 #modal .options>button.offer27525>.ph553{height:132px;--bh:132px}}
+html:not(.oil393) .ph553{display:contents}
+/* Объявления: без серой подложки после касания — общее «.options>button:hover{background:var(--off2)!important}» (oil393.css)
+   на iPhone залипает на карточке. Ни подложки, ни подсветки касания, ни рамки фокуса, ни сдвига. */
+html.oil393 #modal .options:not(.main273)>button.offer27525:is(:hover,:active,:focus,:focus-within):not(:disabled),
+html.oil393 #modal .options:not(.main273)>button.offer27525:not(:disabled){background:none!important;background-color:transparent!important;box-shadow:none!important;-webkit-tap-highlight-color:transparent!important}
+@media (hover:none){html.oil393 #modal .options>button.offer27525:is(:hover,:focus,:active):not(:disabled){transform:none!important;outline:none!important}}
+/* Карточки людей («Отношения», «Люди»): без серой полупрозрачной плитки var(--off) — линия-разделитель вместо неё. */
+html.oil393 :is(.left,.center) article.person-card{background:none!important;background-color:transparent!important;clip-path:none!important;border:0!important;border-bottom:1px dashed var(--line)!important;border-radius:0!important;-webkit-tap-highlight-color:transparent}
+html.oil393 .center .ppl39313>article.person-card{border-bottom:0!important;border-top:1px dashed var(--line)!important}
+/* «Открыть карточку» — маленькая плашка темы со стрелкой, своей строкой под именем (не теснит имя на 390 px). */
+html.oil393 :is(.left,.center) article.person-card>.contact-name64{flex-wrap:wrap}
+html.oil393 :is(.left,.center) article.person-card>.contact-name64 h3{flex:1 1 100%;min-width:0;overflow-wrap:anywhere}
+html.oil393 .center .ppl39313>article.person-card>.contact-name64 h3{flex:none}
+html.oil393 :is(.left,.center) article.person-card>.contact-name64>button.small{flex:0 0 auto;align-self:flex-start;display:inline-flex!important;align-items:center;gap:7px;width:auto!important;min-height:0!important;margin:5px 0 2px!important;padding:5px 12px 5px 10px!important;
+ background:var(--pa)!important;color:var(--pk)!important;border:0!important;box-shadow:none!important;text-decoration:none!important;
+ font:500 11.5px/1.15 Oswald,sans-serif!important;letter-spacing:.08em!important;text-transform:uppercase;font-variant-caps:normal!important;
+ clip-path:polygon(0 3px,9% 0,22% 2px,38% .5px,55% 2.5px,71% 0,86% 2px,100% .5px,98% 50%,100% calc(100% - 1px),84% 100%,67% calc(100% - 2.5px),49% 100%,31% calc(100% - 1.5px),14% 100%,0 calc(100% - 2px),2% 50%)!important;-webkit-tap-highlight-color:transparent}
+html.oil393 :is(.left,.center) article.person-card>.contact-name64>button.small::after{content:"";display:inline-block;width:0;height:0;border-left:6px solid currentColor;border-top:4px solid transparent;border-bottom:4px solid transparent}
+html.oil393 :is(.left,.center) article.person-card>.contact-name64>button.small:is(:hover,:focus-visible){background:var(--pa)!important;color:var(--pk)!important;filter:brightness(1.15)}
+@media (hover:none){html.oil393 :is(.left,.center) article.person-card>.contact-name64>button.small:hover{filter:none}}
