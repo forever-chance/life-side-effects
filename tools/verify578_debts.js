@@ -11,6 +11,16 @@
 //  3. Прогноз 27514 = факт на 6 месяцев: взыскание в месяц 1 (график) и в месяцы 2+ (решение по прогнозному остатку),
 //     целиком и частями; «Финансы» дают пометку.
 //  4. Без window.__fix578On — s 12 мес. побайтово как без файлов 578 (со старым счётом); с флагом — без NaN и ошибок.
+//  5. Прогноз = факт на 12 месяцев (день рождения, январь): все флаги window.__…On вместе и только 578 (ru, de, ar, tr),
+//     партнёр, два старых счёта, взыскание частями, образ жизни 282 обрезан старыми счетами (проходы прогноза до
+//     сходимости); без NaN, долг не уходит в минус, двойного платежа нет.
+//  6. День рождения с недоимкой 266: запас решения о налоге (need39510) не видит взыскания следующего месяца — в месяце
+//     его ещё нет (решение кредитора — после rollYear). Свадьба 359: кредитор не забирает её денег (once578). Прогноз = факт
+//     сравнивается с той же жизнью без файлов 578: 578 не добавляет расхождения ни в одном месяце.
+//  7. Счёт в валюте прежней страны: взыскание по курсу, прогноз = факт, долг закрыт.
+//  8. Откат: график c578 прежняя сборка (index без файлов 578) выполняет.
+//  9. Окно «Можно начать закрывать старые счета» 61 не приходит в месяц, когда кредитор взыщет те же счета; открытое —
+//     уходит при взыскании; без запаса на год окно приходит, как раньше.
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const D = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -28,11 +38,13 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.m
 const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null;
 const want = n => !ONLY || ONLY.has(String(n));
 const INF_OFF = process.env.INF === 'off';
+const ALLF = (() => { const fl = new Set(); for (const m of INDEX0.match(/src="[^"?]+\.js/g) || []) { try { for (const x of D(m.slice(5)).match(/window\.__[a-zA-Z0-9]+On\b/g) || []) fl.add(x.slice(7)); } catch (e) {} } for (const x of ['__learn403On', '__ui453On']) fl.delete(x); return [...fl]; })();
+const same = (r, tol = .002) => !!(r && Array.isArray(r.F) && Array.isArray(r.fact) && r.F.length && r.F.length === r.fact.length && r.F.every((v, i) => Math.abs(v - r.fact[i]) <= Math.max(5, Math.abs(r.fact[i]) * tol)));
 
-async function page(browser, { country = 'ru', seed = 578, gender = 'f', on = true, index = INDEX } = {}) {
+async function page(browser, { country = 'ru', seed = 578, gender = 'f', on = true, index = INDEX, flags = [] } = {}) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
   await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; }, process.env.INF || '');
-  await ctx.addInitScript(on => { if (on) window.__fix578On = 1; }, on);
+  await ctx.addInitScript(([on, flags]) => { for (const f of flags) window[f] = 1; if (on) window.__fix578On = 1; }, [on, flags]);
   await ctx.route('**/*', r => {
     const u = new URL(r.request().url());
     if (u.hostname !== 'game.local') return r.abort();
@@ -116,7 +128,7 @@ const diff578 = (A, B) => { const a = JSON.parse(A), b = JSON.parse(B), out = []
     check(BASE || fs.existsSync(path.join(ROOT, 'CHANGES-578.txt')) && /578/.test(D('CLAUDE.md').split('\n## ')[0]), '0. CHANGES-578.txt и верхняя строка CLAUDE.md');
   }
 
-  if (![1, 2, 3, 4].some(want)) { console.log('\n' + pass + '/' + (pass + fail)); process.exit(fail ? 1 : 0); }
+  if (![1, 2, 3, 4, 5, 6, 7, 8, 9].some(want)) { console.log('\n' + pass + '/' + (pass + fail)); process.exit(fail ? 1 : 0); }
   const browser = await chromium.launch();
   console.log((BASE ? 'BASE: без файлов 578' : 'код: файлы 578') + (INF_OFF ? ' · INF=off' : ' · с индексом'));
   try {
@@ -234,6 +246,173 @@ const diff578 = (A, B) => { const a = JSON.parse(A), b = JSON.parse(B), out = []
       check(X.snap === Y.snap, '4. без флага — s побайтово как без файлов 578 (12 мес.)', X.snap && Y.snap ? [diff578(X.snap, Y.snap), X.errors, Y.errors] : [X.error, Y.error]);
       check(!Z.bad?.length && !Z.errors.length && !Z.error, '4. с флагом — 12 мес. без NaN и ошибок', [Z.bad, Z.errors, Z.error]);
       check(BASE || X.left > 0 && Z.left === 0, '4. без 578 счёт висит, с 578 — погашен', [X.left, Z.left]);
+    }
+    // ---------- 5. Прогноз = факт на 12 месяцев: все флаги и только 578 ----------
+    // Сравнение — с той же жизнью без файлов 578: месяц, где и без 578 прогноз не угадал случайное событие (партнёр
+    // переехал и перестал платить свою долю), 578 не хуже; в остальных месяцах — прогноз = факт.
+    const worse = (A, B) => A.F && A.fact && B.F && B.fact ? A.F.map((f, i) => { const d = Math.abs(f - A.fact[i]), d0 = Math.abs(B.F[i] - B.fact[i]); return d <= d0 + Math.max(5, Math.abs(A.fact[i]) * .002) ? 0 : Math.round(f - A.fact[i]); }) : null;
+    if (want(5)) {
+      const sc5 = () => {
+        __adult({ age: 36, cashK: 6 });
+        const P = person('Партнер', s.age, 'm', s.country); P.city18 = residenceCity(); P.country = s.country; s.people.push(P); try { enrichPerson(P); } catch (e) {}
+        P.role = 'Партнер'; P.alive = true; P.cohabit = true; P.age = s.age; P.privateCash = c().cost * 3; if (P.inner) { P.inner.trust = 80; P.inner.strain = 5; }
+        __close();
+        const a = __bill('basics', c().cost * 1.6, 7), b = __bill('rent', c().cost * .5, 1);
+        const b0 = { a: a.balance, b: b.balance };
+        s.cash = c().cost * 1.45;
+        s.birthMonth = (s.clock.month + 5) % 12; /* день рождения (налог 266, возраст) — после месяца 5 */
+        if (typeof decide578 === 'function') decide578();
+        const F0 = forecast27514(12);
+        const F = F0.map(f => Math.round(f.cash)), notes = F0.map(f => (f.notes || []).join(' | '));
+        const fact = [], left = [];
+        const R = Math.random; Math.random = seeded269(11);
+        try { for (let k = 0; k < 12; k++) { __month(); fact.push(Math.round(s.cash)); left.push(Math.round(__left())); } } finally { Math.random = R; }
+        const dbl = [a, b].map((d, i) => Math.round(d.paid + d.balance - [b0.a, b0.b][i])).filter(x => Math.abs(x) > 1);
+        return { F, fact, left, notes, dbl, neg: s.debts.filter(d => d.balance < -.01).length, rec: s.log.filter(e => e.title === 'Старые счета · взыскание').length, bad: __bad(), dead: s.dead, minCash: Math.min(...fact) };
+      };
+      for (const [cc, all] of (process.env.CCS5 || 'ru:1,de:1,ar:1,tr:1,ru:0,ar:0').split(',').map(x => x.split(':'))) {
+        const run5 = async index => { const { pg, ctx, errors } = await page(browser, { seed: 5785, country: cc, flags: all === '1' ? ALLF : [], index }); const r = await ev(pg, sc5); await ctx.close(); return { ...r, errors }; };
+        const r = await run5(INDEX), r0 = await run5(INDEXB);
+        const lab = cc + (all === '1' ? ', все флаги' : ', только 578');
+        if (r.error) note('ошибка: ' + r.error);
+        note(lab + ': F ' + JSON.stringify(r.F) + '\n       факт ' + JSON.stringify(r.fact) + '\n       долг ' + JSON.stringify(r.left) + ' · записей ' + r.rec + (same(r) ? '' : '\n       без 578: F−факт ' + JSON.stringify(r0.F && r0.fact ? r0.F.map((f, i) => f - r0.fact[i]) : r0.error)));
+        const w = worse(r, r0);
+        check(!!w && w.every(x => !x), '5. ' + lab + ': прогноз на 12 месяцев = факт (не хуже, чем без 578)', w || [r.error, r0.error]);
+        check(BASE || r.rec >= 1 && r.left?.[11] < r.left?.[0], '5. ' + lab + ': взыскание было, долг гаснет', [r.rec, r.left]);
+        check(!r.dbl?.length && !r.neg && r.minCash > 0, '5. ' + lab + ': без двойного платежа и минуса', [r.dbl, r.neg, r.minCash]);
+        check(!r.bad?.length && !r.errors.length && !r.error, '5. ' + lab + ': без NaN и ошибок', [r.bad, r.errors.slice(0, 3)]);
+      }
+    }
+    // ---------- 6. День рождения с недоимкой 266 и свадьба 359 «в месяц свадьбы» ----------
+    // Прогноз = факт сравнивается с той же жизнью без файлов 578 (worse — раздел 5): то, чего прогноз не угадывает и без
+    // 578 (налог: подвернули ногу в месяц 1 — расходы месяца 2; свадьба: месяцы 1–3 при индексе), — не её.
+    if (want(6)) {
+      {
+        const tax6 = () => {
+          __adult({ age: 40, cashK: 3 });
+          const a = __bill('basics', c().cost * 3, 0); /* свежий: кредитор решит в конце месяца 3 (для месяца 4) */
+          s.cash = c().cost * 3.5;
+          s.birthMonth = (s.clock.month + 3) % 12; /* день рождения — после месяца 3, налог за год — до решения кредитора */
+          const T = tax266(); T.arrears = c().cost * 1.5; T.arrP97 = 1; /* недоимка 266: в день рождения — целиком или рассрочкой */
+          const F0 = forecast27514(6), F = F0.map(f => Math.round(f.cash)), notes = F0.map(f => (f.notes || []).join(' | '));
+          const fact = [], left = [];
+          const R = Math.random; Math.random = seeded269(13);
+          try { for (let k = 0; k < 6; k++) { __month(); fact.push(Math.round(s.cash)); left.push(Math.round(__left())); } } finally { Math.random = R; }
+          return { F, fact, left, notes, plan: tax266().plan97 || null, bad: __bad() };
+        };
+        const run6 = async (index) => { const { pg, ctx, errors } = await page(browser, { seed: 5786, country: 'ru', index }); const r = await ev(pg, tax6); await ctx.close(); return { ...r, errors }; };
+        const r = await run6(INDEX), r0 = await run6(INDEXB);
+        if (r.error) note('ошибка: ' + r.error);
+        note('налог: F ' + JSON.stringify(r.F) + ' · факт ' + JSON.stringify(r.fact) + ' · долг ' + JSON.stringify(r.left));
+        note('   без 578: F ' + JSON.stringify(r0.F) + ' · факт ' + JSON.stringify(r0.fact));
+        note('   пометки: ' + JSON.stringify(r.notes));
+        const w = worse(r, r0);
+        check(!!w && w.every(x => !x), '6. налог за год в день рождения и взыскание после него: прогноз = факт не хуже, чем без 578', w ? [w, r.notes] : [r.error, r0.error]);
+        check(BASE || r.left?.[5] < r.left?.[0], '6. налог: после дня рождения кредитор взыскивает', r.left);
+        check(!r.bad?.length && !r.errors.length, '6. налог: без NaN и ошибок', [r.bad, r.errors.slice(0, 3)]);
+      }
+      {
+        const wed6 = () => {
+          __adult({ age: 30, cashK: 3 });
+          const P = person('Партнер', s.age, 'm', s.country); P.city18 = residenceCity(); P.country = s.country; s.people.push(P); try { enrichPerson(P); } catch (e) {}
+          P.role = 'Партнер'; P.alive = true; P.cohabit = true; P.married = false; P.age = s.age; P.privateCash = c().cost; if (P.inner) { P.inner.trust = 80; P.inner.strain = 5; }
+          __close();
+          const ok = engage359(P, 'player'); __close();
+          const W = s.wed359?.eng; if (!W) return { error: 'нет помолвки', ok };
+          W.pay = 'month'; W.at = s.clock.ticks + 4; W.price = Math.round(c().cost * 1.5); W.ok = true;
+          __bill('basics', c().cost * 3, 0);
+          s.cash = c().cost * 3;
+          const F0 = forecast27514(6), F = F0.map(f => Math.round(f.cash));
+          const fact = [], left = [];
+          const R = Math.random; Math.random = seeded269(17);
+          try { for (let k = 0; k < 6; k++) { __month(); fact.push(Math.round(s.cash)); left.push(Math.round(__left())); } } finally { Math.random = R; }
+          return { F, fact, left, chg: W.chg || null, price: W.price, rec: s.log.filter(e => e.title === 'Старые счета · взыскание').length, bad: __bad() };
+        };
+        const run6 = async (index) => { const { pg, ctx, errors } = await page(browser, { seed: 5787, country: 'ru', flags: ['__wed359On'], index }); const r = await ev(pg, wed6); await ctx.close(); return { ...r, errors }; };
+        const r = await run6(INDEX), r0 = await run6(INDEXB);
+        if (r.error) note('ошибка: ' + r.error);
+        note('свадьба: F ' + JSON.stringify(r.F) + ' · факт ' + JSON.stringify(r.fact) + ' · долг ' + JSON.stringify(r.left) + ' · ' + JSON.stringify(r.chg));
+        note('   без 578: F ' + JSON.stringify(r0.F) + ' · факт ' + JSON.stringify(r0.fact));
+        const w = worse(r, r0);
+        check(!!w && w.every(x => !x), '6. свадьба «в месяц свадьбы» и взыскание в тот же месяц: прогноз = факт не хуже, чем без 578', w || [r.error, r0.error]);
+        check(BASE || r.chg && r.chg.v === r.price, '6. кредитор не забирает деньги свадьбы: свадьба оплачена', r.chg);
+        check(BASE || r.rec >= 1, '6. свадьба: кредитор взыскал после неё', r.rec);
+        check(!r.bad?.length && !r.errors.length, '6. свадьба: без NaN и ошибок', [r.bad, r.errors.slice(0, 3)]);
+      }
+    }
+    // ---------- 7. Счёт в валюте прежней страны ----------
+    if (want(7)) {
+      const { pg, ctx, errors } = await page(browser, { seed: 5788, country: 'de' });
+      const r = await ev(pg, () => {
+        __adult({ age: 36, cashK: 3 });
+        const d = __bill('basics', c().cost * .5, 6);
+        const k = fxRate86('tr'); d.country = 'tr'; d.balance = d.balance / k; (d.history32 || []).forEach(h => { h.country = 'tr'; });
+        const v0 = Math.round(d.balance * debtRatio(d));
+        s.cash = c().cost * 1.8;
+        decide578();
+        const plan = d.repayment35 && { c578: d.repayment35.c578 != null, units: d.repayment35.remaining };
+        const F0 = forecast27514(6), F = F0.map(f => Math.round(f.cash));
+        const fact = [], cash0 = s.cash;
+        const R = Math.random; Math.random = seeded269(19);
+        try { for (let i = 0; i < 6; i++) { __month(); fact.push(Math.round(s.cash)); } } finally { Math.random = R; }
+        return { F, fact, v0, plan, bal: d.balance, bad: __bad() };
+      });
+      if (r.error) note('ошибка: ' + r.error);
+      note('валюта: ' + JSON.stringify({ v0: r.v0, plan: r.plan, bal: r.bal }) + ' F ' + JSON.stringify(r.F) + ' факт ' + JSON.stringify(r.fact));
+      check(BASE || r.plan?.c578 && r.bal < .01, '7. счёт в турецких лирах у героя в Германии: взыскан по курсу, закрыт', r);
+      check(same(r), '7. валюта: прогноз = факт', r.F && r.fact ? r.F.map((f, i) => f - r.fact[i]) : r);
+      check(!r.bad?.length && !errors.length, '7. валюта: без NaN и ошибок', [r.bad, errors.slice(0, 3)]);
+      await ctx.close();
+    }
+    // ---------- 8. Откат: график c578 выполняет прежняя сборка; продолжение 274 ----------
+    if (want(8)) {
+      const { pg, ctx, errors } = await page(browser, { seed: 5789, index: INDEXB, on: false });
+      const r = await ev(pg, () => {
+        __adult({ age: 36, cashK: 3 });
+        const d = __bill('basics', c().cost * .4, 6), T = s.clock.ticks;
+        d.repayment35 = { id: 'plan578-' + d.id + '-' + T, status: 'active', remaining: d.balance, monthly: d.balance, next: T + 1, expectedEnd: T + 1, missed: 0, history: [], c578: T }; d.status32 = 'scheduled';
+        const b = Math.round(d.balance * debtRatio(d)), c0 = s.cash;
+        __month();
+        return { bal: d.balance, st: d.repayment35.status, b, bad: __bad() };
+      });
+      check(r.bal < .01 && r.st === 'completed', '8. откат: график взыскания прежняя сборка выполняет', r);
+      check(!r.bad?.length && !errors.length, '8. откат: без NaN и ошибок', [r.bad, errors.slice(0, 3)]);
+      await ctx.close();
+    }
+    // ---------- 9. Окно «Можно начать закрывать старые счета» 61 — не в тот же месяц, что кредитор ----------
+    if (want(9)) {
+      const { pg, ctx, errors } = await page(browser, { seed: 5790 });
+      const r = await ev(pg, () => {
+        const out = {}, z = life61();
+        const bn = t => (life61().notices || []).filter(q => q.type === 'bills' && q.created === t);
+        const rl = () => s.log.filter(e => e.title === 'Можно начать закрывать старые счета').length;
+        __adult({ cashK: 8 });
+        const rand = Math.random; Math.random = __calm(rand);
+        try {
+          // а) кредитор взыщет в конце этого хода — окна о тех же счетах нет
+          let d = __bill('basics', c().cost * .6, 6); z.nextBills = 0; z.notices = [];
+          s.cash = c().cost * 8; let L0 = rl(); __month(); const T = s.clock.ticks;
+          out.a = { plan: d.repayment35?.c578 != null, n: bn(T).length, rec: rl() - L0, coll: s.log.filter(e => e.title === 'Старые счета · взыскание').length };
+          // б) открытое окно о счетах, кредитор назначил взыскание — окно уходит
+          s.debts = s.debts.filter(x => x !== d); d = __bill('basics', c().cost * .6, 6); z.notices = [];
+          s.cash = c().cost * 8;
+          const q = notice61('bills', 'Можно начать закрывать старые счета', 'Проверка.');
+          if (typeof decide578 === 'function') decide578();
+          out.b = { plan: d.repayment35?.c578 != null, st: q.status, live: liveNotice61(q) };
+          // в) запаса на год нет — кредитор не взыскивает, окно приходит, как раньше
+          s.debts = s.debts.filter(x => x !== d); d = __bill('basics', c().cost * .6, 6); z.nextBills = 0; z.notices = [];
+          s.job = null; s.cash = c().cost * .7; L0 = rl(); __month(); const T2 = s.clock.ticks;
+          out.c = { plan: d.repayment35?.c578 != null, n: bn(T2).length };
+        } finally { Math.random = rand; }
+        out.bad = __bad(); return out;
+      });
+      if (r.error) note('ошибка: ' + r.error);
+      note(JSON.stringify(r));
+      check(BASE || r.a?.plan && r.a.n === 0 && r.a.rec === 0, '9. кредитор взыщет в конце хода — окна «Можно начать закрывать старые счета» в тот же месяц нет', r.a);
+      check(BASE || r.b?.plan && r.b.st === 'auto578' && r.b.live === false, '9. открытое окно о счетах уходит, когда кредитор назначил взыскание', r.b);
+      check(r.c && !r.c.plan && r.c.n === 1, '9. запаса на год нет — кредитор не трогает, окно приходит, как раньше', r.c);
+      check(!r.bad?.length && !errors.length && !r.error, '9. без NaN и ошибок', [r.bad, errors.slice(0, 3)]);
+      await ctx.close();
     }
   } finally {
     await browser.close();

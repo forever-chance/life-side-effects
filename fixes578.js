@@ -19,7 +19,7 @@ const B578={};
 for(const k of ['advanceMonth','rollYear','overdue282','forecast27514'])if(typeof window[k]==='function')B578[k]=window[k];
 const WD578=(()=>{try{return typeof navigator!=='undefined'&&!!navigator.webdriver;}catch(e){return false;}})();
 function flag578(){return !WD578||!!window.__fix578On;}
-const Z578={adv:0,fc:null};
+const Z578={adv:0,fc:null,off:0};
 function fin578(v){v=+v;return Number.isFinite(v)?v:0;}
 function ratio578(d){try{const r=debtRatio(d);return Number.isFinite(r)&&r>0?r:1;}catch(e){return 1;}}
 // Можно ли сейчас кредитору взыскивать (герой, а не обстоятельства счёта).
@@ -50,14 +50,30 @@ function pick578(list,free){
  }
  return out;
 }
+// Проверка 578: траты следующего месяца, уже решённые до кредитора, которые месяц спишет после взыскания и только если
+// денег хватит, — свадьба 359 «в месяц свадьбы» (всё или ничего, W.ok решён в конце этого же хода) и шаги своих планов
+// 385, 412, 484, 535 (готовность — по деньгам к началу месяца, то есть до взыскания). Взыскание их не съедает: без этого
+// кредитор забирал деньги свадьбы или своего дела, а прогноз обещал и то и другое. Считается на тике месяца (в покое —
+// at27514(1), в прогнозе — на тике месяца t с прогнозным остатком), взыскание на это время не видно (Z578.off).
+function once578(){
+ let v=0;const add=x=>{x=fin578(x);if(x>0)v+=x;};
+ Z578.off++;
+ try{
+  for(const f of ['due359','due385','due412','due535'])if(typeof window[f]==='function')try{add(window[f]());}catch(e){console.error(e);}
+  if(typeof window.due484==='function')try{const d=window.due484();if(d)add(d.out);}catch(e){console.error(e);}
+ }finally{Z578.off--;}
+ return v;
+}
 // Решение в конце хода (s.clock.ticks — тик покоя T): график на месяц T+1.
 function decide578(){
  if(Z578.adv>0||!on578())return null;
  const T=s.clock.ticks;
  // Уже назначенные взыскания следующего месяца (второе решение в тот же покой) — из свободных денег.
  let pend=0;for(const d of bills578()){const p=d.repayment35;if(p&&p.status==='active'&&p.c578!=null&&fin578(p.next)>T)pend+=Math.min(fin578(p.monthly),fin578(p.remaining),fin578(d.balance))*ratio578(d);}
- const free=fin578(s.cash)-reserve578()-pend;if(!(free>0))return null;
+ let free=fin578(s.cash)-reserve578()-pend;if(!(free>0))return null;
  const list=bills578().filter(d=>d.balance>.01&&d.repayment35?.status!=='active'&&T-lastBad578(d)>=cfg578.wait).map(d=>({d,bal:d.balance}));
+ if(!list.length)return null;
+ if(typeof at27514==='function')free-=fin578(at27514(1,once578));if(!(free>0))return null;
  const sel=pick578(list,free);if(!sel.length)return null;
  let tot=0,part=false;const names=[];
  for(const x of sel){
@@ -68,6 +84,8 @@ function decide578(){
   const n=typeof debtName27514==='function'?debtName27514(d):d.creditor32;if(n&&!names.includes(n))names.push(n);
  }
  const z=s.fix578??={v:1,n:0,sum:0};z.n++;z.t=T;
+ // Проверка 578: открытое окно «Можно начать закрывать старые счета» 61 — о тех же счетах: кредитор взял их на себя.
+ try{for(const q of s.life61?.notices||[])if(q&&q.type==='bills'&&q.status==='offered'){q.status='auto578';q.closed578=T;}}catch(e){console.error(e);}
  rec578(tot,names,part);
  return {tot,n:sel.length,part};
 }
@@ -82,7 +100,7 @@ function rec578(tot,names,part){
 // ---------- прогноз ----------
 // Внутри прогноза (base93 — тик покоя) на месяц t ≥ base93+2 с прогнозным остатком к его началу (at27514Cash):
 // то же решение, что примет конец месяца t−1. Память — на один проход прогноза (сбрасывается месяцем 1).
-function inFc578(){return typeof base93!=='undefined'&&base93!=null&&typeof at27514Cash!=='undefined'&&Number.isFinite(at27514Cash)&&s.clock.ticks>=base93+2;}
+function inFc578(){return !Z578.off&&!(typeof in359!=='undefined'&&in359>0)&&typeof base93!=='undefined'&&base93!=null&&typeof at27514Cash!=='undefined'&&Number.isFinite(at27514Cash)&&s.clock.ticks>=base93+2;}
 // Наш график, который заплатит месяц 1 прогноза (дальше он выполнен, остаток — снова «без графика»).
 const paid1_578=d=>{const p=d.repayment35;return p&&p.status==='active'&&p.c578!=null&&fin578(p.next)<=base93+1?Math.min(fin578(p.monthly),fin578(p.remaining),fin578(d.balance)):null;};
 function restBal578(d,F,t){
@@ -102,13 +120,15 @@ function fcSel578(){
   if(!free578(d))continue;const b=restBal578(d,F,t);if(b<=.01)continue;
   if(t-1-lastBad578(d)<cfg578.wait)continue;list.push({d,bal:b});
  }
- const free=fin578(cash)-reserve578(),sel=free>0?pick578(list,free):[];
+ let free=fin578(cash)-reserve578();
+ if(free>0&&list.length)free-=once578();
+ const sel=free>0&&list.length?pick578(list,free):[];
  const v={cash,sel:{},sum:0};for(const x of sel){v.sel[x.d.id]=x.units;v.sum+=x.v;}
  F.vc[t]=v;return v;
 }
 function lines578(L){
  try{
-  if(!L||L.minor||!flag578())return L;
+  if(!L||L.minor||!flag578()||Z578.off||typeof in359!=='undefined'&&in359>0)return L;
   if(typeof base93!=='undefined'&&base93!=null&&s.clock.ticks===base93+1){Z578.fc={b:base93,vc:{}};return L;}
   const v=fcSel578();if(v&&v.sum>=.5)L.out.push({id:'fix578',label:T578.line,v:v.sum,note:T578.lineNote});
  }catch(e){console.error(e);}
@@ -122,7 +142,7 @@ if(typeof lifestyleBase282==='object'&&lifestyleBase282&&typeof lifestyleBase282
 if(B578.overdue282)overdue282=function(...a){
  try{
   if(inFc578()&&on578()){
-   const F=Z578.fc,t=s.clock.ticks;const v=fcSel578();if(!v||!F)return B578.overdue282.apply(this,a);
+   const t=s.clock.ticks,v=fcSel578(),F=Z578.fc;if(!v||!F)return B578.overdue282.apply(this,a);
    let n=0;
    for(const d of bills578()){if(!(d.balance>.01)||!free578(d)||v.sel[d.id])continue;const b=restBal578(d,F,t);if(b>.01)n+=typeof fin282==='function'?fin282(b*ratio578(d)):b*ratio578(d);}
    return n;
@@ -139,6 +159,44 @@ if(B578.forecast27514)forecast27514=function(...a){
  }catch(e){console.error(e);}
  return out;
 };
+// Проверка 578: остаток к началу месяца прогноз берёт с поправкой на образ жизни 282 (fixes27569: shift282 прошлого
+// прохода, до 4 проходов). Решение кредитора зависит от остатка, а образ жизни месяца — от взыскания (оно в строках
+// «Уходит»): при обрезанном образе жизни (старые счета в запасе 282) каждый проход исправлял решение одного месяца, и
+// к 6–12 месяцу прогноз брал взыскание там, где месяц его не возьмёт (ar, tr: −130 тыс., −31 млн). Пока есть старые
+// счета, проходы идут до сходимости (не больше месяцев прогноза + 2) — тем же правилом, что fixes27569.
+if(typeof forecast27514==='function'&&typeof fc27569==='object'&&fc27569){
+ const fp=forecast27514;
+ forecast27514=function(...a){
+  let go=false;
+  try{go=!fc27569.on&&!Z578.off&&flag578()&&on578()&&bills578().some(d=>d.balance>.01&&free578(d));}catch(e){go=false;}
+  if(!go)return fp.apply(this,a);
+  const n=Math.max(1,Math.min(24,+a[0]||6));
+  let inj={},out=null;
+  for(let pass=0;pass<n+2;pass++){
+   const st={inj,seen:{}};
+   fc27569.on=st;fc27569.passes++;
+   try{out=fp.apply(this,a);}finally{fc27569.on=null;}
+   if(!Array.isArray(out))return out;
+   const next={};let moved=false;
+   for(let k=2;k<=out.length;k++){
+    const d=+out[k-2]?.shift282||0;
+    if(Math.abs(d)>=.5)next[k]=d;
+    if(Math.abs((next[k]||0)-(inj[k]||0))>=.5)moved=true;
+   }
+   if(!moved)break;
+   inj=next;
+  }
+  return out;
+ };
+}
+// Проверка 578: налог за год 266 решается в rollYear (taxYear27597) до решения кредитора — в месяце запас решения
+// «целиком или рассрочкой» взыскания следующего месяца не видит. Прогноз (taxFc27597 → need39510 на месяце после дня
+// рождения) — так же: без этого в месяц после дня рождения прогноз видел взыскание в запасе и ставил рассрочку, которой
+// в месяце не будет.
+if(typeof need39510==='function'){
+ const nb=need39510;
+ need39510=function(...a){Z578.off++;try{return nb.apply(this,a);}finally{Z578.off--;}};
+}
 // Вклад 294.1 считает запас по строкам «Уходит»: в самом месяце взыскание — платёж по графику (долг, не строка),
 // поэтому и в прогнозе запас вклада считается без него.
 if(typeof depMonth294==='function'){
@@ -161,4 +219,19 @@ if(B578.rollYear)rollYear=function(...a){
  try{decide578();}catch(e){console.error(e);}
  return r;
 };
+// Проверка 578: «Можно начать закрывать старые счета» 61 (checkBills61 — внутри месяца, до решения кредитора в конце
+// хода) о счетах, которые кредитор взыщет в конце этого же хода или уже взыскивает, не приходит: иначе в один месяц и
+// окно «Направить N в счёт долга», и запись «Старые счета · взыскание». Счета, которые кредитор не трогает (нет запаса на
+// год расходов), окно предлагает, как раньше: погасить можно и с резервом на месяц.
+function soon578(){
+ if(!on578())return false;
+ const T=s.clock.ticks,B=bills578();
+ if(B.some(d=>d.balance>.01&&d.repayment35?.status==='active'&&d.repayment35.c578!=null))return true;
+ const list=B.filter(d=>d.balance>.01&&d.repayment35?.status!=='active'&&T-lastBad578(d)>=cfg578.wait).map(d=>({d,bal:d.balance}));
+ return !!list.length&&pick578(list,fin578(s.cash)-reserve578()).length>0;
+}
+if(typeof checkBills61==='function'){
+ const cb=checkBills61;
+ checkBills61=function(...a){try{if(soon578())return null;}catch(e){console.error(e);}return cb.apply(this,a);};
+}
 try{if(typeof recordRules277!=='undefined'&&Array.isArray(recordRules277))recordRules277.unshift(['answer',{fn:'fix578',re:/^Старые счета · взыскание$/}]);}catch(e){console.error(e);}
