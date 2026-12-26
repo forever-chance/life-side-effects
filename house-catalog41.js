@@ -130,3 +130,19 @@ if (typeof homeArt95 !== 'undefined' && typeof expansion95 !== 'undefined' && ex
       roomRent:scale(.012,.031),areas:['center','suburb'],note:''});
   }
 }
+/* 583 «Непал, основа»: дома Непала — те же картинки, что у Индии (homeArt95: квартиры в новых домах и частные кирпичные дома
+   в несколько этажей), цены — по той же формуле от расходов страны (expansion95.np: cost / fx), как у поздних стран (C).
+   Запасной вариант: цену объявления считает housingQuote97 по городу (economy97.np). */
+if (typeof homeArt95 !== 'undefined' && typeof expansion95 !== 'undefined' && expansion95.np) {
+  const annual = expansion95.np.profile.cost / expansion95.np.fx;
+  for (const art of homeArt95.filter(a => a.country === 'in')) {
+    const flat = art.kind === 'flat';
+    const tier = {low:.7,mid:1,high:1.45}[art.tier];
+    const scale = (low,high) => [low,high].map(n => Math.round(n*annual*tier));
+    houseCatalog41.push({...art, id: art.id.replace('house-in-', 'house-np-'), country: 'np', name: flat ? 'Квартира в новом доме' : 'Кирпичный дом в несколько этажей',
+      years:[1970,2026], floors:flat?[4,14]:[2,4], area:flat?[45,110]:[70,200],
+      rooms:flat?[2,4]:[3,7], bedrooms:flat?[1,3]:[2,5],
+      purchase:flat?scale(4,13):scale(7,20),rent:flat?scale(.023,.067):scale(.033,.09),
+      roomRent:scale(.012,.031),areas:['center','suburb'],note:''});
+  }
+}

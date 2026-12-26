@@ -41,7 +41,8 @@ const forced27582={
  ng:{d:.5,minorOnly:true,sp:.3,islam:true,c:'C'}, /* 569: C: закон о завещаниях Лагоса — содержание семьи; у мусульман — доли по шариату */
  jm:{d:.5,minorOnly:true,sp:.3,c:'C'}, /* 572: C: Inheritance (Provision for Family and Dependants) Act — суд может выделить долю семье */
  mn:{d:.5,minorOnly:true,sp:.5,pa:.5,old:60,c:'C'} /* 573: C */,
- nz:{free:true,c:'B'} /* 571: обязательной доли нет; родня может оспорить по Family Protection Act (B) */
+ nz:{free:true,c:'B'}, /* 571: обязательной доли нет; родня может оспорить по Family Protection Act (B) */
+ np:{d:.5,sp:.5,pa:.5,c:'C'} /* 583: C: родовое имущество — доля (аанш) детей и супруги */
 };
 // Числа: части в завещании (0…max на человека), пожертвования — доля месячных расходов страны (c().cost/12).
 const will27582Cfg={
