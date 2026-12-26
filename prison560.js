@@ -21,8 +21,8 @@ const B560={};
 for(const k of ['autonomousMonth','transformLife274','chapter513','sentence513','offerOccasion54','socialInvite49','localEvent99',
  'inviteOk27584','narrativeMonth','decisionItems24','pdMiss359','closeMiss361','kidHurt361','quiet2739','hobbyTrack451','month521',
  'profileRows521','candidateList2771','scenes337','yesWhy382','inboundOffer','elderCareMonth58','facts309','odds299','oddsWhy299',
- 'careNote274'])B560[k]=typeof window[k]==='function'?window[k]:null;
-const C560=cfg560,X560=T560;
+ 'careNote274','ben283','svcHome95'])B560[k]=typeof window[k]==='function'?window[k]:null;
+const C560=cfg560,X560=T560,Z560={tf:0}; // Z560 — память страницы
 
 function wd560(){try{return typeof navigator!=='undefined'&&!!navigator.webdriver;}catch(e){return false;}}
 function on560(){return !wd560()||!!window.__prison560On;}
@@ -484,6 +484,25 @@ if(B560.oddsWhy299)oddsWhy299=function(o,...r){
  return out;
 };
 
+
+// 560 по проверке: срок любого дела (продолжение 274 — 'prior274', прежнее дело 94), а не только 513, — те же деньги, что
+// у 513: пособия по безработице и социальной помощи 283 нет, быт казённый (svcHome95), если дома нет партнёра и детей.
+// Тик — тот, на котором считают месяц или прогноз (s.clock.ticks / аргумент t).
+function other560(t){const C=live560()?caseAt560(s,t):null;return C&&!C.g513?C:null;}
+if(B560.ben283)ben283=function(...a){
+ const z=B560.ben283.apply(this,a);
+ try{if(z&&(z.ub>0||z.assist>0)&&other560(t560())){z.ub=0;z.assist=0;z.claim=null;z.own=fin560(z.pension);}}catch(e){console.error(e);}
+ return z;
+};
+if(B560.svcHome95)svcHome95=function(t,...a){
+ if(B560.svcHome95.call(this,t,...a))return true;
+ try{
+  if(fin560(s?.age)<18||!other560(t))return false;
+  const P=partner560();if(P&&P.cohabit&&P.country===s.country)return false;
+  if(typeof kidsHome513==='function'&&kidsHome513().length)return false;
+  return true;
+ }catch(e){return false;}
+};
 // ======================= 4. Итоги и продолжение =======================
 if(B560.facts309)facts309=function(L,...rest){
  const out=B560.facts309.call(this,L,...rest);
@@ -503,13 +522,16 @@ if(B560.facts309)facts309=function(L,...rest){
 if(B560.careNote274)careNote274=function(p,...a){
  const t=B560.careNote274.call(this,p,...a);
  try{
-  if(on560()&&p?.custody145?.status==='serving'&&!p.custody145.life&&typeof careInterruption145==='function'&&careInterruption145(p)==='custody')
+  if(on560()&&!Z560.tf&&p?.custody145?.status==='serving'&&!p.custody145.life&&typeof careInterruption145==='function'&&careInterruption145(p)==='custody')
    return fill560(X560.cand,{M:mw560(fin560(p.custody145.ends)-t560())});
  }catch(e){}
  return t;
 };
+// 560 по проверке: первая запись новой жизни («История семьи продолжается») пишет прежнее «Сейчас в заключении, ещё …»
+// — подсказка списка «новая жизнь начнётся там» в ней звучала бы из будущего.
 if(B560.transformLife274)transformLife274=function(F,O,...r){
+ Z560.tf=(Z560.tf||0)+1;
  try{return B560.transformLife274.call(this,F,O,...r);}
- finally{try{if(F&&F!==O&&typeof F==='object')delete F.prison560;}catch(e){}}
+ finally{Z560.tf--;try{if(F&&F!==O&&typeof F==='object')delete F.prison560;}catch(e){}}
 };
 try{if(typeof cfg478==='object'&&cfg478&&Array.isArray(cfg478.key))for(const k of ['prison560','prison560s'])if(!cfg478.key.includes(k))cfg478.key.push(k);}catch(e){console.error(e);}

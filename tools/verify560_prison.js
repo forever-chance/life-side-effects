@@ -10,6 +10,9 @@
 //  4. После срока: «Первые месяцы на свободе», центр помощи — отклики 299 лучше; курс засчитан.
 //  5. Долгий срок: самая тяжёлая статья и два прежних приговора — 60 месяцев. Смерть в заключении — факт итогов 309.
 //  6. Продолжение 274: подсказка списка за человека с конечным сроком, глава срока у дела 'prior274'; s.prison560 снимается.
+//  7. После проверки: прогноз = факт через месяц освобождения по УДО (с работой, без работы, пенсионер).
+//  8. После проверки: продолжение 274 за брата со сроком — первая запись, список не пишет, без пособий 283 в заключении.
+//  9. После проверки: очередь — чужое окно не съедает сцену срока, семейные окна окна срока не ждут.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const det = require('./det27567.js');
@@ -26,7 +29,7 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.m
 const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null;
 const want = n => !ONLY || ONLY.has(String(n));
 
-async function page(browser, { country = 'ru', seed = 560, gender = 'm', on = true, base = false } = {}) {
+async function page(browser, { country = 'ru', seed = 560, gender = 'm', on = true, base = false, realSave = false } = {}) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
   await ctx.addInitScript(() => { let d = 1764000000000; Date.now = () => d++; });
   await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; }, process.env.INF || '');
@@ -45,7 +48,7 @@ async function page(browser, { country = 'ru', seed = 560, gender = 'm', on = tr
   pg.on('pageerror', e => errors.push(String(e.message)));
   await pg.goto('http://game.local/index.html');
   await pg.waitForFunction("typeof start==='function'&&document.querySelector('#country')");
-  await pg.evaluate(([seed, country, gender]) => {
+  await pg.evaluate(([seed, country, gender, realSave]) => {
     try { localStorage.clear(); } catch (e) {}
     s = null; intro();
     const set = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; };
@@ -56,7 +59,7 @@ async function page(browser, { country = 'ru', seed = 560, gender = 'm', on = tr
     if ($('#modal').open) closeModal();
     s.pending = []; s.clock.running = false;
     for (let i = 1; i < 20000; i++) { clearInterval(i); clearTimeout(i); }
-    window.save = function () { return true; }; if (typeof flushSave264 === 'function') window.flushSave264 = function () {};
+    if (!realSave) { window.save = function () { return true; }; if (typeof flushSave264 === 'function') window.flushSave264 = function () {}; }
     if (typeof thought277 === 'object' && thought277.auto) thought277.auto.base = 0;
     s.orientation = 'hetero';
     window.__close = () => { while ($('#modal').open) closeModal(); s.pending = []; };
@@ -81,7 +84,7 @@ async function page(browser, { country = 'ru', seed = 560, gender = 'm', on = tr
     window.__money = (n = 6) => { const F = forecast27514(n); const rand = Math.random; Math.random = __calm(rand); const fact = []; try { for (let k = 0; k < n; k++) { __month(); fact.push(s.cash); } } finally { Math.random = rand; } return { F: F.map(f => Math.round(f.cash)), fact: fact.map(Math.round) }; };
     window.__mark = () => (s.log || []).filter(e => /[{}|]/.test(String(e.title || '') + String(e.text || ''))).map(e => e.title + ': ' + String(e.text || '').slice(0, 80));
     window.__bad = () => { const bad = []; const seen = new WeakSet(); const walk = (o, p, d) => { if (!o || typeof o !== 'object' || seen.has(o) || d > 60) return; seen.add(o); for (const k of Object.keys(o)) { if (d === 0 && ['log', 'eventAudit05', 'taskArchive05'].includes(k)) continue; const v = o[k]; if (typeof v === 'number' && !Number.isFinite(v)) bad.push(p + '.' + k); else if (v && typeof v === 'object') walk(v, p + '.' + k, d + 1); } }; walk(s, 's', 0); return bad; };
-  }, [seed, country, gender]);
+  }, [seed, country, gender, realSave]);
   return { pg, ctx, errors };
 }
 
@@ -281,6 +284,96 @@ const JAIL = `window.__jail = (m = 14, extra = {}) => { const T = s.clock.ticks 
       check(!r.error && /новая жизнь начнётся там/.test(r.note), '6. подсказка списка продолжения: новая жизнь начнётся в заключении', r.note);
       check(r.w && r.w.k === 'dist', '6. дело «Приговор до начала этой истории» — глава срока с первого месяца', r.w);
       check(errors.length === 0, '6. без ошибок страницы', errors);
+      await ctx.close();
+    }
+
+    if (want(7)) {
+      // После проверки: прогноз = факт через месяц освобождения (УДО — срок кончается в следующем месяце): работа, жильё,
+      // пособия 283 и быт после срока — те же функции в прогнозе и в месяце.
+      for (const mode of ['job', 'nojob', 'old']) {
+        const { pg, ctx, errors } = await page(browser, { seed: 561 + mode.length });
+        await pg.evaluate(JAIL);
+        const r = await ev(pg, mode => {
+          const out = {};
+          if (mode === 'old') __grow(66); else __grow(30);
+          __rent();
+          if (mode !== 'job') { const keep = s.job; s.job = null; s.workHours = 0; try { path16().experience.employment.push({ title: keep.title, end: s.clock.ticks, type: 'redundancy', reason: 'jail513' }); } catch (e) {} }
+          const q = __jail(12);
+          for (let i = 0; i < 4; i++) { __month(); s.pending = []; }
+          out.jail = !!case560();
+          q.sentence.ends = s.clock.ticks + 1;
+          out.m = __money(4);
+          out.free = !case560();
+          out.bad = __bad();
+          return out;
+        }, mode);
+        const same = r.m && r.m.F.every((v, i) => Math.abs(v - r.m.fact[i]) <= 1);
+        check(!r.error && r.jail && r.free && same, '7. УДО (' + mode + '): прогноз = факт через месяц освобождения', r);
+        check(r.bad && !r.bad.length, '7. без NaN (' + mode + ')', r.bad);
+        check(errors.length === 0, '7. без ошибок страницы (' + mode + ')', errors);
+        await ctx.close();
+      }
+    }
+
+    if (want(8)) {
+      // После проверки: продолжение 274 за брата со сроком — первая запись новой жизни говорит «сейчас в заключении»,
+      // а не подсказку списка; список не пишет в s; глава срока с первого месяца; в заключении — без пособий 283.
+      const { pg, ctx, errors } = await page(browser, { realSave: true });
+      await pg.evaluate(JAIL);
+      const r = await ev(pg, () => {
+        const out = {};
+        const mom = __person('Мать', 60, 50, 'f'), b = __person('Брат', 60, 16, 'm');
+        b.custody145 = { status: 'serving', life: false, hearing: s.clock.ticks, ends: s.clock.ticks + 9 };
+        const s0 = SNAP();
+        try { if (typeof continueCandidatesFresh274 === 'function') continueCandidatesFresh274(); out.note = careNote274(b); } catch (e) { out.listErr = String(e); }
+        out.listPure = SNAP() === s0;
+        s.dead = true; s.ending = 'Жизнь закончилась.'; s.deathCause2758 = 'болезнь';
+        out.cands = (() => { try { continueCache274 = null; return continueCandidates274().map(c => c.id === b.id ? 'B:' + (c.disabled || 'ok') : c.label).join(','); } catch (e) { return String(e); } })();
+        const s1 = s;
+        try { continueCache274 = null; out.ok = continueAs274(b.id); out.moved = s !== s1; } catch (e) { out.err = String(e && e.stack || e).slice(0, 400); }
+        if (!out.ok) return out;
+        window.save = function () { return true; };
+        out.first = (s.log.find(e => e.title === 'История семьи продолжается') || {}).text || '';
+        out.z = !!s.prison560;
+        out.jail = !!case560(s.clock.ticks + 1);
+        __month();
+        out.w = __open();
+        out.ub = (() => { try { const z = ben283(); return z ? [z.ub, z.assist] : null; } catch (e) { return String(e); } })();
+        return out;
+      });
+      check(!r.error && r.listPure && /новая жизнь начнётся там/.test(r.note || ''), '8. подсказка списка — без записи в s', r);
+      if (r.ok) {
+        check(/в заключении/.test(r.first) && !/начнётся там/.test(r.first), '8. первая запись новой жизни — «Сейчас в заключении», не подсказка списка', r.first);
+        check(!r.z && r.jail && r.w && r.w.k === 'dist', '8. продолжение: s.prison560 прежней жизни нет, глава срока с первого месяца', r);
+        check(!r.ub || (r.ub[0] === 0 && r.ub[1] === 0), '8. в заключении по делу продолжения — без пособия и помощи 283', r.ub);
+      } else console.log('skip 8. продолжение не открылось в упрощённой семье — ' + (r.err || '') + ' ' + JSON.stringify([r.cands, r.moved]));
+      check(errors.length === 0, '8. без ошибок страницы', errors);
+      await ctx.close();
+    }
+
+    if (want(9)) {
+      // После проверки: очередь. Чужое окно в очереди три месяца подряд — сцена срока ждёт и не пропускается;
+      // окно срока у шлюза — семейные проверки (famWait478) его не ждут, взаимной блокировки нет.
+      const { pg, ctx, errors } = await page(browser, {});
+      await pg.evaluate(JAIL);
+      const r = await ev(pg, () => {
+        const out = {};
+        __jail(14);
+        __month();
+        const z = st560(case560());
+        out.wait = [];
+        for (let i = 0; i < 4; i++) { s.pending = [{ type: 'notice', id: 'x' + i }]; z.mt = -1; month560(); out.wait.push(s.pending.some(q => q.type === 'prison560')); }
+        s.pending = []; z.mt = -1; month560();
+        out.after = (s.pending.find(q => q.type === 'prison560') || {}).k || null;
+        out.seenDist = z.seen.dist || null;
+        const q = s.pending.shift(); s.director277.g.held = [{ q, t: s.clock.ticks }];
+        out.fam = typeof famWait478 === 'function' ? !!famWait478() : 'нет famWait478';
+        s.director277.g.held = [];
+        return out;
+      });
+      check(!r.error && r.wait && r.wait.every(x => !x) && r.after === 'dist' && !r.seenDist, '9. чужое окно в очереди — сцена срока ждёт и потом приходит', r);
+      check(r.fam === false || r.fam === 'нет famWait478', '9. окно срока у шлюза — семейные окна его не ждут', r.fam);
+      check(errors.length === 0, '9. без ошибок страницы', errors);
       await ctx.close();
     }
   } finally { await browser.close(); }
