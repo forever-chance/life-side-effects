@@ -72,14 +72,45 @@ if(B564.continueCandidatesFresh274)continueCandidatesFresh274=function(...a){
  try{if(on564()&&Array.isArray(out))for(const c of out)if(c&&c.disabled===LIFE564&&lifer564(c.p)){c.disabled='';c.life564=1;}}catch(e){console.error(e);}
  return out;
 };
+// 564 по проверке: в первой записи новой жизни («История семьи продолжается», transformLife274 — Z560.tf) подсказка
+// списка «новая жизнь начнётся в колонии» звучала бы из будущего — там «Сейчас в заключении, срок пожизненный».
+function tf564(){try{return typeof Z560!=='undefined'&&Z560&&Z560.tf>0;}catch(e){return false;}}
 if(B564.careNote274)careNote274=function(p,...a){
  const t=B564.careNote274.call(this,p,...a);
- try{if(on564()&&lifer564(p))return fill564(X564.cand,{R:ruleText564(p.country||s?.country,t564()-fin564(p.custody145.hearing,t564()))});}catch(e){}
+ try{
+  if(on564()&&lifer564(p)){
+   const served=t564()-fin564(p.custody145.hearing,t564());
+   return tf564()?fill564(X564.tfCare,{N:yw564(Math.max(1,served))}):fill564(X564.cand,{R:ruleText564(p.country||s?.country,served)});
+  }
+ }catch(e){}
  return t;
 };
+// 564 по проверке: жильё на воле — сразу при продолжении, а не в первом месяце: иначе первый месяц брал аренду,
+// а прогноз 27514, построенный до него, видел аренду и дальше (прогноз ≠ факт). Пара не живёт вместе с тем, кто
+// отбывает срок. Первая запись говорит, что жилья нет, а не «Вы снимаете жильё».
+function homeOut564(F){
+ const prev=s;
+ try{
+  s=F;
+  if(!on564()||!lifeCase564(t564(),F))return;
+  for(const p of F.people||[])if(p&&p.cohabit)p.cohabit=false;
+  if(!C564.house.includes(F.housing?.mode)||typeof loseAddress42!=='function')return;
+  const head=F.log?.[0];
+  const run=()=>loseAddress42(X564.home);
+  typeof calm560==='function'?calm560('life564|home0|'+t564(),run):run();
+  if(head&&Array.isArray(F.log)){const i=F.log.indexOf(head);if(i>0)F.log.splice(0,i);}
+  const first=(F.log||[]).find(e=>e&&e.title==='История семьи продолжается');
+  if(first)first.text=String(first.text||'').replace(/Вы (снимаете жильё|пока живёте у)[^.]*\.( (Ваш дом|Ваша квартира) в другом городе остаётся за вами: [^.]*\.)?/,m=>X564.homeFirst+(/(Ваш дом|Ваша квартира)/.test(m)?m.replace(/^[^.]*\./,''):''));
+  F.life564={v:564,home0:t564()};
+ }catch(e){console.error(e);}
+ finally{s=prev;}
+}
 if(B564.transformLife274)transformLife274=function(F,O,...r){
- try{return B564.transformLife274.call(this,F,O,...r);}
+ let out;
+ try{out=B564.transformLife274.call(this,F,O,...r);}
  finally{try{if(F&&F!==O&&typeof F==='object')delete F.life564;}catch(e){}}
+ try{if(F&&F!==O&&typeof F==='object')homeOut564(F);}catch(e){console.error(e);}
+ return out;
 };
 
 // Где герой: на пожизненном — без «вернётся».
@@ -123,7 +154,8 @@ function st564(q,T){
  if(!z||z.key!==q.id){
   const R=rule564(s.country),served=served564(q,T);
   const first=R.y>0?T+Math.max(1,R.y*12-served):-1;
-  z=s.life564={v:564,key:q.id,t0:T,cc:s.country,next:first,n:0,r:0,again:-1,cy:{},home:0,told:0};
+  const h0=z&&!z.key&&z.home0!=null?z.home0:null;
+  z=s.life564={v:564,key:q.id,t0:T,cc:s.country,next:first,n:0,r:0,again:-1,cy:{},home:h0!=null?h0:0,told:0};
  }
  return z;
 }
@@ -155,6 +187,8 @@ function againMonth564(z,T){
  if(T<z.again)return;
  const k=G.order[fin564(z.r)%G.order.length];
  z.r=fin564(z.r)+1;z.cy[k]=fin564(z.cy[k])+1;
+ // 564 по проверке: свидание считается в итогах, только если оно было (а не «Ждать» без гостей).
+ if(k==='visit'&&['see','parcel'].includes(P.seen.visit))z.vis=fin564(z.vis)+1;
  delete P.seen[k];if(P.q)delete P.q[k];
  if(k==='work')P.job=null;
  z.again=T+G.gap[0]+Math.floor(h564('ag|'+z.key+'|'+z.r)*(G.gap[1]-G.gap[0]+1));
@@ -209,9 +243,11 @@ if(B564.openWin560)window.openWin560=openWin560;
 if(B564.facts309)facts309=function(L,...rest){
  const out=B564.facts309.call(this,L,...rest);
  try{
-  const H=L?.H,z=H?.life564;
-  if(!H||L.child||!z||!Array.isArray(out)||!on564())return out;
-  const q=(H.justice91?.cases94||[]).find(x=>x&&x.id===z.key);
+  const H=L?.H,z0=H?.life564;
+  if(!H||L.child||!Array.isArray(out)||!on564())return out;
+  // 564 по проверке: жизнь кончилась до первого месяца срока (s.life564 ещё нет) — дело берётся само.
+  const q=(H.justice91?.cases94||[]).find(x=>x&&(z0&&z0.key?x.id===z0.key:x.sentence?.life564));
+  const z=z0&&z0.key?z0:{key:q?.id,n:0,cy:{}};
   if(!q?.sentence?.life564)return out;
   const freed=!!q.sentence.free564,end=freed?fin564(q.sentence.free564):fin564(H.clock?.ticks);
   const yrs=Math.max(1,Math.floor((fin564(q.sentence.served0)+Math.max(0,end-fin564(q.sentence.starts)))/12));
@@ -224,9 +260,9 @@ if(B564.facts309)facts309=function(L,...rest){
   else add('life564',yrs,2.4,fill564(X564.fact.died,{N:Y}));
   const denied=fin564(z.n)-(freed?1:0);
   if(denied>0)add('life564d',denied,1,fill564(X564.fact.denied,{X:denied}));
-  const vis=1+fin564(z.cy?.visit);
   const P=H.prison560;
   if(P&&P.key===z.key){
+   const vis=fin564(z.vis)+(['see','parcel'].includes(P.seen?.visit)?1:0);
    if(vis>=C564.fact.visits)add('life564v',vis,1.05,fill564(X564.fact.visits,{X:vis}));
    const J=P.job&&typeof T560==='object'?T560.jobs?.[P.job]:null;
    if(J)add('life564w',1,.9,fill564(X564.fact.work,{P:J}));

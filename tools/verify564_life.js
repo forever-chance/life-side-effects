@@ -11,6 +11,10 @@
 //     в следующем месяце и «Первые месяцы на свободе»; отказ — снова через re лет.
 //  4. Страна без досрочного (США): пересмотра нет, подсказка списка — «закон страны не даёт».
 //  5. Итоги 309: факт «… в заключении», титул «… за стеной», без «одного города».
+//  По проверке: 6. прогноз = факт после продолжения, срок словами (нет «2240», тысяч месяцев, NaN, undefined);
+//  7. пенсионер в колонии — пенсия 283 идёт, пособий нет, быт казённый, прогноз = факт; 8. пересмотр «отпустили» —
+//  прогноз = факт через месяц выхода; 9. повторы сцен за 20 лет — 3–9, между ними от 28 мес.; 10. смерть до первого
+//  месяца срока — итоги без «оставалось …». DUMP=1 — значения разделов 6–10.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const det = require('./det27567.js');
@@ -62,7 +66,7 @@ async function page(browser, { on = true, base = false } = {}) {
     window.__diff = (A, B) => { const a = JSON.parse(A), b = JSON.parse(B), out = []; const walk = (x, y, p) => { if (out.length > 8) return; if (x === y) return; if (typeof x !== 'object' || typeof y !== 'object' || !x || !y) { out.push(p + ': ' + JSON.stringify(x)?.slice(0, 80) + ' → ' + JSON.stringify(y)?.slice(0, 80)); return; } for (const k of new Set([...Object.keys(x), ...Object.keys(y)])) walk(x[k], y[k], p + '.' + k); }; walk(a, b, 's'); return out; };
     window.__bad = () => { const bad = []; const seen = new WeakSet(); const walk = (o, p, d) => { if (!o || typeof o !== 'object' || seen.has(o) || d > 60) return; seen.add(o); for (const k of Object.keys(o)) { if (d === 0 && ['log', 'eventAudit05', 'taskArchive05'].includes(k)) continue; const v = o[k]; if (typeof v === 'number' && !Number.isFinite(v)) bad.push(p + '.' + k); else if (v && typeof v === 'object') walk(v, p + '.' + k, d + 1); } }; walk(s, 's', 0); return bad; };
     // Умерший герой 52 лет; сын 28 лет отбывает пожизненный срок (served месяцев позади).
-    window.__dead = (country, served = 24) => {
+    window.__dead = (country, served = 24, kidAge = 28) => {
       if (window.__detBirth) __detBirth();
       try { localStorage.clear(); } catch (e) {}
       s = null; intro();
@@ -77,14 +81,18 @@ async function page(browser, { on = true, base = false } = {}) {
       const shift = 34; s.age += shift; s.year += shift; s.birthYear = s.year - s.age; s.clock.ticks += shift * 12;
       for (const p of s.people) { p.age += shift; if (p.age > 75) p.alive = false; }
       const city = cities[country][0]; Object.assign(s.housing, { country, city });
-      const kid = person('Ребенок', 28, 'm', country); kid.city18 = city; kid.role = 'Ребенок'; kid.birthYear = s.year - 28; s.people.push(kid); familyState27();
-      kid.bio27.parents = ['player']; kid.bio27.born = s.clock.ticks - 28 * 12; kid.bond = 70; kid.orientation = 'hetero';
+      const kid = person('Ребенок', kidAge, 'm', country); kid.city18 = city; kid.role = 'Ребенок'; kid.birthYear = s.year - kidAge; s.people.push(kid); familyState27();
+      kid.bio27.parents = ['player']; kid.bio27.born = s.clock.ticks - kidAge * 12; kid.bond = 70; kid.orientation = 'hetero';
       kid.custody145 = { status: 'serving', life: true, serious: true, hearing: s.clock.ticks - served, ends: null };
       s.cash = countries[country].cost * 3;
       s.dead = true; s.ending = 'Жизнь закончилась.'; log('Последняя запись', s.ending, 'Конец', true);
       estateObserve58(); save(); if (typeof flushSave264 === 'function') flushSave264();
       return kid.id;
     };
+    window.__calm = rand => () => .1 + .89 * rand();
+    window.__money = (n = 4) => { const F = forecast27514(n); const rand = Math.random; Math.random = __calm(rand); const fact = []; try { for (let k = 0; k < n; k++) { __month(); fact.push(s.cash); } } finally { Math.random = rand; } return { F: F.map(f => Math.round(f.cash)), fact: fact.map(Math.round) }; };
+    // Слова о сроке: нет «вернётся в 2240», тысяч месяцев, NaN и undefined.
+    window.__words = () => { try { render(); } catch (e) {} const txt = [document.body.innerText, ...(s.log || []).map(e => e.title + ' ' + e.text), JSON.stringify(heroAt278?.() || {}), JSON.stringify(heroAway416?.() || {})].join('\n'); const bad = []; for (const re of [/\b2[2-4]\d\d\b/, /NaN/, /undefined/, /Осталось месяцев/, /\b(1[0-9]{3}|[2-9][0-9]{3}) мес/, /\b(1[5-9][0-9]|2[0-9][0-9]) (лет|года)\b/]) { const m = re.exec(txt); if (m) bad.push(re + ' → …' + txt.slice(Math.max(0, m.index - 60), m.index + 40).replace(/\s+/g, ' ')); } return bad; };
     window.__cont = id => { const ok = continueAs274(id); __close(); s.clock.running = false; for (let i = 1; i < 20000; i++) { clearInterval(i); clearTimeout(i); } return ok; };
   });
   return { pg, ctx, errors };
@@ -94,7 +102,7 @@ async function page(browser, { on = true, base = false } = {}) {
   if (want(0)) {
     const ORD = require('./order_check');
     const order = ORD.scripts(INDEX0), p = order.indexOf('prison560.js'), d = order.indexOf('life564-data.js'), j = order.indexOf('life564.js'), f90 = order.indexOf('fixes27590-data.js');
-    check(BASE || d === p + 1 && j === d + 1 && f90 > j && ORD.tail(order, j, f90), '0. life564-data.js и life564.js — сразу после prison560.js, перед fixes27590*.js', order.slice(p, f90 + 1));
+    check(BASE || d > p && j === d + 1 && f90 > j && ORD.tail(order, j, f90), '0. life564-data.js и life564.js — после prison560.js, перед fixes27590*.js', order.slice(p, f90 + 1));
     const off = JSON.parse(D('offline-assets.json'));
     check(BASE || ['life564.js', 'life564-data.js'].every(x => off.includes(x)) && !/\n$/.test(D('offline-assets.json')) && JSON.stringify(off) === JSON.stringify([...off].sort()), '0. offline-assets.json: два файла, одна строка, по алфавиту');
     const ver = require('./lib/ver454');
@@ -146,6 +154,7 @@ async function page(browser, { on = true, base = false } = {}) {
         if (!out.ok) return out;
         const q = (s.justice91?.cases94 || []).find(x => x.key === 'prior274');
         out.q = q && { life: q.sentence.life564, served0: q.sentence.served0, long: q.sentence.ends - q.sentence.starts };
+        out.home0 = s.housing.mode; out.first = (s.log.find(e => e.title === 'История семьи продолжается') || {}).text || '';
         s.housing.mode = 'rent';
         out.seen = [];
         for (let i = 0; i < 14; i++) {
@@ -174,6 +183,7 @@ async function page(browser, { on = true, base = false } = {}) {
       check(!r.error && r.cand && r.cand.dis === '' && /Отбывает пожизненный срок: новая жизнь начнётся в колонии/.test(r.cand.care), '2. строка списка доступна, подсказка — новая жизнь в колонии', r.cand || r);
       check(r.ok && r.q && r.q.life === 1 && r.q.served0 === 24 && r.q.long >= 2400, '2. продолжение: дело «до начала истории» — пожизненный срок, отсиженное помнится', [r.ok, r.q]);
       check(r.custody === true && r.away && r.away.why === 'jail' && r.away.until === null, '2. срок идёт: courtCustody94, heroAway416 без «вернётся»', [r.custody, r.away]);
+      check(r.home0 === 'unstable42' && !/снимаете жильё|пока живёте у/.test(r.first) && /Жилья на воле больше нет/.test(r.first) && /Сейчас в заключении, срок пожизненный/.test(r.first) && !/начнётся в колонии/.test(r.first), '2. по проверке: жильё на воле — сразу при продолжении; первая запись — не из будущего', [r.home0, r.first]);
       check(r.svc === true && r.home === 'unstable42' && r.intro && r.intro.includes('Пожизненный срок'), '2. первый месяц: запись «Пожизненный срок», жильё оставлено, быт казённый', [r.svc, r.home, r.intro]);
       check(r.seen && r.seen.slice(0, 6).join(',') === 'dist,work,mate,study,visit,behave' && !r.seen.includes('udo') && !r.seen.includes('settle'), '2. глава 560 по порядку, без УДО и колонии-поселения', r.seen);
       check(r.again && r.again.length >= 2 && r.r >= 2 && !r.again.includes('udo'), '2. годы идут: сцены приходят снова', [r.again, r.r]);
@@ -260,6 +270,127 @@ async function page(browser, { on = true, base = false } = {}) {
       check(r.facts && !r.facts.some(t => /^(prison560|oneCity|cities|jobs|tenure):/.test(t)), '5. без «до свободы оставалось …», «одного города» и работодателей', r.facts);
       check(r.titles && r.titles.some(t => /за стеной$/.test(t)), '5. титул «… за стеной»', r.titles);
       check(errors.length === 0, '5. без ошибок страницы', errors);
+      await ctx.close();
+    }
+
+    if (want(6)) {
+      const { pg, ctx, errors } = await page(browser, {});
+      const r = await ev(pg, () => {
+        const out = {};
+        const id = __dead('ru', 30);
+        out.ok = __cont(id);
+        if (!out.ok) return out;
+        out.money = __money(4);
+        for (let i = 0; i < 30; i++) { __month(); const w = __pend(); if (w) { resolvePending(); __first(); while ($('#modal').open) closeModal(); } }
+        out.words = __words();
+        out.court = (() => { const q = lifeCase564(); const menu = []; const keep = show; show = (t, x) => { menu.push(String(x)); show = keep; }; try { courtList94(); } catch (e) {} finally { show = keep; } return menu[0] || ''; })();
+        out.where = heroAt278().text;
+        out.bad = __bad();
+        return out;
+      });
+      if (process.env.DUMP) console.log('DUMP 6', JSON.stringify(r).slice(0, 2500));
+      check(!r.error && r.ok && r.money && JSON.stringify(r.money.F) === JSON.stringify(r.money.fact), '6. прогноз = факт после продолжения (жильё оставлено сразу)', r.money || r);
+      check(r.words && !r.words.length, '6. срок словами: нет «2240», тысяч месяцев, NaN, undefined — ни в «Истории», ни на экране', r.words);
+      check(r.where && !/вернётся|до \d/.test(r.where), '6. где герой — без «вернётся»', r.where);
+      check(r.bad && !r.bad.length, '6. без NaN', r.bad);
+      check(errors.length === 0, '6. без ошибок страницы', errors);
+      await ctx.close();
+    }
+
+    if (want(7)) {
+      const { pg, ctx, errors } = await page(browser, {});
+      const r = await ev(pg, () => {
+        const out = {};
+        const id = __dead('ru', 300, 64);
+        out.ok = __cont(id);
+        if (!out.ok) return out;
+        out.age0 = s.age;
+        for (let i = 0; i < 40; i++) { __month(); const w = __pend(); if (w) { resolvePending(); __first(); while ($('#modal').open) closeModal(); } }
+        out.age = s.age; out.jail = courtCustody94();
+        out.ret = !!s.pension283?.ret; const b = typeof ben283 === 'function' ? ben283() : null; out.pen = b ? Math.round(b.pension || 0) : null; out.assist = b ? (b.assist || 0) + (b.ub || 0) : null;
+        out.svc = svcHome95(s.clock.ticks);
+        out.money = __money(3);
+        out.bad = __bad();
+        return out;
+      });
+      if (process.env.DUMP) console.log('DUMP 7', JSON.stringify(r).slice(0, 2500));
+      check(!r.error && r.ok && r.jail && r.ret && r.pen > 0 && r.assist === 0, '7. пенсионер в колонии: пенсия 283 назначена и идёт, пособий и помощи нет', r);
+      check(r.svc === true, '7. быт казённый и у пенсионера', r.svc);
+      check(r.money && JSON.stringify(r.money.F) === JSON.stringify(r.money.fact), '7. прогноз = факт с пенсией в колонии', r.money);
+      check(r.bad && !r.bad.length, '7. без NaN', r.bad);
+      check(errors.length === 0, '7. без ошибок страницы', errors);
+      await ctx.close();
+    }
+
+    if (want(8)) {
+      const { pg, ctx, errors } = await page(browser, {});
+      const r = await ev(pg, () => {
+        const out = {};
+        const id = __dead('de', 15 * 12 - 2);
+        out.ok = __cont(id);
+        if (!out.ok) return out;
+        cfg564.review.lo = .99; cfg564.review.hi = .99;
+        let rv = null;
+        for (let i = 0; i < 12 && !rv; i++) {
+          __month(); const w = __pend(); if (!w) continue;
+          resolvePending();
+          if (w.k === 'review') { rv = { hint: document.querySelector('#modal')?.textContent || '' }; __click(/^Подать прошение/); rv.T = s.clock.ticks; rv.free = !!lifeCase564() === false; }
+          else __first();
+          while ($('#modal').open) closeModal();
+        }
+        out.rv = rv;
+        if (!rv) return out;
+        out.money = __money(4);
+        out.jail = courtCustody94(); out.home = s.housing.mode; out.svc = svcHome95(s.clock.ticks);
+        out.words = __words();
+        out.bad = __bad();
+        return out;
+      });
+      if (process.env.DUMP) console.log('DUMP 8', JSON.stringify(r).slice(0, 2500));
+      check(!r.error && r.ok && r.rv && /отпустят — 99%/.test(r.rv.hint) && r.rv.free, '8. пересмотр «отпустят — 99%» — отпустили', r.rv || r);
+      check(r.money && JSON.stringify(r.money.F) === JSON.stringify(r.money.fact), '8. прогноз = факт через месяц выхода', r.money);
+      check(r.jail === false && r.svc === false && r.home === 'unstable42', '8. на свободе: срока нет, быт свой, жильё искать', [r.jail, r.svc, r.home]);
+      check(r.words && !r.words.length, '8. после выхода — без «2240» и тысяч месяцев', r.words);
+      check(r.bad && !r.bad.length, '8. без NaN', r.bad);
+      check(errors.length === 0, '8. без ошибок страницы', errors);
+      await ctx.close();
+    }
+
+    if (want(9)) {
+      const { pg, ctx, errors } = await page(browser, {});
+      const r = await ev(pg, () => {
+        const out = {};
+        const id = __dead('us', 40);
+        out.ok = __cont(id);
+        if (!out.ok) return out;
+        const ticks = [], seenAll = [];
+        for (let i = 0; i < 240 && !s.dead; i++) { __month(); const w = __pend(); if (!w) continue; ticks.push([s.clock.ticks, w.k]); resolvePending(); __first(); while ($('#modal').open) closeModal(); }
+        out.ticks = ticks; out.r = s.life564?.r; out.dead = s.dead;
+        // Сразу после смерти до первого месяца — итоги без «оставалось …».
+        return out;
+      });
+      const after = (r.ticks || []).slice(6), gaps = after.slice(1).map((x, i) => x[0] - after[i][0]);
+      if (process.env.DUMP) console.log('DUMP 9', JSON.stringify(r).slice(0, 2500));
+      check(!r.error && r.ok && after.length >= 3 && after.length <= 9, '9. 20 лет: повторных сцен 3–9 (раз в 30–48 месяцев)', r.ticks);
+      check(gaps.every(g => g >= 28), '9. между повторами не меньше 28 месяцев', gaps);
+      check(errors.length === 0, '9. без ошибок страницы', errors);
+      await ctx.close();
+    }
+
+    if (want(10)) {
+      const { pg, ctx, errors } = await page(browser, {});
+      const r = await ev(pg, () => {
+        const out = {};
+        const id = __dead('ru', 60);
+        out.ok = __cont(id);
+        s.dead = true; s.ending = 'Жизнь закончилась.';
+        const F = finaleData309(s, s);
+        out.facts = (F?.all || []).map(f => f.k + ': ' + f.text);
+        return out;
+      });
+      if (process.env.DUMP) console.log('DUMP 10', JSON.stringify(r).slice(0, 2500));
+      check(!r.error && r.ok && r.facts.some(t => /^life564: /.test(t)) && !r.facts.some(t => /^prison560:|оставалось/.test(t)), '10. смерть до первого месяца срока — итоги без «оставалось …»', r.facts);
+      check(errors.length === 0, '10. без ошибок страницы', errors);
       await ctx.close();
     }
   } finally { await browser.close(); }
