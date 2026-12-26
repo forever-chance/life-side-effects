@@ -1,7 +1,7 @@
 547 «Страны и языки» (раздел «страны и языки» «Полного остатка» docs/BACKLOG.md)
 
 Файлы: lang547-data.js (числа lang547Cfg и слова lang547T — в LIVE_DATA и MARKUP_FILES text_audit), lang547.js — оба после
-файлов сборок (за people543.js), перед fixes27590*.js. Кэш 317.418, build414 '547', строка «Что нового» 453,
+файлов сборок (за money546.js — после слияния с 544 и 546), перед fixes27590*.js. Кэш 317.418, build414 '547', строка «Что нового» 453,
 director277-data.js ?v=317.418 (по номеру кэша, сам файл не правился), LATE.lang547 в order_check.js.
 Тест: tools/verify547_lang.js (с индексом и INF=off; BASE=1 падает). Под navigator.webdriver — только с
 window.__lang547On (без флага s побайтово как без файлов — тест, 12 мес.).
