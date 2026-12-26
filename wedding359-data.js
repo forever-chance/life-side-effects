@@ -36,7 +36,11 @@ const wed359Country={
  ar:{lead:12,fmt:'party',marry:.5,fun:.9,c:'C'}, /* 374 */
  ae:{lead:8,fmt:'party',marry:.95,fun:.8,c:'C'}, /* 384 */
  ph:{lead:8,fmt:'party',marry:.9,fun:1.2,c:'C'} /* 397 */,
- pe:{lead:12,fmt:'party',marry:.45,fun:.9,c:'C'} /* 570 */
+ pe:{lead:12,fmt:'party',marry:.45,fun:.9,c:'C'}, /* 570 */
+ ng:{lead:8,fmt:'party',marry:.6,fun:1.4,c:'C'}, /* 569: C */
+ jm:{lead:12,fmt:'party',marry:.35,fun:1.5,c:'C'}, /* 572: C: женятся поздно, похороны и «девятая ночь» — большие */
+ mn:{lead:6,fmt:'party',marry:.8,fun:1,c:'C'} /* 573: C */,
+ nz:{lead:13,fmt:'dinner',marry:.65,fun:1.1,c:'C'} /* 571: копия au, C */
 };
 const wed359Def={lead:9,fmt:'dinner',marry:.7,fun:1,c:'C'};
 

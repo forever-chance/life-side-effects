@@ -51,7 +51,11 @@ const import2737={
  ar:{mode:'ban',duty:.35,duty2:.35,union:'',c:'С'}, /* 374 */
  ae:{mode:'free',duty:.05,duty2:.05,union:'',c:'С'}, /* 384 */
  ph:{mode:'ban',duty:.4,duty2:.4,union:'',c:'С'} /* 397 */,
- pe:{mode:'max',years:5,duty:.25,duty2:.25,union:'',c:'С'} /* 570 */
+ pe:{mode:'max',years:5,duty:.25,duty2:.25,union:'',c:'С'}, /* 570 */
+ ng:{mode:'free',duty:.7,duty2:.7,union:'',c:'С'}, /* 569: C: пошлина и сборы ≈ 70%, ввоз по суше запрещён с 2020 */
+ jm:{mode:'max',years:5,duty:.8,duty2:.8,union:'',c:'С'}, /* 572: C: машины старше 5 лет ввозить нельзя (у грузовых — старше); пошлина и сборы ≈ 60–100% */
+ mn:{mode:'free',duty:.3,duty2:0,union:'',c:'С'} /* 573: C */,
+ nz:{mode:'free',duty:.15,duty2:.15,union:'',relief:1,c:'C',src:'пошлины нет, GST 15% и проверка соответствия; переселенцу без GST, если машиной владели больше года'} /* 571: C */
 };
 // Сколько стоит перевозка и оформление без пошлины, как раньше: доля расходов страны за год (в стране назначения).
 const bring2737Cfg={carSame:.008,carAbroad:.07,bikeSame:.001,bikeAbroad:.006,reliefMonths:6};
