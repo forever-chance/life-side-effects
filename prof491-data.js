@@ -31,8 +31,8 @@ const prof491Profs=[
 // Где у профессии вообще есть вакансии (остальным странам — ни вакансий, ни людей мира с этой работой): нефтяные
 // промыслы и шахты — как у оператора нефтедобычи и шахтёра (441). По памяти, уверенность С.
 const prof491Where={
- petroleumeng:['ru','us','br','uk','ca','cn','mx','no','kz','ae','id','eg','in','ar','au'],
- miningeng:['rs','ru','us','br','cn','mx','au','tr','za','in','id','pl','kz','ar','ph','ca','ke']
+ petroleumeng:['ru','us','br','uk','ca','cn','mx','no','kz','ae','id','eg','in','ar','au','pe'], /* 570 по проверке */
+ miningeng:['rs','ru','us','br','cn','mx','au','tr','za','in','id','pl','kz','ar','ph','ca','ke','pe'] /* 570 по проверке */
 };
 
 // Названия ступеней 2–4 (ladder27524).

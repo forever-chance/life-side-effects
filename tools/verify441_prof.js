@@ -146,7 +146,7 @@ async function page(browser, { country = 'de', seed = 441, gender = 'f', index =
       check(BASE || JSON.stringify(licN.sort()) === JSON.stringify(['hvac', 'plumber', 'tractor']) && licN.every(id => p295.license.profs[id] && /^[а-яё]/i.test(p295.license.profs[id].how)), '0. rules.json: экзамен на допуск у сантехника, монтажника и тракториста (названия по-русски)', licN);
       const courseN = NEW.filter(id => Object.values(P290.paths[id] || {}).some(r => /^course/.test(r.entry || '')));
       check(BASE || courseN.every(id => p295.course.profs[id]), '0. rules.json: курс у каждой профессии, куда идут через курс', courseN.filter(id => !p295.course.profs[id]));
-      const ccs = require('./lib/countries').ALL.slice();
+      const ccs = require('./lib/countries').KNOWN.slice(); /* 570 по проверке: страны реестра — и заводящиеся (pe) */
       check(BASE || NEW.every(id => ccs.every(cc => P290.paths[id] && P290.paths[id][cc] && /^[ВСН]$/.test(P290.paths[id][cc].conf || ''))), '0. пути 290: у новых — все готовые страны с уверенностью', NEW.filter(id => !ccs.every(cc => P290.paths[id] && P290.paths[id][cc])));
       check(BASE || Object.values(data.W).every(l => l.every(cc => ccs.includes(cc))), '0. prof441Where — только страны реестра');
     }

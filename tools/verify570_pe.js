@@ -21,7 +21,7 @@ const ORD = require('./order_check');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg' };
 const BASE = process.env.BASE === '1', REF = process.env.REF || '9348d22d' /* 570: слияние 567 — сборка перед 570, данных pe нет */, INF = process.env.INF || '';
 const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null, on = n => !ONLY || ONLY.has(String(n));
-const MONTHS = +(process.env.MONTHS || 60);
+const MONTHS = +(process.env.MONTHS || 60), FC = +(process.env.FC || 12) /* 570 по проверке: прогноз = факт на год (FC=6 — полгода, как было) */;
 const git = f => { try { return cp.execSync('git show ' + REF + ':' + f, { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 28 }).toString(); } catch (e) { return null; } };
 const local = f => fs.existsSync(path.join(ROOT, f)) ? fs.readFileSync(path.join(ROOT, f), 'utf8') : null;
 const rd = f => BASE ? git(f) : local(f);
@@ -240,19 +240,22 @@ const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCa
         const src = local('tools/verify27514_budget.js') || '', i0 = src.indexOf('window.__family = (o = {}) => {'), i1 = src.indexOf('\n  };', i0);
         const FAMILY = src.slice(i0, i1) + '\n};';
         const { pg, ctx, errors } = await page({ seed: 5705, age: '18', gender: 'f' });
-        const r = await pg.evaluate(FAMILY => {
+        const r = await pg.evaluate(([FAMILY, FC]) => {
           (0, eval)(FAMILY);
           if (typeof thought277 !== 'undefined' && thought277.auto) thought277.auto.base = 0;
           window.__seed = 5705;
           const R = __family({});
-          const F = forecast27514(6), fact = [];
+          /* 570 по проверке: за год партнёр может сам решить переехать (autonomy55, окно 275.60 «… хочет переехать») — такого
+             решения прогноз 27514 не знает (общий хвост, не Перу); проверка — о деньгах, поэтому новые решения партнёра на год отложены. */
+          { const P = typeof currentPartner === 'function' ? currentPartner() : null; if (P && typeof adultState55 === 'function') adultState55(P); if (P && P.agency55) P.agency55.nextReview = s.clock.ticks + FC + 1; }
+          const F = forecast27514(FC), fact = [];
           const rand = Math.random; Math.random = () => .1 + .89 * rand();
-          try { for (let k = 0; k < 6; k++) { __month(); fact.push(s.cash); } } finally { Math.random = rand; }
+          try { for (let k = 0; k < FC; k++) { __month(); fact.push(s.cash); } } finally { Math.random = rand; }
           return { R, F: F.map(f => ({ cash: f.cash, notes: f.notes })), fact, bad: __bad(), city: residenceCity() };
-        }, FAMILY).catch(e => ({ error: String(e.message) }));
+        }, [FAMILY, FC]).catch(e => ({ error: String(e.message) }));
         const diffs = r.F ? r.F.map((f, i) => Math.round(f.cash - r.fact[i])) : [];
         const errSteps = r.R ? Object.entries(r.R).filter(([k, v]) => /^ERR/.test(String(v))) : [];
-        check(!r.error && diffs.length === 6 && diffs.every(d => Math.abs(d) <= 2) && !r.bad.length, '3. pe (' + r.city + '): прогноз на полгода = факт (разница ' + diffs.join(', ') + ')', r.error || [r.R, r.F, r.fact]);
+        check(!r.error && diffs.length === FC && diffs.every(d => Math.abs(d) <= 2) && !r.bad.length, '3. pe (' + r.city + '): прогноз на ' + FC + ' мес. = факт (разница ' + diffs.join(', ') + ')', r.error || [r.R, r.F, r.fact]);
         check(!r.error && !errSteps.length, '3. семья в Лиме собирается без ошибок (работа, жильё, партнёр, дети, кредит, ипотека, учёба, машина)', errSteps);
         check(!errors.length, '3. ошибок страницы нет', errors.slice(0, 3));
         note('семья в Лиме: ' + JSON.stringify(r.R) + ' · ' + (r.F || []).map(f => Math.round(f.cash) + (f.notes.length ? ' [' + f.notes.join('; ') + ']' : '')).join(' | '));

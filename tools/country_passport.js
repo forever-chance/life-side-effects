@@ -67,6 +67,7 @@ const EXPECT = {
   'prof290Data.uniLevels': 'специальности заведения сверх названий программ (match.json byUni): магистратура библиотекаря и архивиста — us uk ca au; 372: бакалавриат фармации и физиотерапии — ke (по плану страны, если «Где учиться» иначе пуст)',
   'extraNames': 'добавка к именам первых 14 стран; у поздних и новых имена — names271 (пулы и частоты)',
   'extraSurnames': 'добавка к фамилиям первых 14 стран; у поздних и новых — names271',
+  'houseCrop553': '570 по проверке: ключ — имя картинки дома (mx_01); дома новых стран — картинки других стран (houseCatalog41), их обрезка уже есть',
 };
 // Таблицы, которые игра больше не читает для страны (их место заняла другая) — не дыры. Ключ: путь таблицы или «файл имя».
 const SUPERSEDED = {
@@ -108,6 +109,7 @@ const NEWC = {
   'additionalResidenceCities': ['skip', 'города новой страны — сразу в cities[cc]'],
   'family231.js months': ['skip', 'срок гражданства новой страны — сразу в citizenshipRules231'],
   'rights31.js studyCaps': ['skip', 'право студента работать — сразу в countryRights31'],
+  'houseCrop553': ['skip', '570 по проверке: ключ — имя картинки дома; у новой страны картинки домов — чужие (houseCatalog41 по образцу), обрезка — у них'],
 };
 const ORIG25 = new Set(FIRST.concat(LATE)); // 365: 25 исходных стран (до 357); остальные коды — «новые»
 const isNew = cc => !ORIG25.has(cc);
@@ -196,7 +198,10 @@ function findTables(G){
       return;
     }
     const cck = keys.filter(k => ALLSET.has(k));
-    if(cck.length >= 10 || (cck.length >= 4 && cck.length * 2 >= keys.length)){
+    // 570 по проверке: коды стран реестра вне счёта (новые и заводящиеся: ke ar ae ph pe…) не считаются «чужими» ключами —
+    // иначе строка новой страны в маленькой таблице (residAbroad321.to, допуск акушерки 295) прятала её из паспорта прежних.
+    const own = keys.filter(k => ALLSET.has(k) || !KNOWN.includes(k));
+    if(cck.length >= 10 || (cck.length >= 4 && cck.length * 2 >= own.length)){
       tables.push({ path: p, root, obj: v, kind: 'cc', keys });
       return;
     }

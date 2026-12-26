@@ -171,7 +171,7 @@ const tourPoints2759={
 // себе (острова, полуострова с закрытой границей, другие материки).
 const roadZones2759={
  europe:['nl','rs','ru','fr','es','de','uk','it','tr','no','pl','ma','gr','pt','be','me','al','hr','at','dk','ge','tn','kz'], /* 360: kz — по суше через Россию */
- namerica:['us','ca','mx'], samerica:['br','ar','uy','cl'], safrica:['za','zw','mz'], seasia:['th','my','sg']
+ namerica:['us','ca','mx'], samerica:['br','ar','uy','cl','pe' /* 570 по проверке: Перу — по суше */], safrica:['za','zw','mz'], seasia:['th','my','sg']
 };
 // Места за границей: доступ (как у tourPoints2759). По умолчанию — обычная дорога внутри своей зоны.
 const tourAbroad2759={
