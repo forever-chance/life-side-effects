@@ -168,9 +168,9 @@ function letterMonth551(z,T){
 function dembelMonth551(z,T){
  const dr=dr551(),D=dr?.done;
  if(!D||D.how!=='served'||z.end&&z.end!=='q')return false;
- if(T-fin551(D.t)>C551.dembel.recent){z.end='late';return false;}
  if(z.end==='q'&&queued551())return false; // окно уже ждёт; пропало из очереди — ставим снова
- if(!hobbyBack551(z,T))return false;
+ hobbyBack551(z,T); // 551 (проверка): увлечения — после службы всегда, и когда окна уже не будет
+ if(T-fin551(D.t)>C551.dembel.recent){z.end='late';return false;} // 551 (проверка): окно в очереди или у шлюза не снимается
  if((s.pending||[]).length||queued551())return false;
  z.end='q';s.pending.push({type:'army551',k:'dembel',t:T,sv:z.sv});
  return true;
@@ -200,7 +200,7 @@ function month551(){
  if(S){z=st551(S);z.mt=T;if(sceneMonth551(z,T))return;letterMonth551(z,T);return;}
  if(!z||z.v!==551)return;
  z.mt=T;
- dembelMonth551(z,T);
+ dembelMonth551(z,T);try{mateSketch551(z,T);}catch(e){console.error(e);} /* 551 (проверка) */
 }
 if(B551.autonomousMonth)autonomousMonth=function(...a){
  const out=B551.autonomousMonth.apply(this,a);
@@ -315,7 +315,7 @@ window.openWin551=openWin551;
 function contractWhy551(){
  const P=typeof profession16==='function'?profession16('soldier'):null;
  if(!P)return X551.dembel.contractNo;
- if(s.job)return X551.dembel.contractNo;
+ if(s.job)return X551.dembel.contractJob||X551.dembel.contractNo; /* 551 (проверка): работа ждёт после службы */
  try{if(typeof hireWhy488==='function'){let w=hireWhy488('soldier',s.country);if(Array.isArray(w))w=w[0];if(w)return String(w);}}catch(e){}
  return '';
 }
@@ -424,3 +424,67 @@ if(B551.transformLife274)transformLife274=function(F,O,...r){
 };
 // Ключ записей 551 — весь заголовок (cfg478.key).
 try{if(typeof cfg478==='object'&&cfg478&&Array.isArray(cfg478.key))for(const k of ['army551','army551s'])if(!cfg478.key.includes(k))cfg478.key.push(k);}catch(e){console.error(e);}
+
+// ======================= 551 (проверка): служба — не перерыв и не время для откликов =======================
+for(const k of ['yesWhy382','gapMonths299','inboundOffer','kidHurt361','elderCareMonth58','quiet2739'])B551[k]=typeof window[k]==='function'?window[k]:null;
+// Служба на тике t (полная, по призыву) — при включённой сборке.
+function svcAt551(t){return live551()&&!!svc551(t)}
+// 382: на службе собеседование, предложение и выход на работу — «нет» («вы на службе»).
+if(B551.yesWhy382)yesWhy382=function(K,it,...r){
+ try{if(K&&K.ctx==='job'&&svcAt551(t551())){try{if(typeof char382T==='object'&&char382T.why)char382T.why['x.svc551']=X551.why382}catch(e){}return 'x.svc551'}}catch(e){console.error(e)}
+ return B551.yesWhy382.call(this,K,it,...r);
+};
+// 299/337: служба — не перерыв в работе. На службе перерыва нет, после — он считается от конца службы.
+if(B551.gapMonths299)gapMonths299=function(...a){
+ const g=B551.gapMonths299.apply(this,a);
+ try{
+  if(!live551()||!g)return g;
+  const T=t551();
+  if(svc551(T))return 0;
+  const D=dr551()?.done;
+  if(D&&D.how==='served'&&Number.isFinite(D.t)&&D.t<=T)return Math.max(0,Math.min(g,T-D.t));
+ }catch(e){console.error(e)}
+ return g;
+};
+// Предложения работы, которые приходят сами (297, 402), на службе не приходят.
+if(B551.inboundOffer)inboundOffer=function(...a){if(svcAt551(t551()))return;return B551.inboundOffer.apply(this,a)};
+// 361: день рождения своего ребёнка в месяц службы без ответа — не обида, а «поздравили издалека».
+if(B551.kidHurt361)kidHurt361=function(e,kind,...r){
+ try{if(kind==='miss'&&e&&e.p&&svcAt551(t551()-1)){try{const z=st361(),D=z?.kd?.[e.key];if(D)D.how='q551'}catch(er){}quietInv551(e.p);return false}}catch(er){console.error(er)}
+ return B551.kidHurt361.call(this,e,kind,...r);
+};
+// Просьба о помощи в быту на службе — запись без пункта «Ожидают ответа» и без кнопки «помогать самому».
+if(B551.elderCareMonth58)elderCareMonth58=function(p,...rest){
+ if(!svcAt551(t551()))return B551.elderCareMonth58.call(this,p,...rest);
+ const prev=log,ids=[];
+ log=function(title,text,tag,major,ref,...more){
+  try{
+   if(ref?.kind==='elder58'){
+    const q=generations58().requests.find(r=>r.id===ref.id);
+    if(q&&!q.teen270){
+     ids.push(q.id);
+     let R='';try{R=typeof kinLabel2757==='function'?kinLabel2757(p):''}catch(e){}
+     R=R?R.charAt(0).toUpperCase()+R.slice(1):(p?.name||'');
+     return prev.call(this,title,fill551(X551.elder.text,{R}),tag,major);
+    }
+   }
+  }catch(e){console.error(e)}
+  return prev.call(this,title,text,tag,major,ref,...more);
+ };
+ try{return B551.elderCareMonth58.call(this,p,...rest)}
+ finally{log=prev;if(ids.length){try{const z=generations58();z.requests=z.requests.filter(q=>!ids.includes(q.id))}catch(e){}}}
+};
+// 273.9: «Вечер с увлечением» на службе не пишется — увлечения на паузе.
+if(B551.quiet2739)quiet2739=function(kind,...a){if(kind==='hobby'&&svcAt551(t551()))return null;return B551.quiet2739.call(this,kind,...a)};
+// Письмо сослуживца — одна зарисовка через полгода–полтора после службы (T551.sketchMate).
+function mateSketch551(z,T){
+ const D=dr551()?.done;
+ if(z.mateS||!D||D.how!=='served'||!Number.isFinite(D.t))return;
+ const m=T-D.t;if(m<6)return;
+ if(m>24){z.mateS=-1;return;}
+ const M=mates551(z);if(!M.length){z.mateS=-1;return;}
+ if(h551('ms|'+T)>=.25)return;
+ try{if(typeof sketchOpen277==='function'&&!sketchOpen277())return;}catch(e){}
+ const p=pick551(M,'msw|'+z.sv),o={N:p,g:p.gender},X=X551.sketchMate;
+ if(rec551(fill551(X.title,o),fill551(pick551(X.text,'mst|'+T),o),'army551s')){z.mateS=T;rel551(p,{affection:1});touch551(p);}
+}

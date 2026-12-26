@@ -8,6 +8,9 @@
 //  3. На службе: приглашение на день рождения — не окном, а «Поздравили издалека»; встречи 49 — нет; прощание — как было.
 //  4. (учёт 451 зовётся прямо — окна событий 451 в тест не нужны) Увлечения на службе не гаснут, «Увлечение угасло» не приходит; после — «За службу отвыкли» / «Снова потянуло».
 //  5. Страна без призыва — ничего; продолжение 274 снимает s.army551.
+//  6. (проверка) На службе: 382 не откликается и не выходит на работу, перерыва 299 нет (после — от конца службы), 297 не приходит,
+//     день рождения своего ребёнка без ответа — без обиды, просьба о помощи в быту — без пункта, «Вечер с увлечением» — нет,
+//     окно «Сослуживцы» не пишет в s.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const det = require('./det27567.js');
@@ -246,6 +249,58 @@ const SVC = `window.__svc = (m = 12, cc = s.country) => { const st = s.news333; 
       check(!r.error && r.none, '5. без службы (страна без призыва) — ничего', r);
       check(r.kept === false, '5. продолжение 274 снимает s.army551', r);
       check(errors.length === 0, '5. без ошибок страницы', errors);
+      await ctx.close();
+    }
+
+    if (want(6)) {
+      const { pg, ctx, errors } = await page(browser, {});
+      await pg.evaluate(SVC);
+      const r = await ev(pg, () => {
+        const out = {};
+        __svc(12); __month(); __month();
+        out.svc = !!svc551();
+        // 382: собеседование на службе — «да» нельзя
+        try { out.why382 = yesWhy382({ ctx: 'job', key: 'interview' }, { q: { vacancy: {} } }); } catch (e) { out.why382 = 'ERR ' + e.message; }
+        // 299: на службе перерыва нет
+        try { out.gapOn = gapMonths299(); } catch (e) { out.gapOn = 'ERR ' + e.message; }
+        // 297: не приходит
+        const x = path16(); x.lastInbound = -999; const n0 = (x.jobApplications || []).length;
+        const rnd = Math.random; Math.random = () => 0; try { inboundOffer(); } catch (e) {} Math.random = rnd;
+        out.inbound = (x.jobApplications || []).length - n0;
+        // 361: ребёнок, день рождения без ответа на службе
+        const P = __person('Знакомый', 70, 24, 'f'); const k = __kid(6, 'f', P); const st0 = k.inner.strain;
+        try { out.hurt = kidHurt361({ p: k, k: 6, key: 'k|' + k.id + '|' + s.year }, 'miss'); } catch (e) { out.hurt = 'ERR ' + e.message; }
+        out.strain = [st0, k.inner.strain];
+        // 58: просьба о помощи в быту
+        const mom = __person('Мать', 70, 84, 'f'); if (mom.bio27) mom.bio27.health = 20;
+        const L0 = s.log.length;
+        try { updateAging58(mom); mom.aging58.lastRequest = -999; elderCareMonth58(mom); } catch (e) { out.elderErr = e.message; }
+        out.elderNeed = mom.aging58?.need;
+        out.elderReq = generations58().requests.filter(q => q.person === mom.id).length;
+        out.elderItems = decisionItems24().filter(i => i.ref?.kind === 'elder58').length;
+        out.elderRec = s.log.slice(0, s.log.length - L0).map(e => e.title + ': ' + e.text);
+        // 273.9: вечер с увлечением
+        try { out.hobby = quiet2739('hobby', 'Увлечение на свободный вечер', ''); } catch (e) { out.hobby = 'ERR ' + e.message; }
+        // окно «Сослуживцы» не пишет в s
+        const z = s.army551; z.seen.oath = 'skip'; z.seen.unit = 'skip'; z.last = -99; z.t0 = s.clock.ticks - 4; s.pending = []; z.mt = -1;
+        const q = __army(); out.q = q && q.k;
+        const A = SNAP(); if (q) { resolvePending(); } const B = SNAP(); out.dif = __diff(A, B).filter(d => !/\.pending|ui05|choice|notices59|eventAudit/.test(d));
+        while ($('#modal').open) closeModal();
+        // после службы перерыв — от конца службы
+        s.pending = []; s.army551.seen = { oath: 1, unit: 1, mates: 1, duty: 1, leave: 1, rank: 1 }; s.army551.t0 = s.news333.dr.serve.t0;
+        for (let i = 0; i < 13; i++) __month();
+        out.done = s.news333.dr?.done; out.gapAfter = gapMonths299(); out.svcAfter = !!svc551();
+        return out;
+      });
+      check(!r.error && r.svc && r.why382 === 'x.svc551', '6. 382 на службе не откликается и не выходит на работу', r);
+      check(r.gapOn === 0, '6. на службе перерыва в работе нет (299)', r.gapOn);
+      check(r.inbound === 0, '6. предложения работы 297 на службе не приходят', r.inbound);
+      check(r.hurt === false && r.strain && r.strain[0] === r.strain[1], '6. день рождения своего ребёнка без ответа на службе — без обиды', r);
+      check(r.elderReq === 0 && r.elderItems === 0 && (r.elderNeed > 0 ? r.elderRec.some(t => /на службе/.test(t)) : true), '6. просьба о помощи в быту на службе — запись без пункта', r);
+      check(r.hobby === null, '6. «Вечер с увлечением» на службе не пишется', r.hobby);
+      check(r.q === 'mates' && r.dif && !r.dif.length, '6. окно «Сослуживцы» не пишет в s', r);
+      check(r.done && r.done.how === 'served' && !r.svcAfter && Number.isFinite(r.gapAfter) && r.gapAfter < 6, '6. после службы перерыв — от конца службы', r);
+      check(errors.length === 0, '6. без ошибок страницы', errors);
       await ctx.close();
     }
   } finally { await browser.close(); }
