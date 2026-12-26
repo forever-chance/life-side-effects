@@ -16,7 +16,7 @@
 // Math.random не тратится, верхних let/var нет.
 
 const B547={};
-for(const k of ['price284','illnessWindow284','relocationCard68','actionCatalog24','countryLife391'])if(typeof window[k]==='function')B547[k]=window[k];
+for(const k of ['price284','illnessWindow284','win281','relocationCard68','actionCatalog24','countryLife391'])if(typeof window[k]==='function')B547[k]=window[k];
 const C547=lang547Cfg,T547=lang547T;
 
 function on547(){try{return !navigator.webdriver||!!window.__lang547On;}catch(e){return true;}}
@@ -25,6 +25,16 @@ function fill547(t,o={}){return String(t||'').replace(/\{([A-Z])\}/g,(m,k)=>o[k]
 function plural547(n,f){const a=Math.abs(n)%100,b=a%10;return n+' '+(a>10&&a<20?f[2]:b===1?f[0]:b>1&&b<5?f[1]:f[2]);}
 function cname547(cc){return countries[cc]?.name||cc;}
 function inC547(cc){try{return typeof inCountry27536==='function'?inCountry27536(cc):'в '+cname547(cc);}catch(e){return 'в '+cname547(cc);}}
+function intoC547(cc){try{return typeof intoCountry27536==='function'?intoCountry27536(cc):'в '+cname547(cc);}catch(e){return 'в '+cname547(cc);}}
+// 547 по проверке: расчёт маршрута зовёт функции игры, которые по пути заводят своё (personCity62 — p.city18,
+// petHousehold183 — household183 у питомца, moveQuote68 — students68(), ensureFamily17), — на время расчёта всё s
+// запоминается и возвращается в те же объекты (snap351/back351), Math.random — свой поток: окно и отрисовка s не пишут.
+function pure547(fn){
+ const snap=typeof snap351==='function'&&typeof back351==='function'&&s?snap351(s):null,keep=Math.random;
+ let a=0x547;
+ Math.random=function(){a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};
+ try{return fn();}finally{Math.random=keep;if(snap)back351(snap);}
+}
 function lname547(l){const n=typeof lang16!=='undefined'&&lang16[l]||l;return String(n);}
 function lv547(l){const x=s&&s.path16;return Math.min(6,Math.floor(fin547(x&&x.languages&&x.languages[l])));}
 function cefr547(v){return typeof cefr16!=='undefined'?cefr16[Math.max(0,Math.min(6,v))]:String(v);}
@@ -54,23 +64,32 @@ if(B547.price284)price284=function(prof,cc){
  const k=treatK547(c0);
  return k===1?P:(typeof fin284==='function'?fin284(P*k):P*k);
 };
-if(B547.illnessWindow284)illnessWindow284=function(a,...r){
- const res=B547.illnessWindow284.call(this,a,...r);
+// Строка «Язык» и пояснение — в карточку окна, где цена лечения из price284 (окно болезни 284, «Диагноз» 281).
+function langCard547(card){
  try{
   const k=treatK547(s.country);
-  if(k>1&&res&&res.card&&typeof res.card.build==='function'){
-   const pctN=Math.round((k-1)*100),b0=res.card.build;
-   res.card.build=function(...x){
-    const c=b0.apply(this,x);
-    try{
-     (c.rows=c.rows||[]).push({label:T547.treatRow,value:fill547(T547.treatVal,{L:treatLang547()}),note:fill547(T547.treatNote,{N:pctN})});
-     (c.more=c.more||[]).push({title:T547.treatRow,text:fill547(T547.treatMore,{N:pctN})});
-    }catch(e){console.error(e);}
-    return c;
-   };
-  }
+  if(!(k>1)||!card||typeof card.build!=='function')return;
+  const pctN=Math.round((k-1)*100),b0=card.build;
+  card.build=function(...x){
+   const c=b0.apply(this,x);
+   try{
+    (c.rows=c.rows||[]).push({label:T547.treatRow,value:fill547(T547.treatVal,{L:treatLang547()}),note:fill547(T547.treatNote,{N:pctN})});
+    (c.more=c.more||[]).push({title:T547.treatRow,text:fill547(T547.treatMore,{N:pctN})});
+   }catch(e){console.error(e);}
+   return c;
+  };
  }catch(e){console.error(e);}
+}
+if(B547.illnessWindow284)illnessWindow284=function(a,...r){
+ const res=B547.illnessWindow284.call(this,a,...r);
+ langCard547(res&&res.card);
  return res;
+};
+// 547 по проверке: окно «Диагноз» 281 берёт цену из того же price284 — та же строка «Язык».
+if(B547.win281)win281=function(P,...r){
+ const v=B547.win281.call(this,P,...r);
+ langCard547(v&&v.card);
+ return v;
 };
 
 // ---------- 1. Маршрут переезда ----------
@@ -93,6 +112,7 @@ function who547(p){
  if(!p)return '';
  let r='';try{r=typeof kinLabel2757==='function'?kinLabel2757(p):'';}catch(e){}
  r=String(r||p.role||'').toLowerCase();
+ r=({'мать':'мама','отец':'папа'})[r]||r; // как «Мама — Нина» 351
  return (r?r+' — ':'')+(p.name||'');
 }
 function citizen547(cc){const ids=[...(s.citizenships||[]),s.citizenship];return ids.includes(cc);}
@@ -108,7 +128,7 @@ function myPets547(cc){
  try{if(cc===s.country)return 0;return (s.pets||[]).filter(p=>p.alive!==false&&(typeof petAtHome183!=='function'||petAtHome183(p))&&(typeof petHousehold183!=='function'||petHousehold183(p).keeper==='player')).length;}catch(e){return 0;}
 }
 // Шаги маршрута — только чтение. {rows, best, cc, city, can}.
-function routeData547(cc){
+function routeDataRaw547(cc){
  const T=T547,rows=[],list=sources547(cc),best=bestSource547(list),city=best?.city||cities[cc]?.[0]||null;
  const st=k=>T[k];
  // 1. Основание
@@ -133,7 +153,7 @@ function routeData547(cc){
   else{
    let extra=0;try{extra=typeof permitExtra434==='function'?fin547(permitExtra434(cc,'pathPermit')):0;}catch(e){}
    const n=3+extra,fee=fin547(c().cost)*.004;
-   rows.push({key:'permit',label:T.rows.permit,value:fill547(T.permit.need,{M:money(fee),N:plural547(n,T.monthsN)}),note:extra?T.permit.langNote:'',state:'todo'});
+   rows.push({key:'permit',label:T.rows.permit,value:fill547(T.permit.need,{M:money(fee),N:plural547(n,T.monthsG)}),note:extra?T.permit.langNote:'',state:'todo'});
   }
  }
  // 3. Деньги и 4. Жильё
@@ -170,7 +190,7 @@ function routeData547(cc){
   rows.push({key:'kids',label:T.rows.kids,value:fill547(T.kids.school,{N:plural547(kids.length,T.kidsN),L:lname547(med).toLowerCase()}),state:'info'});
   const asks=[];
   for(const k of kids){try{const E=typeof otherParent446==='function'?otherParent446(k):null;if(E&&!(typeof homeWith446==='function'&&homeWith446(E))&&!asks.includes(E))asks.push(E);}catch(e){}}
-  for(const E of asks)rows.push({key:'kids',label:T.rows.kids,value:fill547(T.kids.consent,{P:who547(E)}),state:'todo'});
+  for(const E of asks)rows.push({key:'kids',label:T.rows.kids,value:fill547(T.kids.consent,{P:E.name||who547(E)}),state:'todo'});
  }
  // 8. Питомцы
  const pets=myPets547(cc);
@@ -178,6 +198,7 @@ function routeData547(cc){
  const permitOk=rows.find(r=>r.key==='permit')?.state==='done';
  return {cc,city,best,rows,can:!!best&&best.kind!=='return'&&permitOk||!!best&&best.kind==='return'};
 }
+function routeData547(cc){return pure547(()=>routeDataRaw547(cc));}
 window.routeData547=routeData547;
 
 function route547(cc){
@@ -196,7 +217,7 @@ function route547(cc){
  if(D.rows.some(r=>r.key==='lang'&&r.state==='todo')||D.rows.some(r=>r.key==='work'&&r.state==='todo'))opts.push({label:T.btnLang,fn:()=>setTimeout(()=>openPath16('languages'),0)});
  if(typeof countryLife391==='function')opts.push({label:T.btnLife,fn:()=>setTimeout(()=>countryLife391(cc),0)});
  opts.push({label:T.close,fn:()=>{}});
- const title=fill547(T.title,{C:cname547(cc)}),sub=fill547(T.sub,{W:inC547(cc)});
+ const title=fill547(T.title,{C:cname547(cc)}),sub=fill547(T.sub,{W:intoC547(cc)});
  const card={kind:'route547',area:T.area,title,h2:'hide',build:()=>({rows,need:[],more:[{title:T.moreTitle,text:T.moreText}],moreHint:T.moreHint,main,settings:[],foot:[T.close],text:false,sub})};
  const text=sub+'\n'+rows.map(r=>r.label+': '+r.value).join('\n');
  if(typeof nextCard273!=='undefined'){nextCard273=card;try{return show(title,text,opts);}finally{nextCard273=null;}}
@@ -208,7 +229,7 @@ function pick547(){
  if(!s)return;
  const T=T547;
  const all=(typeof liveCountries357==='function'?liveCountries357(Object.keys(countries)):Object.keys(countries)).filter(cc=>cc!==s.country);
- const has=cc=>!!bestSource547(sources547(cc));
+ const hasM=pure547(()=>new Map(all.map(cc=>[cc,!!bestSource547(sources547(cc))]))),has=cc=>hasM.get(cc)?1:0;
  const list=all.slice().sort((a,b)=>(has(b)-has(a))||cname547(a).localeCompare(cname547(b),'ru'));
  const opts=list.map(cc=>({label:cname547(cc),hint:has(cc)?T.pickHas:'',fn:()=>setTimeout(()=>route547(cc),0)}));
  opts.push({label:T.close,fn:()=>{}});

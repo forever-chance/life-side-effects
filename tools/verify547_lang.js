@@ -143,6 +143,15 @@ async function page(browser, { country = 'ru', seed = 547, gender = 'f', on = tr
       r.u = u;
       const r2 = await ev(pg, () => {
         const out = {}, prof = careOf284('Грипп', 'средняя');
+        // 547 по проверке: окно «Диагноз» 281 — та же строка «Язык», цена платной клиники = quote281 (через price284).
+        try {
+          const P = { id: 'lung', die: s.clock.ticks + 24, c: .5, st: 'dx', t0: s.clock.ticks };
+          const v = win281(P), c = v && v.card ? v.card.build() : { rows: [] };
+          out.dxRow = (c.rows || []).find(r => r.label === 'Язык') || null;
+          const cl = v && v.opts.find(o => /^Платная клиника · /.test(o.label)), cq = quote281(P, 'clinic');
+          out.dxClinic = cl ? cl.label.replace(/\s/g, '').includes(money(cq.pay).replace(/\s/g, '')) : null;
+          out.dxK = cq.Q ? Math.abs(cq.Q.P - price284(profOf281(P, 'std'))) < 0.01 : null;
+        } catch (e) { out.dxErr = String(e.message || e); }
         const a0 = s.age; s.age = 16;  out.kKid = typeof treatK547 === 'function' ? treatK547() : null; out.pKid = price284(prof); s.age = a0;
         out.bad = __bad();
         return out;
@@ -152,6 +161,7 @@ async function page(browser, { country = 'ru', seed = 547, gender = 'f', on = tr
       check(r.k1 > 1 && Math.abs(r.p1 - r.raw * r.k1) < 1 && r.qP === r.p1, '1. язык ниже B1 — цена лечения × (1 + k), quote284 видит её', r);
       check(r.row && /ниже B1/.test(r.row.value) && /дороже на 25%/.test(r.row.note), '1. окно болезни — строка «Язык»', r.row);
       check(r.u && r.u.k > 1 && r.u.amt > 0 && r.u.inLbl && Math.abs(r.u.bill - r.u.amt) < 0.01, '1. США без страховки: счёт = сумма на кнопке (с поправкой языка)', r.u);
+      check(r.dxRow && /ниже B1/.test(r.dxRow.value) && r.dxClinic !== false && r.dxK !== false && !r.dxErr, '1. окно «Диагноз» 281 — строка «Язык», клиника по той же цене', [r.dxRow, r.dxClinic, r.dxK, r.dxErr]);
       check(r.kKid === 1, '1. ребёнку — без поправки языка', r);
       check(!r.bad1?.length && !errors.length, '1. без NaN и ошибок', [r.bad1, errors]);
       await ctx.close();
@@ -184,6 +194,24 @@ async function page(browser, { country = 'ru', seed = 547, gender = 'f', on = tr
         // Без основания — шаг «нужно» и кнопки поиска.
         const D2 = routeData547('fr');
         out.fr = D2.rows.find(r => r.key === 'basis');
+        // 547 по проверке: расчёт зовёт функции, которые заводят своё (personCity62 — p.city18, petHousehold183 —
+        // household183 у питомца, moveQuote68 — students68) — после расчёта s прежний.
+        const mom = s.people.find(p => p.alive !== false && p.role === 'Мать') || s.people.find(p => p.alive !== false);
+        if (mom) { mom.country = 'fr'; mom.city18 = 'Нигде'; mom.inner = mom.inner || {}; mom.inner.trust = 80; }
+        s.pets = s.pets || []; s.pets.push({ id: 'pet547', alive: true, kind: 'cat', name: 'Мурка', age: 3 });
+        delete s.students68;
+        const snap3 = SNAP();
+        const D3 = routeData547('fr');
+        out.pure3 = SNAP() === snap3; out.diff3 = __diff(snap3, SNAP());
+        out.fam = D3.rows.find(r => r.key === 'basis');
+        pick547(); out.pure4 = SNAP() === snap3; out.diff4 = __diff(snap3, SNAP()); closeModal();
+        out.permitTxt = (D.rows.find(r => r.key === 'permit') || {}).value;
+        // Для сведения: без pure547 расчёт по пути заводил бы своё (что именно — печатается ниже).
+        try {
+          if (mom) mom.city18 = 'Нигде'; delete s.students68; for (const p of s.pets) if (p.id === 'pet547') delete p.household183;
+          const sn = SNAP(); routeDataRaw547('fr'); out.rawDiff = __diff(sn, SNAP());
+        } catch (e) { out.rawDiff = [String(e.message || e)]; }
+        s.pets = s.pets.filter(p => p.id !== 'pet547');
         out.bad = __bad();
         return out;
       });
@@ -195,6 +223,10 @@ async function page(browser, { country = 'ru', seed = 547, gender = 'f', on = tr
       check(r.win && r.btns.some(b => /Документы и переезд/i.test(b)) && r.btns.some(b => /Как там живут/i.test(b)), '2. окно «Как переехать · Германия» с прежними кнопками', r.btns);
       check(r.pick && r.card && r.life && !r.lifeHome && r.act, '2. входы: «Найти действие», кнопка у основания, «Как переехать сюда» (не у своей страны)', r);
       check(r.fr && r.fr.state === 'todo', '2. без основания — шаг «нужно»', r.fr);
+      console.log('     для сведения — без pure547 расчёт записал бы: ' + JSON.stringify(r.rawDiff || []).slice(0, 400));
+      check(r.pure3 === true && r.pure4 === true, '2. маршрут и выбор страны не пишут в s и при питомце без household183, близком с устаревшим городом, без students68', [r.diff3, r.diff4]);
+      check(r.fam && r.fam.state === 'done' && /\(мама — /i.test(r.fam.value), '2. семейное основание — «семейное основание (мама — Имя)»', r.fam);
+      check(/около \d+ месяц/.test(r.permitTxt || '') && !/около [2-4] месяца(?![а-яё])/.test(r.permitTxt) && !/около [05-9] месяц(?![а-яё])/.test(r.permitTxt), '2. срок разрешения — родительный после «около»', r.permitTxt);
       check(!r.bad?.length && !errors.length, '2. без NaN и ошибок', [r.bad, errors]);
       await ctx.close();
     }
