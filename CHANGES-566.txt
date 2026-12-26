@@ -93,3 +93,7 @@ inflation294.js остаётся, а без fixes566.js год перехода 
  • Достаток семьи наследника до 18 (pickBackground274) выбирается до продолжения, когда новой бабушки ещё нет, — как у
    приёмной семьи (по деньгам ребёнка), а не по деньгам бабушки.
 
+Тесты проверки (финальные файлы): verify566_tails — 40/40 с индексом и 40/40 INF=off; verify557_currency — 41 ok с
+индексом, 40 ok INF=off; verify2942_fx — 18 ok; verify2943_countries — 27 ok; verify294_index — 21 ok;
+verify27514_budget — 37 ok; verify274_continue (INF=off) — 126 ok; verify2742_continue (INF=off) — 81/81;
+verify559_tech — 39/39 с индексом и INF=off; verify414_launch — 54 ok; text_audit — rc 0.
