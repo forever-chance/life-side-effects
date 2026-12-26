@@ -54,7 +54,7 @@ function quote545(b, how) {
  return { you: (payout - Math.floor(payout * share)) * fx, tax: 0, debt: total < 0 ? -total : 0 };
 }
 function planBiz545(b, how) {
- if (!on545() || !s || s.dead || !b || b.status !== 'active' || s.money545?.biz) return false;
+ if (!on545() || !s || s.dead || !b || b.status !== 'active' || bizPlan545()) return false;   /* 545 по проверке: устаревший план (дело уже закрыли кнопкой) не держит новое решение */
  const T = t545();
  st545().biz = { id: b.id, how, due: T + 1, t: T, title: b.title };
  rec545(how === 'sell' ? T545.biz.recPlanSell : T545.biz.recPlanClose, { X: b.title });
@@ -74,9 +74,24 @@ function begin545() {
  const b = owned545(p.id);
  if (!b || b.status !== 'active') { rec545(T545.biz.recGone, { X: p.title }); return; }
  try {
-  if (p.how === 'sell' && typeof bzSell272 === 'function') bzSell272(b.id);
-  else { if (typeof selectEnterprise168 === 'function') selectEnterprise168(b.id); closeEnterprise152(b.id); }
+  // 545 по проверке: запись «Своё дело закрыто / продано» — обязательная (кнопка «Закрыть» пишет её всегда, а в ходе месяца
+  // её могли срезать лимиты режиссёра 277: деньги пришли бы без записи); прежнее текущее дело — снова текущее (как 330).
+  const cur = s.enterprise152, on = typeof ctx277 !== 'undefined' && Array.isArray(ctx277);
+  if (on) ctx277.push('money545b');
+  try {
+   if (p.how === 'sell' && typeof bzSell272 === 'function') bzSell272(b.id);
+   else { if (typeof selectEnterprise168 === 'function') selectEnterprise168(b.id); closeEnterprise152(b.id); }
+  } finally { if (on) { const i = ctx277.lastIndexOf('money545b'); if (i >= 0) ctx277.splice(i, 1); } }
+  if (cur && cur !== b && cur.status === 'active' && s.enterprise152 !== cur && typeof selectEnterprise168 === 'function') selectEnterprise168(cur.id);
  } catch (e) { console.error(e); }
+}
+try { if (typeof recordRules277 !== 'undefined' && Array.isArray(recordRules277)) recordRules277.unshift(['must', { fn: 'money545b', t: ['Своё дело закрыто', 'Своё дело продано'] }]); } catch (e) { console.error(e); }
+if (typeof mustFree277 === 'function') {
+ const b = mustFree277;
+ mustFree277 = function (title, ...a) {
+  try { if (typeof ctx277 !== 'undefined' && Array.isArray(ctx277) && ctx277.includes('money545b') && /^Своё дело (закрыто|продано)$/.test(String(title))) return true; } catch (e) {}
+  return b.call(this, title, ...a);
+ };
 }
 function open545() {
  const p = s?.money545?.biz; if (!p || s.dead || !s.clock) return;
@@ -146,7 +161,7 @@ function byTitle545(text) {
  return (typeof ownedEnterprises168 === 'function' ? ownedEnterprises168() : []).filter(b => b.status === 'active' && b.title && (text.startsWith(b.title) || text.includes('«' + b.title + '»'))).sort((x, y) => y.title.length - x.title.length)[0] || null;
 }
 function laterOpt545(b, how) {
- const X = T545.biz, q = quote545(b, how), busy = !!s.money545?.biz, debt = fin545(q.debt) > .5;
+ const X = T545.biz, q = quote545(b, how), busy = !!bizPlan545(), debt = fin545(q.debt) > .5;
  const why = busy ? X.busyWhy : debt ? X.debtWhy : '';
  return { label: how === 'sell' ? X.sell : X.close, hint: why || (how === 'sell' ? X.sellHint : X.closeHint), disabled: !!why, why: why || undefined,
   fn: () => { if (why) return; planBiz545(b, how); try { if (typeof render === 'function') render(); } catch (e) {} } };
@@ -207,7 +222,9 @@ function eosRow545(law) { return on545() && C545.eos[law] ? C545.eos[law] : null
 function eosWhy545(S, t) {
  try {
   const list = typeof employment283 === 'function' ? employment283() : (path16()?.experience?.employment || []);
-  const e = list.filter(e => e && Number.isFinite(e.end) && e.end >= fin545(S?.t0, -1e9)).at(-1);
+  /* 545 по проверке: закрытое дело 312 (closedBiz) — не конец работы: закрыв дело в месяц пособия (в т. ч. «в конце
+     месяца»), причина становилась «ушли сами», а прогноз видел «срочный договор» */
+  const e = list.filter(e => e && e.type !== 'closedBiz' && Number.isFinite(e.end) && e.end >= fin545(S?.t0, -1e9)).at(-1);
   if (e) {
    if (e.reason === 'retired283') return 'retired';
    if (e.reason === 'fixed-contract-ended') return 'contract';
@@ -216,7 +233,11 @@ function eosWhy545(S, t) {
   }
   if (Number.isFinite(S?.fx) && S.fx <= fin545(t, t545())) return 'contract';
   if (!s.job && typeof workEndAge283 === 'function' && s.age >= fin545(workEndAge283(), 99)) return 'retired';
-  const r = typeof lossReason283 === 'function' ? lossReason283(fin545(S?.t0)) : 'quit';
+  /* 545 по проверке: работа кончается в этом месяце (contractEnds27530), а записи ещё нет — причину спрашиваем так, как её
+     спрашивает пособие 283 в прогнозе: без работы на время вызова (withoutJob27530). Иначе обёртка 533 (предельный
+     возраст — «уволили», ей нужен !s.job) отвечала «ушли сами», и прогноз пособия br/mx/es/tr расходился с месяцем. */
+  const since = fin545(S?.t0), ending = !!s.job && typeof contractEnds27530 === 'function' && contractEnds27530();
+  const r = typeof lossReason283 !== 'function' ? 'quit' : ending && typeof withoutJob27530 === 'function' ? withoutJob27530(lossReason283, null, [since]) : lossReason283(since);
   return r === 'fired' || r === 'contract' || r === 'retired' ? r : 'quit';
  } catch (e) { console.error(e); return 'quit'; }
 }

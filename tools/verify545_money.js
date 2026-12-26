@@ -172,6 +172,13 @@ const OPEN = () => {
         const b5 = s.enterprise152; b5.cash = -5e4;
         show('Закрыть дело?', b5.title + ' прекратит работу.', [{ label: 'Закрыть', fn: () => {} }, { label: 'Назад', fn: () => {} }]);
         out.debtBtn = __btns().find(x => /^Закрыть в конце месяца/i.test(x.t)); __close();
+        // е) год режиссёра 277 полон — запись о закрытии в начале месяца всё равно есть (кнопка «Закрыть» пишет её всегда)
+        s = JSON.parse(snap); s.pending = []; s.clock.running = false;
+        const b6 = s.enterprise152;
+        show('Закрыть дело?', b6.title + ' прекратит работу.', [{ label: 'Закрыть', fn: () => {} }, { label: 'Назад', fn: () => {} }]);
+        __click(/^Закрыть в конце месяца/i); __close();
+        year277(); s.director277.y.n = 12; s.illness = null;
+        { const L0 = s.log.length; advanceMonth(); s.pending = []; if ($('#modal').open) closeModal(); out.fullLog = s.log.slice(0, s.log.length - L0).filter(e => e.title === 'Своё дело закрыто').length; out.fullClosed = b6.status; }
         out.bad = __bad();
         return out;
       });
@@ -187,6 +194,7 @@ const OPEN = () => {
         check(r.qBtns.some(x => /^Оставить дело/i.test(x)) && !r.keep.plan && r.keep.rec === 'Дело остаётся · Проверка' && r.keepActive, '2. «Оставить дело» — план снят, дело работает', r);
         check(r.sellBtns.some(x => /^Продать в конце месяца/i.test(x)) && r.sellLater && r.sold && fcEq({ F: r.F2, fact: r.fact2 }, 3), '2. «Продать в конце месяца»: продано, прогноз = факт', r);
         check(r.debtBtn && r.debtBtn.d, '2. с долгом дела — серая', r.debtBtn);
+        check(r.fullClosed === 'closed' && r.fullLog === 1, '2. год режиссёра полон — запись «Своё дело закрыто» всё равно есть', { closed: r.fullClosed, log: r.fullLog });
         check(r.bad.length === 0, '2. без NaN', r.bad);
       }
       check(errors.length === 0, '2. ошибок страницы нет', errors.slice(0, 3));
@@ -195,9 +203,25 @@ const OPEN = () => {
 
     if (want(3)) {
       const res = {};
-      for (const [kind, cc] of [['fixed', 'es'], ['fixed', 'tr'], ['fixed', 'br'], ['fixed', 'mx'], ['quit', 'es'], ['unit', 'es']]) {
+      for (const [kind, cc] of [['fixed', 'es'], ['fixed', 'tr'], ['fixed', 'br'], ['fixed', 'mx'], ['quit', 'es'], ['unit', 'es'], ['limit', 'es']]) {
         const { pg, ctx, errors } = await page(browser, { country: cc, seed: 5453 });
         res[kind + cc] = await ev(pg, ([kind, cc]) => {
+          if (kind === 'limit') {
+            // предельный возраст 533: работа кончается в начале месяца; прогноз пособия — та же причина («уволили»), что месяц
+            window.__prof533On = 1;
+            const lim = limit533[cc].pilot;
+            __adult(lim - 1, { cashK: 8 }); s.birthMonth = (s.clock.month + 2) % 12;
+            s.job.professionId = 'pilot'; s.job.title = 'Пилот'; s.job.salary = Math.round(c().wage * 1.5); s.job.contract45 = null;
+            s.job.workplace = { country: cc, city: residenceCity(), area: 'center' }; s.job.employer = 'Авиакомпания «Проверка»';
+            delete s.prof533; __month();
+            const T = s.clock.ticks; s.job.t411 = T - 120;
+            const due = due533(s.job), n = Math.max(1, due - T);
+            const line = (at27514(n, lines27514).inc.find(x => x.id === 'eos411') || {}).v || 0;
+            const L0 = s.log.length; for (let k = 0; k < n; k++) __month();
+            const rec = s.log.slice(0, s.log.length - L0).filter(e => /^Выходное пособие/.test(e.title)).map(e => e.text);
+            const got = rec.length ? Number(String(rec[0]).match(/пособие: ([\d\s\u00a0]+)/)?.[1]?.replace(/\D/g, '')) : 0;
+            return { due, T, n, line: Math.round(line), got, rec, job: !!s.job };
+          }
           __adult(34, { cashK: 8 });
           s.job.workplace = { country: cc, city: residenceCity(), area: s.job.workplace?.area };
           s.job.employer = s.job.employer || 'ООО «Проверка»';
@@ -210,6 +234,8 @@ const OPEN = () => {
               pr.push(rec); out[lbl] = { why: eosWhy545(S, T) }; for (const law of ['br', 'mx', 'es', 'tr']) out[lbl][law] = Math.round(eosV545(law, 36, 12000, out[lbl].why)); pr.pop();
             }
             out.long = Math.round(eosV545('mx', 200, 12000, 'quit'));
+            // закрытое дело 312 в месяц пособия — не конец работы: причина по срочному договору, а не «ушли сами»
+            pr.push({ type: 'closedBiz', end: T }); out.biz = eosWhy545({ ...S, fx: T }, T); pr.pop();
             out.cap = Math.round(eosV545('es', 300, 12000, 'fired'));
             return out;
           }
@@ -247,6 +273,9 @@ const OPEN = () => {
       const u = res.unites;
       check(!BASE && u && !u.error && u.fired.why === 'fired' && u.contract.why === 'contract' && u.quit.why === 'quit' && u.retired.why === 'retired', '3. причина — по записи истории работ', u);
       check(!BASE && u && u.fired.br === 4370 && u.fired.mx === 4200 && u.fired.es === 2000 && u.fired.tr === 3000 && u.quit.br === 0 && u.quit.es === 0 && u.quit.mx === 0 && u.contract.mx === 0 && u.long > 0 && u.cap === 12000, '3. формула: дни за год, разовые дни, предел, стаж', u);
+      check(!BASE && u && u.biz === 'contract', '3. закрытое дело в месяц пособия — причина не меняется', u && u.biz);
+      const lm = res.limites;
+      check(!BASE && lm && !lm.error && lm.line > 0 && Math.abs(lm.line - lm.got) <= 1 && !lm.job, '3. es: предельный возраст 533 — пособие «уволили», прогноз = месяц', lm);
       check(!BASE && /Испании/.test(res.fixedes?.rec?.[0] || '') && /Турции/.test(res.fixedtr?.rec?.[0] || '') && /FGTS/.test(res.fixedbr?.rec?.[0] || ''), '3. в записи — закон своей страны', [res.fixedes?.rec, res.fixedtr?.rec, res.fixedbr?.rec]);
     }
 
