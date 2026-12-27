@@ -75,11 +75,24 @@ window.__pendingCountries = ['sg','pe'] — побайтово как до сб�
 - Частоты имён по годам рождения, смертность по траекториям, подбор health409Age, houseCrop553.
 - ready:false не снят.
 
+До открытия Сингапура (по финальному ревью 27.12; выпуск 580 не блокирует)
+- Пенсия иностранца после выхода на пенсию: fixes27563 выбирает между прежней и новой суммой до того, как sg580.js
+  вычитает долю Сингапура, — в редком случае выбор может быть не тем. Вывод из кода, не воспроизводилось.
+- Фактчекинг экономических показателей sg (часть значений — «по памяти», C).
+- Культура Д3; при открытии страны — убрать tourAbroad103.sg.
+
 Проверки
 - verify580_sg (с индексом): 0–4 — 58 ok, 0 FAIL (§4: ru, de, ph, mx 60 мес. побайтово с 2ddc0233 при
   __pendingCountries=['sg','pe']; §3 прогноз = факт 12 мес. на семье в Сингапуре).
 - verify570_pe §1, verify356_registry, verify27537_countries, verify278_where, verify2711_roots, verify295_prof,
   verify290_prof, verify2943_countries (BROWSER=0), country_passport --check, text_audit — без ошибок.
+
+Перед публикацией (27.12, local/singapore-580)
+- docs/handoff/tools/merge_res.py: ?v сравнивается по схеме tools/lib/ver454.js (39518 = 395.18, 317.N — номер
+  кэша), непонятные пары — остановка «выберите вручную». Тест tools/verify580_vercmp.py: 0 FAIL, на скрипте из
+  1cd477f9 — 11 FAIL.
+- verify580_sg: 59 ok, 0 FAIL с индексом и с INF=off, при BASE=1 падает; verify414_launch 54 ok;
+  country_passport --check — выход 0; text_audit — счётчики замечаний те же, что в main 1cd477f9.
 
 Проверка и слияние с main (ветка claude/build-580-review)
 - Влит origin/main ca4e1972 (569 Нигерия, 571 Новая Зеландия, 572 Ямайка, 573 Монголия, 574, 576): 158 файлов
