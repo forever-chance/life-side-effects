@@ -96,6 +96,20 @@ const check = (label, ok, extra = '') => { ok ? pass++ : fail++; console.log((ok
       const fake = { ...old[0], id: 'portrait-eg-164-99', ages: { ...old[0].ages } };
       out.noRow = portraitImage34({ age: 4 }, fake) === fake.ages.baby && portraitImage34({ age: 8 }, fake) === fake.ages.baby && portraitImage34({ age: 12 }, fake) === fake.ages.teen;
       out.v72 = typeof portraitOwnKid27572 === 'function';
+      out.oRows = ids.filter(id => portraitKids27538[id] && portraitKids27538[id].includes('o')).length;
+      /* 395.20: настоящих строк «o» не осталось (все такие портреты перерисованы) — путь «o» проверяется на временной строке */
+      out.synth = []; out.synthCases = 0;
+      if (out.v72) {
+        const a = old[0], keep = portraitKids27538[a.id];
+        for (const row of [['o', 'o'], ['baby', 'o'], ['o', 'child']]) {
+          portraitKids27538[a.id] = row;
+          for (let age = 3; age <= 9; age++) {
+            const st = portraitStage34(age).id, want = st === 'child' && row[1] === 'child' ? a.ages.child : a.ages.baby;
+            for (let i = 0; i < 40; i++) { const f = portraitImage34({ id: 'p' + i, age, portrait33: { id: a.id } }, a); out.synthCases++; if (f !== want) { out.synth.push([row, age, f]); break; } }
+          }
+        }
+        if (keep) portraitKids27538[a.id] = keep; else delete portraitKids27538[a.id];
+      }
       out.donorSet = out.donorSet.size; out.pool = portraitDonors27538(o).length;
       return out;
     });
@@ -104,7 +118,7 @@ const check = (label, ok, extra = '') => { ok ? pass++ : fail++; console.log((ok
     check('картинка = строка таблицы у всех 35 портретов и возрастов 0–100; 0–2 — baby, 10+ — своя стадия', !t.bad.length, t.bad.slice(0, 4));
     check('на 6–9 лет серии 162–164 никогда не «0–2 года»', !t.baby69.length, t.baby69.slice(0, 4));
     if (t.v72) {
-      check('275.72: строка «o» — своя картинка (то, что портрет показывает на стадию младше), чужих нет (' + t.o72 + ' случаев)', !t.donorBad.length && t.o72 > 0, t.donorBad.slice(0, 4));
+      check('275.72: строка «o» — своя картинка (то, что портрет показывает на стадию младше), чужих нет (настоящих случаев ' + (t.o72 || 0) + ', на временной строке ' + t.synthCases + ')', !t.donorBad.length && ((t.o72 || 0) > 0) === (t.oRows > 0) && !t.synth.length && t.synthCases === 840, [t.oRows, t.o72, t.synth.slice(0, 4), t.donorBad.slice(0, 4)]);
       check('275.72: у всех людей с одним портретом картинка одна (' + t.variety + ')', t.variety === 1, t.variety);
     } else {
     check('подмена: донор найден, не из 162–164, без imageVersion, не из списка «похожи на подростка», тот же пол (' + t.oTotal + ' случаев)', !t.donorBad.length && t.oTotal > 0, t.donorBad.slice(0, 4));
