@@ -2,6 +2,8 @@
 // и состояния s; разметку, стили и клики этим не проверить. Зерно, часы и crypto закреплены: два прогона одного кода
 // дают одинаковое s.
 //   const g = load({ 'house-catalog41.js': текст }); g.born('za', 585); g.run('s.cash')
+//   g.errors — скрипты, упавшие при загрузке; g.logged — всё, что игра написала в console.error; g.warned — в console.warn.
+//   const c = split(прежний каталог, новый) — общие, новые и пропавшие страны (только данные, без игры).
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.resolve(__dirname, '../..');
@@ -30,6 +32,27 @@ function element() {
     set(_, k, v) { st[k] = v; return true; },
   });
 }
+// Каталог домов и страновые таблицы без игры.
+function data(catalog) {
+  const ctx = { console, Math, JSON, Object, Array }; ctx.window = ctx; vm.createContext(ctx);
+  const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+  const run = (t, f) => vm.runInContext(t.replace(/^(const|let) (\w+)\s*=/mg, 'var $2='), ctx, { filename: f });
+  for (const f of ['countries-registry.js', 'expansion95.js', 'economy97.js']) run(read(f), f);
+  const g = read('game.js');
+  run(g.slice(g.indexOf('const countries={'), g.indexOf('const traits=')), 'game.js');
+  run(catalog, 'house-catalog41.js');
+  const get = code => vm.runInContext(code, ctx);
+  return { cat: get('houseCatalog41'), eco: get('economy97'), C: get('countries'), E: get('expansion95'), art: get('typeof homeArt95==="undefined"?[]:homeArt95'), known: get('countryRegistry356.known') };
+}
+// Прежний каталог против нового. Стран, заведённых позже, в прежнем нет: их строки дописаны в old из нового, чтобы игра
+// с прежним каталогом не обрывалась на них. Сравнивать каталоги можно только по common; gone — страны, которые пропали.
+function split(before, now) {
+  const by = text => { const o = {}; for (const r of data(text).cat) (o[r.country] ??= []).push(r); return o; };
+  const a = by(before), b = by(now), prices = l => JSON.stringify(l.map(r => [r.id, r.purchase, r.rent, r.roomRent]));
+  const common = Object.keys(a).filter(cc => b[cc]).sort(), fresh = Object.keys(b).filter(cc => !a[cc]).sort(), gone = Object.keys(a).filter(cc => !b[cc]).sort();
+  const old = before + (fresh.length ? '\n;houseCatalog41.push(...' + JSON.stringify(fresh.flatMap(cc => b[cc])) + ');\n' : '');
+  return { common, fresh, gone, old, changed: common.filter(cc => prices(a[cc]) !== prices(b[cc])) };
+}
 function load(over = {}) {
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const files = [...html.matchAll(/<script[^>]*src="([^"?]+)[^"]*"/g)].map(m => m[1]);
@@ -47,7 +70,9 @@ function load(over = {}) {
   const localStorage = { getItem: k => store.has(k) ? store.get(k) : null, setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k), clear: () => store.clear(), key: i => [...store.keys()][i] ?? null, get length() { return store.size; } };
   const observer = class { observe() {} disconnect() {} takeRecords() { return []; } };
   const zero = () => 0, noop = () => {};
-  const ctx = { ...listen, document, localStorage, sessionStorage: localStorage, console,
+  const logged = [], warned = [], text = a => a.map(x => String(x && x.stack || x).split('\n').slice(0, 3).join(' ')).join(' ');
+  const ctx = { ...listen, document, localStorage, sessionStorage: localStorage,
+    console: { ...console, error: (...a) => { logged.push(text(a)); }, warn: (...a) => { warned.push(text(a)); } },
     navigator: { userAgent: 'node', language: 'ru', webdriver: false, onLine: true },
     location: { href: 'http://game.local/', search: '', hash: '', protocol: 'http:', hostname: 'game.local', pathname: '/' },
     history: { pushState: noop, replaceState: noop },
@@ -78,6 +103,6 @@ function load(over = {}) {
       if(typeof tutorialActive180==='function'&&tutorialActive180())endTutorial180('skipped');
       if($('#modal').open)closeModal();s.pending=[];s.clock.running=false})()`);
   };
-  return { run, born, errors, store };
+  return { run, born, errors, logged, warned, store };
 }
-module.exports = { load };
+module.exports = { load, data, split };
