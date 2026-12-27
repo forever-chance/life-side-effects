@@ -31,7 +31,7 @@ if (typeof homeArt95 !== 'undefined') {
   }
 }
 /* 366 «Кения, основа»: дома Кении — те же типы и картинки, что у ЮАР (квартиры и частные дома, homeArt95), цены — по той же
-   формуле от расходов страны (expansion95.ke: cost / fx), то есть × отношение расходов Кении и ЮАР (C). Запасной вариант:
+   формуле от расходов страны (expansion95.ke: cost), то есть × отношение расходов Кении и ЮАР (C). Запасной вариант:
    цену объявления считает housingQuote97 по городу (economy97.ke). */
 if (typeof expansion95 !== 'undefined' && expansion95.ke && expansion95.za) {
   const m = expansion95.ke.profile.cost / expansion95.za.profile.cost; /* 585: цены ЮАР — в рандах (585), значит в шиллинги — × отношение расходов в валютах стран (было — в евро) */
@@ -49,7 +49,7 @@ if (typeof expansion95 !== 'undefined' && expansion95.ar) {
     houseCatalog41.push({...r, id: r.id.replace('house-mx-', 'house-ar-'), country: 'ar', name: names374[r.id] || r.name, purchase: k(r.purchase, 5.3), rent: k(r.rent, 2.43), roomRent: k(r.roomRent, 2.43), areas: r.areas ? [...r.areas] : r.areas, note: ''});
 }
 /* 384 «ОАЭ, основа»: дома ОАЭ — те же картинки, что у Египта (homeArt95: квартиры в многоэтажках и частные дома-виллы
-   в арабской застройке), цены — по той же формуле от расходов страны (expansion95.ae: cost / fx), как у поздних стран (C).
+   в арабской застройке), цены — по той же формуле от расходов страны (expansion95.ae: cost), как у поздних стран (C).
    Запасной вариант: цену объявления считает housingQuote97 по городу (economy97.ae). */
 if (typeof homeArt95 !== 'undefined' && typeof expansion95 !== 'undefined' && expansion95.ae) {
   const annual = expansion95.ae.profile.cost; /* 585: в дирхамах (было — в евро, cost / fx) */
@@ -65,7 +65,7 @@ if (typeof homeArt95 !== 'undefined' && typeof expansion95 !== 'undefined' && ex
   }
 }
 /* 397 «Филиппины, основа»: дома Филиппин — те же картинки, что у Индонезии (homeArt95: квартиры в кондоминиумах и частные
-   дома в тропической застройке), цены — по той же формуле от расходов страны (expansion95.ph: cost / fx), как у поздних
+   дома в тропической застройке), цены — по той же формуле от расходов страны (expansion95.ph: cost), как у поздних
    стран (C). Запасной вариант: цену объявления считает housingQuote97 по городу (economy97.ph). */
 if (typeof homeArt95 !== 'undefined' && typeof expansion95 !== 'undefined' && expansion95.ph) {
   const annual = expansion95.ph.profile.cost; /* 585: в песо (было — в евро, cost / fx) */
@@ -90,15 +90,17 @@ if (typeof expansion95 !== 'undefined' && expansion95.pe) {
 }
 /* 569 «Нигерия, К0 и Д1»: дома Нигерии — те же типы и картинки, что у ЮАР (как у Кении 366: квартиры и частные дома),
    цены — по той же формуле от расходов страны (expansion95.ng: cost / fx), то есть × отношение расходов Нигерии и ЮАР (C).
-   Запасной вариант: цену объявления считает housingQuote97 по городу (economy97.ng). */
+   Запасной вариант: цену объявления считает housingQuote97 по городу (economy97.ng).
+   582 по проверке 581: цены домов ЮАР — в рандах, поэтому в найры — × cost Нигерии / cost ЮАР (отношение расходов в евро
+   и курс найры к ранду); прежде было только отношение в евро — ранды шли за найры (как у Монголии до проверки 573). */
 if (typeof expansion95 !== 'undefined' && expansion95.ng && expansion95.za) {
-  const m = (expansion95.ng.profile.cost / expansion95.ng.fx) / (expansion95.za.profile.cost / expansion95.za.fx);
+  const m = expansion95.ng.profile.cost / expansion95.za.profile.cost;
   const k = a => a.map(n => Math.round(n * m));
   for (const r of houseCatalog41.filter(x => x.country === 'za'))
     houseCatalog41.push({...r, id: r.id.replace('house-za-', 'house-ng-'), country: 'ng', purchase: k(r.purchase), rent: k(r.rent), roomRent: k(r.roomRent), areas: r.areas ? [...r.areas] : r.areas, note: ''});
 }
 /* 572 «Ямайка, К0 и Д1»: дома Ямайки — те же типы и картинки, что у ЮАР (как у Кении 366: квартиры и частные дома),
-   цены — по той же формуле от расходов страны (expansion95.jm: cost / fx), то есть × отношение расходов Ямайки и ЮАР (C).
+   цены — по той же формуле от расходов страны (expansion95.jm: cost), то есть × отношение расходов Ямайки и ЮАР (C).
    Запасной вариант: цену объявления считает housingQuote97 по городу (economy97.jm). */
 if (typeof expansion95 !== 'undefined' && expansion95.jm && expansion95.za) {
   const m = expansion95.jm.profile.cost / expansion95.za.profile.cost; /* 585: цены ЮАР — в рандах, в ямайские доллары — × отношение расходов в валютах стран (было — в евро) */
@@ -119,7 +121,7 @@ if (typeof expansion95 !== 'undefined' && expansion95.mn && expansion95.kz) {
     houseCatalog41.push({...r, id: r.id.replace('house-kz-', 'house-mn-'), country: 'mn', purchase: k(r.purchase), rent: k(r.rent), roomRent: k(r.roomRent), areas: r.areas ? [...r.areas] : r.areas, note: ''});
 }
 /* 571 «Новая Зеландия, основа»: дома Новой Зеландии — те же картинки, что у Австралии (homeArt95: деревянные дома
-   с верандой, таунхаусы и квартиры), цены — по той же формуле от расходов страны (expansion95.nz: cost / fx), как у поздних
+   с верандой, таунхаусы и квартиры), цены — по той же формуле от расходов страны (expansion95.nz: cost), как у поздних
    стран (C). Запасной вариант: цену объявления считает housingQuote97 по городу (economy97.nz). */
 if (typeof homeArt95 !== 'undefined' && typeof expansion95 !== 'undefined' && expansion95.nz) {
   const annual = expansion95.nz.profile.cost; /* 585: в новозеландских долларах (было — в евро, cost / fx) */
