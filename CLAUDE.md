@@ -30,6 +30,7 @@
 - `merge_small.py TOP CACHE LATEKEY` — после `git merge --no-commit` сборки с меньшим номером: сам разбирает конфликты index.html, launch414, offline-worker, order_check, text_audit, ui453, offline-assets и верх `docs/CLAUDE-full.md`.
 - `fix_top.py N CACHE BRANCH PREV` — для сборки с бо́льшим номером.
 - `br.sh` — не больше двух браузеров (Playwright) одновременно: `B=docs/handoff/tools/br.sh; $B node tools/verifyNNN.js`.
+- Преемственность (возврат из OpenCode, копии, решения, бэклог, окружение, резервные копии) — `docs/handoff/HANDOFF-RETURN-CLAUDE.md`, читать первым.
 - Состояние задач и веток — `docs/handoff/COORDINATION.md` (ведёт координатор); сводка без модели — `python3 docs/handoff/tools/coord_status.py`.
 
 ## Правила работы (решения владелицы)
