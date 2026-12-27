@@ -1,8 +1,8 @@
 // Проверки сборки 395.21 «Новые портреты XIII» (fixes39521.js, fixes39521-data.js), вместе с тем, что 395.20 осталась целой.
 //   node tools/verify39521_portraits.js        BASE=1 — без fixes39521.js и fixes39521-data.js (падает: новых нет)
 // Что проверяется:
-// • файлы всех 7 стадий у 64 новых на месте, с альфой, по краям прозрачно; одинаковых картинок в portraits34 нет; все — в offline-assets.json;
-// • номера 107…170 без пропусков, id и номера серии 300 во всём каталоге не повторяются;
+// • файлы всех 7 стадий у 60 новых на месте, с альфой, по краям прозрачно; одинаковых картинок в portraits34 нет; все — в offline-assets.json;
+// • номера 107…164, 168, 169, id и номера серии 300 во всём каталоге не повторяются;
 // • portraitImage34 на 1, 4, 8, 13, 25, 50, 70 лет — собственный файл этой стадии; imageVersion '39521' только у них;
 // • новые — не доноры подмены, регионы происхождений известны, есть в галерее и выдаются новым людям;
 // • 395.20 цела: 48 новых и 6 перерисовок в каталоге и галерее; 4-04 подменён 5-05 и не выдаётся; псевдонимы не выдаются;
@@ -45,13 +45,14 @@ for f in glob.glob('portraits34/*/*.webp'):
 print(json.dumps(bad))`;
   let bad = ['?'];
   try { bad = JSON.parse(cp.execFileSync('python3', ['-c', py, JSON.stringify(NEW), JSON.stringify(ST)], { cwd: ROOT }).toString()); } catch (e) { bad = [String(e.message).slice(0, 300)]; }
-  check('файлы 64 × 7 стадий на месте: RGBA, альфа, по краям и сверху прозрачно, высота 250–520', !bad.length, bad.slice(0, 5));
+  check('файлы 60 × 7 стадий на месте: RGBA, альфа, по краям и сверху прозрачно, высота 250–520', !bad.length, bad.slice(0, 5));
   const assets = JSON.parse(fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'));
   const miss = ['fixes39521.js', 'fixes39521-data.js', ...NEW.flatMap(id => ST.map(s => 'portraits34/' + id + '/' + s + '.webp'))].filter(f => !assets.includes(f));
   check('новые файлы — в offline-assets.json', !BASE && !miss.length, miss.slice(0, 5));
 
   const nums = NEW.map(id => +id.split('-').pop());
-  check('64 новых, номера 107…170 по порядку', NEW.length === 64 && nums.every((n, i) => n === 107 + i), [NEW.length, nums.slice(0, 5)]);
+  const WANT = [...Array.from({ length: 58 }, (_, i) => 107 + i), 168, 169];
+  check('60 новых, номера 107…164, 168, 169 (165–167 и 170 убраны)', nums.join() === WANT.join() && !DATA.match(/-300-1-(16[567]|170)"/), [NEW.length, nums.slice(-6)]);
 
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ viewport: { width: 360, height: 740 } });
@@ -97,14 +98,14 @@ print(json.dumps(bad))`;
     out.src = portraitHTML33({ id: 'x', name: 'Тест', age: 4, portrait33: { id: NEW[0] || 'portrait-4-05' } }, 'x');
     return out;
   }, [NEW, OLD20, REDRAW, ST]);
-  check('portraitImage34 у 64 новых на 1, 4, 8, 13, 25, 50, 70 лет — собственный файл этой стадии', NEW.length === 64 && !t.wrong.length, t.wrong.slice(0, 5));
-  check('imageVersion 39521 у 64 и только у них, адрес — ?v=39521', !t.ver.length && !t.others && /\?v=39521/.test(t.src), [t.ver, t.others, t.src.slice(0, 200)]);
+  check('portraitImage34 у 60 новых на 1, 4, 8, 13, 25, 50, 70 лет — собственный файл этой стадии', NEW.length === 60 && !t.wrong.length, t.wrong.slice(0, 5));
+  check('imageVersion 39521 у 60 и только у них, адрес — ?v=39521', !t.ver.length && !t.others && /\?v=39521/.test(t.src), [t.ver, t.others, t.src.slice(0, 200)]);
   check('в каталоге по одному, с происхождением, не доноры подмены', t.nw.every(x => x[1] === 1 && x[2] === true && x[3] > 0), t.nw.filter(x => !(x[2] === true && x[3] > 0)).slice(0, 5));
   check('id и номера серии 300 во всём каталоге не повторяются', !t.dupId.length && !t.dupNum.length, [t.dupId, t.dupNum]);
   check('регионы происхождений новых известны (portraitRegion27540)', !t.reg.length, t.reg);
   check('395.20 цела: 48 новых и 6 перерисовок в каталоге, без подмен и запрета выдачи', OLD20.length === 48 && !t.lost.length, t.lost);
   const all = [...NEW, ...OLD20, ...REDRAW];
-  check('в галерее — 64 новых и 54 из 395.20, без 4-04 и псевдонимов (' + g.length + ')', all.every(id => g.includes(id)) && !t.aliases.some(id => g.includes(id)), [all.filter(id => !g.includes(id)).slice(0, 5), g.length]);
+  check('в галерее — 60 новых и 54 из 395.20, без 4-04 и псевдонимов (' + g.length + ')', all.every(id => g.includes(id)) && !t.aliases.some(id => g.includes(id)), [all.filter(id => !g.includes(id)).slice(0, 5), g.length]);
   const css = fs.readFileSync(path.join(ROOT, 'oil39320.css'), 'utf8');
   check('«Масло»: ?v=39521 без наклейки — в тех же четырёх правилах, что ?v=39520', (css.match(/\?v=39521"\]/g) || []).length === 4 && (css.match(/\?v=39520"\]/g) || []).length === 4);
 
@@ -127,7 +128,7 @@ print(json.dumps(bad))`;
     return out;
   }, [NEW, t.aliases]);
   check('4-04 — единственная подмена и не выдаётся', t.keep404, t.keep404);
-  check('новым людям за ' + as.assign.n + ' назначений выпадают новые (' + as.assign.nw + ' из 64); убранные портреты не выдаются', !as.err && as.assign.n > 8000 && as.assign.nw >= 40 && !as.assign.banned.length, [as.err, as.assign]);
+  check('новым людям за ' + as.assign.n + ' назначений выпадают новые (' + as.assign.nw + ' из 60); убранные портреты не выдаются', !as.err && as.assign.n > 8000 && as.assign.nw >= 38 && !as.assign.banned.length, [as.err, as.assign]);
   const keepId = await pg.evaluate(() => { const ids = ['portrait-4-04', 'portrait-za-164-04', 'portrait-jp-300-1-67']; const qs = s.people.slice(0, 3); qs.forEach((q, i) => { q.portrait33 = { id: ids[i], assigned: 0, source: 'variety49' }; }); try { ensurePortraits33(); } catch (e) {} render(); for (let i = 0; i < 3; i++) { try { advanceMonth(); } catch (e) {} } render(); return qs.map((q, i) => q.portrait33 && q.portrait33.id === ids[i]); });
   check('p.portrait33.id из старого сохранения (4-04, перерисованный, из 395.20) прежний после трёх месяцев', keepId.length > 0 && keepId.every(Boolean), keepId);
   check('ошибок на странице нет', !errors.length, errors.slice(0, 3));
