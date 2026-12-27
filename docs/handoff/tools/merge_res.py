@@ -22,6 +22,25 @@ def resolve(path,fn):
     open(path,'w',encoding='utf8').write(''.join(out))
 theirs=lambda o,t:t
 both=lambda o,t:t+'\n'+o
+def newer(a,b):
+    # 580: ?v тега a новее, чем у b. Схема — как fileV в tools/lib/ver454.js: 39518 = 395.18, 317.N — номер кэша.
+    def ver(s):
+        m=re.search(r'\?v=([^"\'&]*)',s)
+        if not m: return None
+        p=re.fullmatch(r'(\d+)((?:\.\d+)*)([a-z]?)',m.group(1))
+        if not p: raise ValueError('непонятный ?v='+m.group(1))
+        head=int(p.group(1)); tail=[int(x) for x in p.group(2).split('.')[1:]]
+        cache=head==317 and bool(tail)
+        num=[head//100,head%100] if head>=10000 else [head]
+        return cache,(num+tail,p.group(3)),m.group(1)
+    x,y=ver(a),ver(b)
+    if x is None or y is None: return y is None and x is not None
+    if x[0]!=y[0]:
+        # номер кэша появился со сборкой 317: он новее прежних сборок, а с 317 и дальше по числу не сравнить
+        other=y if x[0] else x
+        if other[1][0][0]>=317: raise ValueError('не сравнить ?v=%s и ?v=%s — выберите вручную'%(x[2],y[2]))
+        return x[0]
+    return x[1]>y[1]
 def html(o,t):
     # prefer theirs versions for same file with different ?v: tokenise scripts by src name
     def toks(s): return s.split('</script>')
@@ -33,9 +52,7 @@ def html(o,t):
         if k in [key(y) for y in res]:
             # pick higher ?v
             idx=[key(y) for y in res].index(k)
-            def v(s):
-                m=re.search(r'\?v=([0-9.]+)',s); return [int(p) for p in m.group(1).split('.')] if m else []
-            if v(x)>v(res[idx]): res[idx]=x
+            if newer(x,res[idx]): res[idx]=x
             continue
         j=i-1
         while j>=0 and key(O[j]) not in [key(y) for y in res]: j-=1
@@ -55,6 +72,6 @@ def late(o,t):
     ent=re.findall(r"(\w+): (\d+) (/\*.*?\*/)",o); have=set(re.findall(r"(\w+): \d+",t))
     add=''.join(f"{k}: {v} {c}, " for k,v,c in ent if k not in have)
     return t.replace('const LATE = { ','const LATE = { '+add,1)
-modes={'html':html,'theirs':theirs,'both':both,'set':setunion,'late':late}
+modes={'html':html,'ours':lambda o,t:o,'theirs':theirs,'both':both,'set':setunion,'late':late}
 for arg in sys.argv[1:]:
     p,mode=arg.split('=');resolve(p,modes[mode])

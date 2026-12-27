@@ -15,7 +15,8 @@ const schoolLanguageCatalog73={
  ng:['en',6,['fr','ar','zh'],12,.15], /* 569: C: английский; французский (соседи — франкоязычные), арабский на севере */
  jm:['en',6,['es','fr','zh'],12,.15], /* 572: C: английский; испанский — главный иностранный в школе */
  mn:['mn',7,['en','ru'],3,1] /* 573: C */,
- nz:['ja',9,['fr','zh','es'],13,.25] /* 571: японский — самый частый школьный язык; маори — по желанию (в игре нет; C) */
+ nz:['ja',9,['fr','zh','es'],13,.25], /* 571: японский — самый частый школьный язык; маори — по желанию (в игре нет; C) */
+ sg:['zh',7,['fr','ja','de'],13,.1] /* 580: второй язык матери (китайский у китайских семей), третий — по выбору */
 };
 const schoolLanguageBase73={autonomousMonth,ensureUX,start,schoolMenu,studyCard60,personSections42,languagesView16};
 function schoolIdentity73(person){return person?.id||s.saveId||s.name;}

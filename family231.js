@@ -16,7 +16,8 @@ const citizenshipRules231={nl:{months:60,dual:true},rs:{months:60,dual:true},ru:
  ng:{months:180,dual:false}, /* 569: A: натурализация — 15 лет; двойное — только у граждан по рождению */
  jm:{months:60,dual:true}, /* 572: A/B: натурализация (у граждан Содружества — регистрация) после 5 лет; двойное гражданство разрешено */
  mn:{months:60,dual:false}, /* 573: B */
- nz:{months:60,dual:true} /* 571: копия uk, C */
+ nz:{months:60,dual:true}, /* 571: копия uk, C */
+ sg:{months:24,dual:false} /* 580: гражданство — после двух лет ПМЖ, двойного нет */
 };
 if (typeof expansion95 !== 'undefined') {
   const months = {it:120,au:48,tr:60,za:60,th:60,no:96,in:132,id:60,eg:120,ma:60,pl:96};
