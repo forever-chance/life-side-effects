@@ -316,14 +316,14 @@
         "game_name": "Медицинский университет «Бугандо» · Мванза",
         "city": "Мванза",
         "kind": "medical university",
-        "public": true,
+        "public": false,
         "fields": [
           "medicine",
           "care"
         ],
         "prestige": 4,
         "selectivity": 4,
-        "tuition_local": "low на государственном месте; платное high",
+        "tuition_local": "high",
         "foreigners": true,
         "languages": "английский; суахили (часть курсов)",
         "programs": [

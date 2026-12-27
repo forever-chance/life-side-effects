@@ -130,13 +130,20 @@ if (typeof homeArt95 !== 'undefined' && typeof expansion95 !== 'undefined' && ex
       roomRent:scale(.012,.031),areas:['center','suburb'],note:''});
   }
 }
-/* 581 «Танзания, К0 и Д1»: дома Танзании — те же типы и картинки, что у ЮАР (как у Кении 366: квартиры и частные дома),
-   цены ЮАР записаны в рандах — множитель — отношение расходов Танзании и ЮАР в своих деньгах (expansion95 cost), как у
-   Монголии 573 (у Кении 366 и Нигерии 569 множитель в евро — цены там в рандах, запасной путь; не тронуто) (C).
+/* 581 «Танзания, К0 и Д1»: дома Танзании — те же типы и картинки, что у ЮАР (квартиры и частные дома, homeArt95), цены — по
+   той же формуле от расходов страны в шиллингах (expansion95.tz: cost) (C). Из готовых цен ЮАР не выводить: до сборки 585
+   они посчитаны в евро (cost / fx), с 585 — в рандах; так результат один и тот же при любой из них (× cost Танзании / ЮАР).
    Запасной вариант: цену объявления считает housingQuote97 по городу (economy97.tz). */
-if (typeof expansion95 !== 'undefined' && expansion95.tz && expansion95.za) {
-  const m = expansion95.tz.profile.cost / expansion95.za.profile.cost;
-  const k = a => a.map(n => Math.round(n * m));
-  for (const r of houseCatalog41.filter(x => x.country === 'za'))
-    houseCatalog41.push({...r, id: r.id.replace('house-za-', 'house-tz-'), country: 'tz', purchase: k(r.purchase), rent: k(r.rent), roomRent: k(r.roomRent), areas: r.areas ? [...r.areas] : r.areas, note: ''});
+if (typeof homeArt95 !== 'undefined' && typeof expansion95 !== 'undefined' && expansion95.tz) {
+  const annual = expansion95.tz.profile.cost;
+  for (const art of homeArt95.filter(a => a.country === 'za')) {
+    const flat = art.kind === 'flat';
+    const tier = {low:.7,mid:1,high:1.45}[art.tier];
+    const scale = (low,high) => [low,high].map(n => Math.round(n*annual*tier));
+    houseCatalog41.push({...art, id: art.id.replace('house-za-', 'house-tz-'), country: 'tz', name: flat ? 'Квартира в городском доме' : 'Частный жилой дом',
+      years:[1950,2026], floors:flat?[3,6]:[1,2], area:flat?[38,102]:[65,195],
+      rooms:flat?[2,5]:[3,7], bedrooms:flat?[1,3]:[2,5],
+      purchase:flat?scale(4,13):scale(7,20),rent:flat?scale(.023,.067):scale(.033,.09),
+      roomRent:scale(.012,.031),areas:['center','suburb'],note:''});
+  }
 }

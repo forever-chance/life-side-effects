@@ -70,7 +70,7 @@ const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCa
     check(require('./lib/ver454').cache(rd('offline-worker.js') || '', 454), '0. кэш life-offline-317.454 или новее');
     const look = game.filter(f => /\(\?<[=!]/.test(rd(f) || ''));
     check(!look.length, '0. правленые файлы — без lookbehind', look);
-    const claude = rd('CLAUDE.md') || '';
+    const claude = rd('docs/CLAUDE-full.md') || rd('CLAUDE.md') || ''; /* в main после 579 полные заметки переехали в docs/CLAUDE-full.md */
     check(/581 «Танзания, К0 и Д1»/.test(claude.split('\n## ')[0]) && /Танзания, основа с 581/.test(claude), '0. CLAUDE.md: сборка 581 и раздел «Танзания, основа»');
     check(!!rd('CHANGES-581.txt'), '0. CHANGES-581.txt');
     const ta = BASE ? { ok: false, out: '' } : sh('python3 tools/text_audit.py');
@@ -113,6 +113,23 @@ const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCa
     const F5 = JSON.parse(fx581 || '{}');
     check(F5.miss && !F5.miss.length && F5.zan === 'tz' && F5.eid && F5.sabe, '1. машины каталога tz — все в carNew2759; Занзибар — город страны; Ид по лунному году, Саба-Саба', fx581);
     check(ev("['танзанийское','сукума','чага','хая','маасаи','арабо-суахили'].every(o=>names271Data.origins&&names271Data.origins[o]&&names271Data.origins[o].f.length>=6&&demography165.tz.base[o]>0)") === true, '1. происхождения танзанийское, сукума, чага, хая, маасаи, арабо-суахили — пулы имён и доли в демографии');
+    /* 581 по проверке: справка о городах — четвёртое число это ВВП на душу в долларах (reference190), а не высота над морем */
+    const gdp = ev("cities.tz.map(c=>places190['tz|'+c][3][3])") || [];
+    check(gdp.length === 7 && gdp.every(x => x === 1160), '1. справка о городах tz: ВВП на душу — один национальный ориентир 1160 $ (Всемирный банк, 2021)', gdp);
+    const hr = ev("houseCatalog41.filter(r=>r.country==='tz').map(r=>r.rent[1]/expansion95.tz.profile.cost)") || [];
+    check(hr.length > 0 && hr.every(x => x > .02 && x < .15), '1. запасные цены домов tz — в шиллингах (верх аренды — 2–15% годовых расходов)', hr.slice(0, 4));
+    /* 581: цены домов tz не зависят от записи цен ЮАР (до 585 — в евро, с 585 — в рандах) — точная формула от расходов tz */
+    const hx = ev("(()=>{const t=houseCatalog41.filter(r=>r.country==='tz'),a=homeArt95.filter(a=>a.country==='za'),c=expansion95.tz.profile.cost;return t.length===a.length&&t.every(r=>{const f=r.kind==='flat',k=c*{low:.7,mid:1,high:1.45}[r.tier],eq=(x,l,h)=>x[0]===Math.round(l*k)&&x[1]===Math.round(h*k);return eq(r.purchase,f?4:7,f?13:20)&&eq(r.rent,f?.023:.033,f?.067:.09)&&eq(r.roomRent,.012,.031)})})()");
+    check(hx === true, '1. запасные цены домов tz — доли годовых расходов Танзании (верно и до, и после 585)');
+    const txt = ev("JSON.stringify([names271Data.countries.tz,['танзанийское','сукума','чага','хая','маасаи','арабо-суахили'].map(o=>names271Data.origins[o]),Object.values(prof290Data.paths).map(p=>p.tz),meet277Data.cuisines.tz,cities.tz.map(c=>places190['tz|'+c])])") || '';
+    const txt2 = (rd('eco501-data.js') || '').split('\n tz:[')[1] || '';
+    const bad581 = ['мачинга', 'MBChB', 'Нгосха', 'Мвайнаида', 'Зуухура', 'Мвинйи', 'Билабиле', 'Ндизи-нйама', 'бадж-бадж'].filter(w => txt.includes(w) || txt2.includes(w));
+    check(txt.length > 1000 && !bad581.length, '1. тексты и имена tz без поправленных проверкой ошибок', bad581);
+    /* 581: сверено с законами и статистикой — docs/countries/tz/sources.md */
+    const src581 = ev("JSON.stringify([citizenshipRules231.tz.months,migr332Pmj.tz.m,pensionTable283.tz.early.cut,pensionTable283.tz.ub.cap??null,inflation294Data.tz.y[2022][0],unis2791Data.countries.tz.length])");
+    check(src581 === JSON.stringify([96, 96, .036, null, 4.3, 20]), '1. сверенное: гражданство через 96 мес., досрочная пенсия −3,6% в год, пособие без потолка, инфляция 2022 — 4,3%', src581);
+    const bug = JSON.parse(local('docs/countries/tz/unis.json'))[0].institutions.find(u => u.game_name.includes('Бугандо'));
+    check(bug.public === false, '1. «Бугандо» — частный университет (TCU)', bug.public);
     // Разбор правленых файлов: строка tz — своя строка страновой таблицы, а не свойство внутри строки другой страны.
     if (!BASE) {
       let acorn = null; try { acorn = require('acorn'); } catch (e) { acorn = require('/opt/node-tools/node_modules/acorn'); }
@@ -190,6 +207,7 @@ const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCa
       });
       await det.install(ctx, { seed });
       const pg = await ctx.newPage(); const errors = [];
+      pg.setDefaultNavigationTimeout(240000); /* REF читается git show по файлу: на macOS первая загрузка дольше 30 с */
       pg.on('pageerror', e => errors.push(String(e.message)));
       await pg.goto('http://game.local/index.html');
       await pg.waitForFunction("typeof start==='function'&&document.querySelector('#country')");
