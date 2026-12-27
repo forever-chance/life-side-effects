@@ -25,7 +25,7 @@
  "economy97.countries": {
   "np": {
    "currency": "NPR",
-   "fx": 139.8,
+   "fx": 134.6,
    "salary": 30000,
    "cities": {
     "Катманду": [
@@ -56,7 +56,7 @@
    "K": 1,
    "om": 1,
    "pi": 1,
-   "nu": 0.52
+   "nu": 0.51
   },
   "c": "C",
   "src": "формальные зарплаты, как ng; nu — probe360_family",

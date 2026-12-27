@@ -69,7 +69,7 @@ const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCa
     check(require('./lib/ver454').cache(rd('offline-worker.js') || '', 456), '0. кэш life-offline-317.456 или новее');
     const look = game.filter(f => /\(\?<[=!]/.test(rd(f) || ''));
     check(!look.length, '0. правленые файлы — без lookbehind', look);
-    const claude = rd('CLAUDE.md') || '';
+    const claude = rd('docs/CLAUDE-full.md') || rd('CLAUDE.md') || ''; /* 583: после слияния main полные заметки — в docs/CLAUDE-full.md */
     check(/583 «Непал, К0 и Д1»/.test(claude.split('\n## ')[0]) && /Непал, основа с 583/.test(claude), '0. CLAUDE.md: сборка 583 и раздел «Непал, основа»');
     check(!!rd('CHANGES-583.txt'), '0. CHANGES-583.txt');
     const ta = BASE ? { ok: false, out: '' } : sh('python3 tools/text_audit.py');
@@ -114,6 +114,22 @@ const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCa
     const F5 = JSON.parse(fx583 || '{}');
     check(F5.miss && !F5.miss.length && F5.house > 0 && F5.fem === 'Шрестха' && F5.min < .2 && F5.ofw, '1. машины каталога np — все в carNew2759; дома np; «Шрестха» у дочери не склоняется; минимальная пенсия — социальная; строка заработков 410 есть, страна не открыта', fx583);
     check(ev("['непальское','неварское','тхару','мадхеси','шерпское'].every(o=>names271Data.origins&&names271Data.origins[o]&&names271Data.origins[o].f.length>=10)&&demography165.np.base['непальское']>0&&demography165.np.base['неварское']>0") === true, '1. происхождения непальское, неварское, тхару, мадхеси, шерпское — пулы имён и доли в демографии');
+    // 583, доделка: регрессии на найденные при проверке ошибки.
+    const hp = ev("(()=>{const city=economy97.countries.np.cities['Катманду'],flats=houseCatalog41.filter(h=>h.country==='np'&&h.floors[0]>=4),mid=a=>a.map(x=>(x[0]+x[1])/2).sort((a,b)=>a-b)[a.length>>1];return {m2:mid(flats.map(h=>[h.purchase[0]/h.area[0],h.purchase[1]/h.area[1]]))/city[2],rent:mid(flats.map(h=>h.rent))/city[1]}})()") || {};
+    check(hp.m2 > .15 && hp.m2 < 4 && hp.rent > .15 && hp.rent < 4, '1. дома np — в рупиях: метр и аренда каталога того же порядка, что в Катманду (economy97)', hp);
+    /* 583/585: каждая строка np — ровно доля годовых расходов в рупиях × класс картинки Индии; деление или умножение на курс ломает равенство */
+    const exact = ev("(()=>{const S={flat:{purchase:[4,13],rent:[.023,.067]},house:{purchase:[7,20],rent:[.033,.09]}},T={low:.7,mid:1,high:1.45},c=expansion95.np.profile.cost,art=homeArt95.filter(a=>a.country==='in'),rows=houseCatalog41.filter(h=>h.country==='np'),bad=[];for(const a of art){const id=a.id.replace('house-in-','house-np-'),r=rows.find(h=>h.id===id),w=v=>JSON.stringify(v.map(n=>Math.round(n*c*T[a.tier])));if(!r||JSON.stringify(r.purchase)!==w(S[a.kind].purchase)||JSON.stringify(r.rent)!==w(S[a.kind].rent)||JSON.stringify(r.roomRent)!==w([.012,.031]))bad.push(id)}return {n:rows.length,art:art.length,bad,cost:c===countries.np.cost}})()") || {};
+    check(exact.art > 0 && exact.n === exact.art && exact.cost && !exact.bad.length, '1. дома np: все ' + exact.n + ' строк — от расходов в рупиях по общей формуле каталога, без курса', exact);
+    const fall = ev("(()=>{const prev=s;s={visualSeed33:583};/* stableHome59 берёт зерно жизни */try{const med=a=>a.sort((x,y)=>x-y)[a.length>>1],ks=[...Array(9).keys()].map(i=>{const q=stableHome59('np','Катманду','suburb','v583:'+i,'flat'),m=housingQuote97('np','Катманду','suburb',q.areaM2,.5);return [q.purchase/m.purchase,q.rent/m.rent]});return [med(ks.map(k=>k[0])),med(ks.map(k=>k[1]))]}finally{s=prev}})()") || [];
+    check(fall.length === 2 && fall.every(k => k > .15 && k < 4), '1. запасной путь stableHome59 (жильё без объявления) в Катманду — того же порядка, что объявления: курс не применяется второй раз', fall);
+    const peg = ev("economy97.countries.np.fx/(economy97.countries.in.fx*1.6)");
+    check(Math.abs(peg - 1) < .01 && ev("expansion95.np.fx===economy97.countries.np.fx") === true, '1. курс np сходится с привязкой 1,6 к индийской рупии (NRB, 31.12.2021)', peg);
+    const india = ev("(()=>{const bad=['Розовый город','Удупи','Конкан','Девбхуми','Даббавала','Индус','Коваи','Нармада','Деккан','Нилгири','Ассам','Амритсари','Чандери','Каннаудж','Дарджилинг'];return org271Data.countries.np.roots.map(r=>r[0]).filter(n=>bad.includes(n))})()");
+    check(Array.isArray(india) && !india.length, '1. в корнях работодателей np нет названий по местам Индии', india);
+    const topics = ev("Object.values(meet277Data.museums.np).flat().filter(m=>/тханк/i.test(m[2])).map(m=>m[5])");
+    check(Array.isArray(topics) && topics.length === 1 && !/палеонтология/.test(topics[0]), '1. «Дом тханки» — не палеонтология', topics);
+    check(ev("!expansion95.np.surnames.includes('Раи')&&!extraNames256.np.surnames.includes('Раи')") === true, '1. фамилия «Рай» пишется одинаково во всех пулах np');
+    check(ev("news333Real.filter(e=>e.id==='np-ssm23').every(e=>!/двух мужчин/.test(e.x))") === true, '1. новость 2023 — о паре одного пола');
     // Сборщики: из источников
     if (!BASE) {
       const b1 = sh('python3 tools/names271_build.py --check'), b2 = sh('python3 tools/prof290_build.py --check'), b3 = sh('python3 tools/prof290_build.py --audit'),

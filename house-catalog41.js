@@ -131,10 +131,10 @@ if (typeof homeArt95 !== 'undefined' && typeof expansion95 !== 'undefined' && ex
   }
 }
 /* 583 «Непал, основа»: дома Непала — те же картинки, что у Индии (homeArt95: квартиры в новых домах и частные кирпичные дома
-   в несколько этажей), цены — по той же формуле от расходов страны (expansion95.np: cost / fx), как у поздних стран (C).
+   в несколько этажей), цены — по той же формуле от расходов страны (expansion95.np.profile.cost — уже в рупиях, на курс не делится) (C).
    Запасной вариант: цену объявления считает housingQuote97 по городу (economy97.np). */
 if (typeof homeArt95 !== 'undefined' && typeof expansion95 !== 'undefined' && expansion95.np) {
-  const annual = expansion95.np.profile.cost / expansion95.np.fx;
+  const annual = expansion95.np.profile.cost; /* 583: в рупиях, курс не применяется — как у остальных стран после 585 */
   for (const art of homeArt95.filter(a => a.country === 'in')) {
     const flat = art.kind === 'flat';
     const tier = {low:.7,mid:1,high:1.45}[art.tier];
