@@ -184,6 +184,7 @@ function findTables(G){
   const tables = [], catalogs = [], seen = new Set();
   const city = {}; try { const CI = ev('cities'); for(const cc of ALL) for(const c of (CI[cc] || [])) if(!city[c]) city[c] = cc; } catch(e){}
   const PREFIX = new RegExp('^(' + ALL.join('|') + ')[|:~\\-_.]');
+  const PREFIXK = new RegExp('^(' + KNOWN.join('|') + ')[|:~\\-_.]');
   function visit(v, p, d, root){
     if(!v || typeof v !== 'object' || seen.has(v)) return;
     seen.add(v);
@@ -220,10 +221,12 @@ function findTables(G){
         for(const k of ck) cnt[city[k]]++;
         if(Object.values(cnt).filter(Boolean).length >= 4){ catalogs.push({ path: p, root, field: 'ключ — город', n: keys.length, cnt }); return; }
       }
-      const pk = keys.filter(k => PREFIX.test(k));
+      // 582: большинство — по всем кодам реестра (как у таблиц выше), счёт — по странам ALL: иначе вузы новой страны в
+      // маленьком каталоге (prof290Data.uniLevels) прятали его из паспорта прежних.
+      const pk = keys.filter(k => PREFIXK.test(k));
       if(pk.length * 2 >= keys.length){
         const cnt = {}; for(const cc of ALL) cnt[cc] = 0;
-        for(const k of pk) cnt[k.match(PREFIX)[1]]++;
+        for(const k of pk){ const c = k.match(PREFIXK)[1]; if(c in cnt) cnt[c]++; }
         if(Object.values(cnt).filter(Boolean).length >= 4){ catalogs.push({ path: p, root, field: 'ключ «cc|…»', n: keys.length, cnt }); return; }
       }
     }

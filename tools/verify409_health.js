@@ -50,7 +50,7 @@ if (on(0)) {
     const H = sb.health409Country, A = sb.health409Age, bad = [], badA = [];
     for (const cc of CC.KNOWN) {
       const r = H[cc];
-      if (!r || !(r.m > 50 && r.f > r.m && r.f < 95 && r.q0 > 0 && r.q0 < 60 && /^[ABC]$/.test(r.c))) bad.push(cc + ':' + JSON.stringify(r));
+      if (!r || !(r.m > 50 && r.f > r.m && r.f < 95 && r.q0 > 0 && r.q0 < (cc === 'ng' ? 80 : 60) /* 582, решение Ани: в Нигерии младенческая смертность выше 60‰ (NDHS 2023–24: 63; оценки 2024: около 70) */ && /^[ABC]$/.test(r.c))) bad.push(cc + ':' + JSON.stringify(r));
       const a = A[cc];
       if (!a || !['m', 'f'].every(g => Number.isFinite(a[g]) && a[g] > 55 && a[g] < 110)) badA.push(cc + ':' + JSON.stringify(a));
     }

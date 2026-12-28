@@ -7,10 +7,11 @@
 //   node tools/verify582_ng.js           — с индексом цен 294
 //   INF=off node tools/verify582_ng.js   — без индекса
 //   BASE=1 — index.html и файлы игры из REF (по умолчанию ca4e1972 — слияние 574, последняя с ng ready:false): падает.
-//   ONLY=0,1,2,3,4,5,6,7 — только эти разделы; MONTHS=60 — сколько месяцев жизней; LREF=1 — побайтовая сверка §6.
+//   ONLY=0,1,2,3,4,5,6,7,8 — только эти разделы; MONTHS=60 — сколько месяцев жизней; LREF=1 — побайтовая сверка §6.
 // Разделы: 0 — подключение; 7 — Д2; 1 — фильмы; 2 — книги и пьесы; 3 — артисты; 5 — открытие данными;
 // 4 — браузер: открытие, клуб, студия, репертуар, кино, концерты в Лагосе, свои дела (7 вариантов, 24 мес.), названия; жизни ng с рождения и с 18 лет;
-// 6 — жизни ru (с рождения), de (с 18), ke (с рождения) в REF и в 582 при __pendingCountries = ['ng', 'pe'] (побайтово — только LREF=1).
+// 6 — жизни ru (с рождения), de (с 18), ke (с рождения) в REF и в 582 при __pendingCountries = ['ng', 'pe'] (побайтово — только LREF=1);
+// 8 — браузер: «Случайная семья» в Нигерии (cfg582): доля пар одного народа, редкость приезжих, гражданство, ручной режим.
 'use strict';
 const fs = require('fs'), path = require('path'), cp = require('child_process');
 const ROOT = path.resolve(__dirname, '..');
@@ -82,6 +83,9 @@ if (on(7)) {
   check(!H.error && H.c && H.a && H.a.m > 55 && H.a.m < 85 && H.a.f > H.a.m && H.a.f < 90 && !(H.a.m === 63.8 && H.a.f === 70.8), '7. health409Age.ng — подобрано по траекториям Нигерии (мужчины < женщины; в 569 стояло по Кении)', H);
   const HC = ev(['expansion95.js', 'house-catalog41.js'], '(()=>{const z=houseCatalog41.filter(x=>x.country==="za"),n=houseCatalog41.filter(x=>x.country==="ng");const r=z.length&&n.length?n[0].purchase[0]/z[0].purchase[0]:0;return {n:n.length,z:z.length,r:r,want:expansion95.ng.profile.cost/expansion95.za.profile.cost};})()');
   check(!HC.error && HC.n > 0 && HC.n === HC.z && Math.abs(HC.r / HC.want - 1) < .01, '7. houseCatalog41: цены домов ng — дома ЮАР × cost Нигерии / cost ЮАР (ранды → найры, по проверке 581)', HC);
+  const OG = ev(['org271-data.js'], '(()=>{const c=org271Data.countries.ng;return {types:c.typeNames,roots:c.roots.map(r=>r[0])};})()');
+  const donor = OG.error ? [] : [...OG.types, ...OG.roots].filter(x => /Шебин|Шиса-ньяма|Сафари-лодж|Шопрайт/.test(x));
+  check(!OG.error && !donor.length, '7. названия организаций ng — без донорских «Шебин», «Шиса-ньяма», «Сафари-лодж» и настоящей сети «Шопрайт»', OG.error || donor);
   const E = ev(['eco501-data.js'], 'cfg501.dust.ng');
   check(!BASE && Array.isArray(E) && E.length >= 2 && E.includes(0) && E.includes(11), '7. eco501: харматтан — пыль с декабря по февраль', E);
   let rules = null; try { rules = JSON.parse(rd('docs/prof295/rules.json')); } catch (e) {}
@@ -172,7 +176,7 @@ if (on(5)) {
 
 // ---------- 4, 6. браузер ----------
 (async () => {
-  if (!on(4) && !on(6)) { console.log(`\n${pass} прошло, ${fail} упало`); process.exit(fail ? 1 : 0); }
+  if (!on(4) && !on(6) && !on(8)) { console.log(`\n${pass} прошло, ${fail} упало`); process.exit(fail ? 1 : 0); }
   const { chromium } = require('playwright');
   const browser = await chromium.launch();
   const cache = {};
@@ -361,6 +365,40 @@ if (on(5)) {
         check(!BASE && /* 541: побайтовая сверка с давним REF меряет все сборки после него (440 и дальше — новые профессии на рынке) — только при LREF=1; без него — жизнь без ошибок */ (!process.env.LREF || same) && !/^ERR/.test(a.snaps[0]) && a.snaps[0].length > 1000, '6. ' + country + ', ' + age + ' лет: ' + MONTHS + ' мес. в REF и в 582 при __pendingCountries=[ng] — JSON.stringify(s) побайтово (' + a.snaps.length + ' снимков)', where || a.snaps[0].slice(0, 200));
         check(!a.errors.length && !b.errors.length, '6. ' + country + ': без ошибок страницы', [a.errors.slice(0, 2), b.errors.slice(0, 2)]);
       }
+    }
+    // ---------- 8. «Случайная семья» в Нигерии (cfg582) ----------
+    if (on(8)) {
+      const { pg, ctx, errors } = await page({ seed: 5829, country: 'ng', age: '0', gender: 'f' });
+      const r = await pg.evaluate(() => {
+        const WA = ['бенинское', 'ганское', 'тоголезское', 'нигерское', 'малийское'], NG = ['хауса', 'йоруба', 'игбо', 'нигерийское'];
+        const born = mode => { s = null; intro(); document.getElementById('country').value = 'ng'; document.getElementById('startAge').value = '0'; document.getElementById('name').value = '';
+          document.getElementById('familyOrigin17').value = mode; start(); if ($('#modal').open) closeModal(); return s.people.filter(p => ['Мать', 'Отец'].includes(p.role)); };
+        const out = { n: 300, pairs: 0, same: 0, west: 0, foreign: 0, dual: [], settled: [], manual: null };
+        for (let i = 0; i < out.n; i++) {
+          const ps = born('random'), o = ps.map(p => p.origins[0]), away = ps.some(p => p.birthCountry !== 'ng');
+          if (away) out.foreign++; else if (o.some(x => WA.includes(x))) out.west++;
+          else if (ps.length === 2 && o.every(x => NG.includes(x))) { out.pairs++; if (o[0] === o[1]) out.same++; }
+        }
+        const keep = { modes: cfg582.modes, foreign: cfg582.foreign };
+        for (const cc of ['in', 'cn']) for (const plan of ['mixed', 'migrant', 'settled']) {
+          cfg582.modes = { [plan]: 1 }; cfg582.foreign = { [cc]: 1 };
+          for (let i = 0; i < 4; i++) {
+            const ps = born('random'), c = s.citizenships;
+            if (c.includes('ng') && c.includes(cc)) out.dual.push(cc + ' ' + plan + ' ' + c.join('+'));
+            if (plan === 'settled' && (c.join() !== 'ng' || ps.some(p => p.citizenships.join() !== 'ng'))) out.settled.push(c.join('+'));
+          }
+        }
+        Object.assign(cfg582, keep);
+        out.manual = born('migrant').map(p => p.birthCountry).join();
+        return out;
+      });
+      const share = r.same / r.pairs;
+      check(share > .82 && share < .93, '8. местные пары: один народ у 85–90% (на 300 семьях — 82–93%)', [r.same, r.pairs]);
+      check(r.foreign <= 8 && r.west >= 1 && r.west <= 18, '8. случайная семья: приезжие редки, корни из соседних стран есть и редки', [r.foreign, r.west]);
+      check(!r.dual.length && !r.settled.length, '8. нет двойного гражданства с Индией и Китаем; натурализованные — только нигерийцы', [r.dual, r.settled]);
+      check(/^uk(,uk)?$/.test(r.manual), '8. ручной режим «мигранты» — как прежде', r.manual);
+      check(!errors.length, '8. без ошибок страницы', errors.slice(0, 3));
+      await ctx.close();
     }
   } finally { await browser.close(); }
   console.log(`\n${pass} прошло, ${fail} упало`);
