@@ -67,7 +67,7 @@ Object.assign(event406If,{
  late:()=>{
   const T=tick407();
   if((s.money344?.late||[]).some(x=>x&&Number.isFinite(x.t)&&T-x.t<=3))return true;
-  return (s.debts||[]).some(d=>d&&d.type==='bill32'&&fin407(d.balance)>.01&&d.repayment35?.status!=='active');
+  return (s.debts||[]).some(d=>d&&d.type==='bill32'&&fin407(d.balance)>.01&&(d.repayment35?.status!=='active'||d.repayment35.c578!=null/* 578 */));
  },
  // своему ребёнку исполнилось 6 (первые 4 месяца), он живёт с вами
  school6:()=>(s.people||[]).some(p=>{

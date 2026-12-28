@@ -90,7 +90,7 @@ function events344(cc) {
   // (ремонт 331, развод 341, иск 334, аванс 327, долг дела 312, лечение 284), — график, а не просрочка: у них считаются
   // только неполные платежи по графику.
   if (C.billKinds.includes(d.billKind32)) for (const h of d.history32 || []) if (fin344(h.added) > .01) out.push({ t: h.tick, w: C.w.bill, k: 'bill' });
-  for (const h of d.repayment35?.history || []) if (h.key && Number.isFinite(h.due) && fin344(h.paid) + .01 < h.due) out.push({ t: h.tick, w: C.w.bill, k: 'plan' });
+  for (const h of [...(d.repayment35?.history || []), ...(typeof late578 === 'function' ? late578(d) : [])] /* 578: и пропуски графика, который сменило взыскание */) if (h.key && Number.isFinite(h.due) && fin344(h.paid) + .01 < h.due) out.push({ t: h.tick, w: C.w.bill, k: 'plan' });
  }
  return out.filter(e => Number.isFinite(e.t) && T - e.t >= 0 && T - e.t <= C.keep);
 }
@@ -110,7 +110,7 @@ function old344(T) {
 function decayPts344(ev, at) { const C = C344.credit; return ev.reduce((n, e) => at - e.t > C.keep ? n : n + e.w * Math.pow(.5, Math.max(0, at - e.t) / C.half), 0); }
 function overdueNow344(cc) {
  const T = t344(), C = C344.credit;
- return (s.debts || []).some(d => d.type === 'bill32' && d.country === cc && d.balance > .01 && d.repayment35?.status !== 'active' &&
+ return (s.debts || []).some(d => d.type === 'bill32' && d.country === cc && d.balance > .01 && (d.repayment35?.status !== 'active' || d.repayment35.c578 != null /* 578 */) &&
   T - fin344(d.history32?.find(h => fin344(h.added) > .01)?.tick ?? d.started, T) >= C.overdueAfter);
 }
 function credit344(cc) {
