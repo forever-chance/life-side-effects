@@ -39,6 +39,8 @@
 
 Сверх этого: `handoff/codex` (снимок интеграции с этим документом), `local/wip-art` (WIP: значок и картинки стран, не подключены). `dispatcher`, `portr` — уже поглощены, удалять без разрешения нельзя.
 
+**Если вы работаете из клона GitHub:** ветки называются так же, с префиксом `origin/` (`origin/handoff/codex`, `origin/local/portraits-39521`, `origin/local/nigeria-582`, `origin/local/tanzania-581`, `origin/local/nepal-583`, `origin/local/wip-art`); вместо `local/integration` берите `handoff/codex`. Копии на диске, незакоммиченные файлы (логи смертности Нигерии) и листы портретов есть только на Mac Ани и в папке `Life-Side-Effects-Codex` на рабочем столе.
+
 ## 3. Статус сборок
 
 | Сборка | Коммит | Где | Статус |
