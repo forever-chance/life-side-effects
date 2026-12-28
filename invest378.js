@@ -261,13 +261,18 @@ function innerLines378(L){
    for(const j in F.bought)if(+j>=t)delete F.bought[j];
    if(v>=.5&&a)F.bought[t]={[hkey378(a.k,s.country)]:{u:v/price378(a.k,s.country,t),b:v}};
   }
-  if(v>=.5)L.out.push({id:'invest378',label:fill378(T378.line.put,{K:kname378(rd378().auto.k)}),v,note:T378.line.putNote});
+  /* 577: образ жизни 282 видит настроенное пополнение целиком — иначе освободившееся тратами он потратил бы второй раз;
+     до суммы месяца (due) строку уменьшает outerLines378 */
+  const full=autoFull378();
+  if(full>=.5)L.out.push({id:'invest378',label:fill378(T378.line.put,{K:kname378(rd378().auto.k)}),v:full,due:v,note:T378.line.putNote});
  }catch(e){console.error(e);}
  return L;
 }
 function outerLines378(L){
  try{
   if(!L||L.minor||!Array.isArray(L.out)||!on378()||Z378.quiet||!adult378())return L;
+  const i=L.out.findIndex(l=>l.id==='invest378');
+  if(i>=0){const l=L.out[i];if(l.due>=.5)l.v=l.due;else L.out.splice(i,1);}
   const t=t378();
   for(const w of rd378()?.w||[]){
    if(eff378(w)!==t)continue;
