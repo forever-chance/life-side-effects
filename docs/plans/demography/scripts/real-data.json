@@ -1,0 +1,29 @@
+{
+ "note": "Только значения, увиденные в открытых источниках 28.12.2026. migrant_stock — доля родившихся за рубежом (или иностранцев) среди ВСЕГО населения; это не доля семей. births_* — доля рождений.",
+ "migrant_stock_2024": {
+  "source": "UN DESA International Migrant Stock 2024 через World Bank, индикатор SM.POP.TOTL.ZS",
+  "url": "https://data.worldbank.org/indicator/SM.POP.TOTL.ZS",
+  "values": {"ae":74.0,"ar":4.3,"au":30.4,"br":0.7,"ca":22.2,"cn":0.1,"de":19.8,"eg":1.0,"es":18.5,"fr":13.8,"uk":17.1,"id":0.2,"in":0.3,"it":11.0,"jm":0.8,"jp":2.8,"kz":10.1,"ke":1.8,"kr":3.5,"ma":0.3,"mx":1.3,"mn":0.6,"ng":0.6,"nl":16.2,"no":18.2,"np":1.6,"nz":28.2,"pe":5.4,"ph":0.1,"pl":4.5,"ru":5.3,"sg":48.7,"rs":10.6,"th":4.4,"tr":8.1,"tz":0.7,"us":15.2,"za":4.1}
+ },
+ "births": {
+  "uk": {"mother_foreign":33.9,"both_foreign":26.7,"one_foreign":12.7,"year":2024,"area":"Англия и Уэльс","top":"Индия 4,4% рождений, Пакистан 3,6%, Нигерия 2,5%, Румыния 2,0%, Бангладеш 1,7% (по матери)","source":"ONS, Births by parents' country of birth 2024","url":"https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/livebirths/datasets/parentscountryofbirth"},
+  "de": {"mother_foreign":32.9,"year":2024,"source":"Eurostat demo_facbc (по сводке birthrate.io)","url":"https://www.birthrate.io/fertility/foreign-born-mothers"},
+  "es": {"mother_foreign":33.2,"year":2024,"source":"Eurostat demo_facbc","url":"https://www.birthrate.io/fertility/foreign-born-mothers"},
+  "no": {"mother_foreign":27.1,"year":2024,"source":"Eurostat demo_facbc","url":"https://www.birthrate.io/fertility/foreign-born-mothers"},
+  "fr": {"mother_foreign":26.1,"year":2024,"source":"Eurostat demo_facbc","url":"https://www.birthrate.io/fertility/foreign-born-mothers"},
+  "it": {"mother_foreign":22.4,"year":2024,"source":"Eurostat demo_facbc","url":"https://www.birthrate.io/fertility/foreign-born-mothers"},
+  "nl": {"mother_foreign":22.0,"year":2024,"source":"Eurostat demo_facbc","url":"https://www.birthrate.io/fertility/foreign-born-mothers"},
+  "us": {"mother_foreign":20.5,"year":2025,"source":"US Census ACS B13008 (опрос; по свидетельствам о рождении на несколько пунктов выше)","url":"https://www.birthrate.io/fertility/foreign-born-mothers"},
+  "pl": {"mother_foreign":7.4,"year":2024,"source":"Eurostat demo_facbc","url":"https://www.birthrate.io/fertility/foreign-born-mothers"},
+  "rs": {"mother_foreign":6.4,"year":2024,"source":"Eurostat demo_facbc","url":"https://www.birthrate.io/fertility/foreign-born-mothers"},
+  "ca": {"mother_foreign":42.3,"year":2024,"source":"Statistics Canada 91F0015M2025004 (данные 2024 предварительные)","url":"https://www150.statcan.gc.ca/n1/pub/91f0015m/91f0015m2025004-eng.htm"},
+  "au": {"mother_foreign":36.8,"year":2025,"source":"ABS Births, Australia 2025 (по сводке nexusstats.au)","url":"https://www.abs.gov.au/statistics/people/population/births-australia/latest-release"},
+  "jp": {"any_foreign":5.4,"one_foreign":2.2,"both_foreign":3.2,"year":2024,"basis":"гражданство","source":"MHLW, демографическая статистика с иностранцами 1955–2024","url":"https://www.mhlw.go.jp/toukei/saikin/hw/jinkou/tokusyu/gaikoku26/dl/gaikyo_r08.pdf"},
+  "kr": {"any_foreign":5.6,"year":2024,"basis":"мультикультурные семьи (включая натурализованных); семьи из двух иностранцев не входят","source":"Statistics Korea, Vital Statistics of Immigrants 2024","url":"https://mods.go.kr/boardDownload.es?bid=11743&list_no=439525&seq=2"}
+ },
+ "interethnic": {
+  "ng": {"value":8.7,"year":2018,"source":"DHS, по Journal of International Development 2021 (10.1002/jid.3535)","url":"https://onlinelibrary.wiley.com/doi/full/10.1002/jid.3535"},
+  "ke": {"value":8.8,"year":2014,"source":"DHS, там же","url":"https://onlinelibrary.wiley.com/doi/full/10.1002/jid.3535"},
+  "cn": {"value":3.7,"year":2010,"source":"перепись КНР, Wang 2026","url":"https://www.yanwenwang.com/publications/publications/wangThreeDecadesInterethnic2026.pdf"}
+ }
+}
