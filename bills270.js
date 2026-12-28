@@ -70,7 +70,8 @@ function billsJoin270(keep,parts){
  const all=[keep,...parts],sum=k=>all.reduce((n,d)=>n+(Number(d[k])||0),0),min=k=>Math.min(...all.map(d=>d[k]).filter(Number.isFinite));
  const live=all.filter(d=>(Number(d.balance)||0)>.01),scheduled=live.length>0&&live.every(d=>d.status32==='scheduled');
  // Всё, что сводится, — с каждого долга по разу, до того как оставшийся долг возьмёт недостающие поля.
- const history=all.flatMap(d=>d.history32||[]),plans=billsUniq270(all.map(d=>d.repayment35).filter(Boolean));
+ const history=all.flatMap(d=>d.history32||[]),plans0=billsUniq270(all.map(d=>d.repayment35).filter(Boolean)),
+  plans=plans0.some(p=>p.c578==null&&['active','review'].includes(p.status))?plans0.filter(p=>p.c578==null):plans0; /* 578: ваша договорённость главнее взыскания — в одну сумму не складываются */
  const earlier=all.flatMap(d=>d.previousPlans35||[]),talks=all.map(d=>d.negotiation35).filter(Boolean),asked=billsUniq270(all.flatMap(d=>d.negotiations35||[]));
  for(const d of parts)for(const k of Object.keys(d))if(keep[k]===undefined&&!billsOwn270.has(k))keep[k]=d[k];
  keep.balance=sum('balance');keep.principal=sum('principal');keep.paid=sum('paid');

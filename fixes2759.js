@@ -235,7 +235,7 @@ mortgageQuote43=function(q,down=.2,years=20,live=true,joint){
  if(!validListing41(q,'buy'))add('Объявление больше не действует');
  if(s.age<18||s.age+years>80)add('Срок должен завершиться до 80 лет');
  if(income<=0)add(mortgageNoIncome2759,{text:'Нужен доход, который видит банк: работа, своё дело, гонорары, сдача жилья или пенсия',short:'нет дохода, который видит банк'});
- if((s.creditBlockedUntil||0)>s.clock.ticks||activeDebts().some(d=>d.missed>=3||d.type==='bill32'&&d.balance>.01&&d.repayment35?.status!=='active'))add('Сначала нужно урегулировать просрочки');
+ if((s.creditBlockedUntil||0)>s.clock.ticks||activeDebts().some(d=>d.missed>=3||d.type==='bill32'&&d.balance>.01&&(d.repayment35?.status!=='active'||d.repayment35.c578!=null/* 578: взыскание ещё не оплачено */)))add('Сначала нужно урегулировать просрочки');
  if(activeDebts().filter(d=>d.mortgage43).length>=2||s.properties.length>=5)add('Достигнут лимит объектов или ипотек');
  if(income>0&&payment+otherLoans>income*.4){
   const loans=otherLoans>=.5?' и другие кредиты '+money(otherLoans):'';

@@ -159,7 +159,8 @@ function liq378(t=t378()){
 }
 
 // ---------- деньги к началу месяца ----------
-function cashStart378(){
+function cashStart378(){const v=cashRaw378();return typeof left578==='function'?left578(v):v;} /* 578: без денег под старый долг и запас на год */
+function cashRaw378(){
  if(typeof at27514Cash!=='undefined'&&Number.isFinite(at27514Cash))return at27514Cash;
  const I=Z378.inM;
  if(I&&I.s===s&&t378()===I.T+1&&Number.isFinite(I.cash))return I.cash;
@@ -170,6 +171,7 @@ function autoFull378(){
  const a=rd378()?.auto;
  if(!a||!adult378()||a.cc!==s.country)return 0;
  const t=t378();if(t<=fin378(a.t0)||a.paid===t)return 0;
+ if(typeof pause578==='function'&&pause578())return 0; /* 578: пока не закрыт старый долг — на паузе, настройка остаётся */
  /* 577: деньги, что в этом месяце уйдут по долгам, в автопополнение не идут (счёт не уходит в минус) */
  const debt=typeof lab577==='function'&&lab577()&&typeof debtPay282==='function'?debtPay282():0;
  return cashStart378()-debt>=a.amt+C378.autoReserve*E378()?a.amt:0;
@@ -180,7 +182,7 @@ function want378(){
  const S=C378.spend;
  if(!spendOn378()||s.age<S.age)return 0;
  const E=E378(),G=typeof guard577==='function'?guard577():{owed:0,loans:0};
- const ex=cashStart378()-G.owed+value378(t378())-Math.max(S.keep*E,S.reserve*E+G.loans);
+ const ex=Math.min(cashStart378(),cashRaw378()-G.owed)+value378(t378())-Math.max(S.keep*E,S.reserve*E+G.loans);
  if(!(ex>0))return 0;
  // Как аннуитет: излишек с ожидаемой реальной доходностью r уходит ровными суммами до until лет.
  const n=Math.max(S.minYears,S.until-s.age),a=S.r>0?S.r/(1-Math.pow(1+S.r,-n)):1/n,v=S.share*ex*a/12;
@@ -216,7 +218,7 @@ function spendPlan378(){
  if(!adult378())return none;
  const t=t378(),z=rd378();
  if(z?.ddT===t)return none;
- const S=C378.spend,E=E378(),cash=cashStart378(),pv=value378(t);
+ const S=C378.spend,E=E378(),cash=cashStart378(),raw=cashRaw378(),pv=value378(t);
  /* 577: owed — уже причитается другим (просрочки, недоимка), short — чего доход месяца не покроет (долги, обязательное) */
  const H=typeof held577==='function'?held577():{owed:0,short:0};
  /* 577: автопополнение трат не отменяет — само меньше на их сумму (autoDue378); без 577 — как раньше: стоит пополнение, не тратим */
@@ -226,8 +228,8 @@ function spendPlan378(){
  if(K)want=K.total;
  /* 577: часть трат, на которую уменьшено автопополнение, — из его денег (со счёта и так ушли бы); остальное — как было */
  const own=K?Math.min(want,autoFull378()):0;
- const fromCash=own+Math.min(want-own,Math.max(0,cash-H.owed-H.short-S.reserve*E-(H.loans||0)-own)); /* 577: занятое этим месяцем и платежи на год вперёд — из вложений */
- const R=C378.refill,fill=pv>0&&cash<R.lo*E?R.to*E-cash:0;
+ const fromCash=own+Math.min(want-own,Math.max(0,Math.min(cash,raw-H.owed-H.short)-S.reserve*E-(H.loans||0)-own)); /* 577: занятое этим месяцем и платежи на год вперёд — из вложений */
+ const R=C378.refill,fill=pv>0&&raw<R.lo*E?R.to*E-raw:0;
  let rest=want-fromCash+fill,net=0,tax=0;const sells=[];
  if(rest>.01&&pv>0){
   const rate=taxRate378(),list=hold378().slice().sort((a,b)=>(a.k==='bond'?0:1)-(b.k==='bond'?0:1)||(a.cc<b.cc?-1:a.cc>b.cc?1:0));
@@ -454,10 +456,11 @@ function rowsInvest378(){
  }
  for(const w of rd378()?.w||[])rows.push({label:T.rowWait,value:fill378(T.rowWaitV,{S:money378(wNet378(w).net),K:T.kinds[w.k]?.short||w.k})});
  const a=rd378()?.auto;
+ const hold=typeof guard578==='function'?guard578():null; /* 578 */
  /* 577: сколько уйдёт в следующем месяце — вместе с тем, на сколько пополнение уменьшат дополнительные траты */
  if(a){
   const nx=typeof at27514==='function'?at27514(1,()=>({full:autoFull378(),put:autoDue378()})):null,less=!!(nx&&nx.full&&nx.put<nx.full);
-  rows.push({label:T.rowAuto,value:fill378(less?nx.put?T.rowAutoCut:T.rowAutoHeld:cashStart378()>=a.amt+C378.autoReserve*E378()?T.rowAutoV:T.rowAutoSkip,{S:money378(less&&nx.put?nx.put:a.amt),K:T.kinds[a.k]?.short||a.k})});
+  rows.push({label:T.rowAuto,value:fill378(hold?T578.autoRow:less?nx.put?T.rowAutoCut:T.rowAutoHeld:cashStart378()>=a.amt+C378.autoReserve*E378()?T.rowAutoV:T.rowAutoSkip,{S:money378(less&&nx.put?nx.put:a.amt),K:T.kinds[a.k]?.short||a.k})});
  }
  const Y=s.year-1;
  rows.push({label:T.rowLast,value:fill378(T.rowLastV,{F:pct378(yearRet378('fund',s.country,Y)),B:pct378(yearRet378('bond',s.country,Y))})});
@@ -479,8 +482,9 @@ function investMenu378(){
   opts.push({label,disabled:!!why,why,hint:why||fill378(cash-v<C378.refill.lo*E?T.putLow:T.putHint,{K:T.kinds[k].risk,L:money378(cash-v),M:C378.refill.lo}),fn:()=>{put378(k,v);investMenu378();}});
   if(m===C378.put[1])main.push(label);
  }
- {const v=Math.floor(cash-C378.keepPut*E),why=young||(v<E?fill378(T.putWhyAll,{M:C378.keepPut}):'');
-  opts.push({label:fill378(T.putAll,{S:money378(Math.max(0,v))}),disabled:!!why,why,hint:why||fill378(T.putHint,{K:T.kinds[k].risk,L:money378(cash-Math.max(0,v))}),fn:()=>{put378(k,v);investMenu378();}});}
+ const g=!young&&typeof guard578==='function'?guard578():null,gt=g?{D:money378(g.d),G:money378(g.keep)}:null; /* 578: старый долг и запас на год — не во вложения */
+ {const v=Math.floor(cash-Math.max(C378.keepPut*E,g?g.keep:0)),why=young||(v<E?g?fill378(T578.putWhy,gt):fill378(T.putWhyAll,{M:C378.keepPut}):'');
+  opts.push({label:fill378(T.putAll,{S:money378(Math.max(0,v))}),disabled:!!why,why,hint:why||fill378(T.putHint,{K:T.kinds[k].risk,L:money378(cash-Math.max(0,v))})+(g?'. '+fill378(T578.putHint,gt):''),fn:()=>{put378(k,v);investMenu378();}});}
  const hv=hold378().filter(h=>h.k===k).reduce((n,h)=>n+availU378(h)*price378(h.k,h.cc,t)*fx378(h.cc,s.country),0);
  /* 378: база — только тех единиц, что ещё не в заявках (налог в подсказке — по уже поданной заявке не считается дважды) */
  const hb=hold378().filter(h=>h.k===k).reduce((n,h)=>n+(fin378(h.u)>0?fin378(h.b)*availU378(h)/fin378(h.u):0)*fx378(h.cc,s.country),0);
@@ -492,7 +496,7 @@ function investMenu378(){
  const a=rd378()?.auto;
  for(const m of C378.auto){
   const v=nice378(E*m);if(a&&a.k===k&&Math.abs(a.amt-v)<.5)continue;
-  opts.push({label:fill378(T.auto,{S:money378(v)}),disabled:!!young,why:young,hint:young||fill378(T.autoHint,{M:C378.autoReserve}),fn:()=>{setAuto378(k,v);investMenu378();}});
+  opts.push({label:fill378(T.auto,{S:money378(v)}),disabled:!!young,why:young,hint:young||fill378(T.autoHint,{M:C378.autoReserve})+(g?'. '+T578.autoHint:''),fn:()=>{setAuto378(k,v);investMenu378();}});
  }
  if(a)opts.push({label:T.autoStop,fn:()=>{setAuto378(k,0);investMenu378();}});
  const spOn=spendOn378();

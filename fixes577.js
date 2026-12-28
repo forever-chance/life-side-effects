@@ -41,6 +41,9 @@ function tick577(){return s?.clock?.ticks??0;}
 // «Дополнительные траты» (выключатель в «Вложениях», 378): выключены — не тратит и не помогает ни 577, ни 378.
 function extra577(){return typeof spendOn378!=='function'||spendOn378();}
 function cash577(){return typeof cashStart378==='function'?fin577(cashStart378(),fin577(s.cash)):fin577(s.cash);}
+// 577 и 578: деньги без того, что причитается другим; старый долг 578 (left578 внутри cashStart378) — один раз.
+function raw577(){return typeof cashRaw378==='function'?fin577(cashRaw378(),fin577(s.cash)):cash577();}
+function own578cash577(){return Math.min(cash577(),raw577()-owed577());}
 // Вклады 455 на сегодня — без тех, чей срок прошёл раньше этого месяца (577 по проверке): в прогнозе закрытый вклад
 // остаётся в списке, а его деньги уже на счёте (строка dep455) — без отбора запас считался бы дважды и прогноз
 // расходился с месяцем (у месяца вклад к этому времени уже снят).
@@ -104,10 +107,10 @@ function held577(){
 // к началу месяца: месяц считает план до своих дел (до покупок автопополнения 378 и закрытия вкладов 455), прогноз — на
 // тике месяца.
 function wealth577(){
- let w=cash577();
+ let w=own578cash577();
  try{if(typeof value378==='function'&&s.invest378)w+=fin577(value378(tick577()));}catch(e){}
  try{if(s.money455)w+=dep577();}catch(e){}
- return w-owed577();
+ return w;
 }
 // Свой заработок месяца (зарплата, пенсия, пособие — own27514 на текущем тике): у кого он больше incK средних месячных
 // зарплат страны, у того и нужный запас больше — в его мерке (богатым — больше, обычным — как в таблице). Мерка —
@@ -217,8 +220,8 @@ function plan577(own){
  const E=E577(),held=cfg577.reserve*E+loans577(),ex=wealth577()-Math.max(keepE577(own)*cfg577.top,held);
  if(!(ex>0))return none;
  const want=ex*rate577(s.age)/12;
- let free=cash577()-owed577()-held;
- if(free>0&&want>=cfg577.min*E)free-=short577(true);
+ let free=own578cash577()-held;
+ if(free>0&&want>=cfg577.min*E)free=Math.min(free,raw577()-owed577()-held-short577(true));
  const budget=Math.min(want,Math.max(0,free));
  if(!(budget>=cfg577.min*E))return {...none,ex};
  const S=split577(budget,cfg577.moodMin*E);
