@@ -1,0 +1,375 @@
+﻿Страна;Ранг;Страна происхождения (ООН);Код в игре;Мигрантов 2024;Доля среди мигрантов страны, %
+nl;1;Türkiye;tr;217388;7,4
+nl;2;Poland;pl;210981;7,1
+nl;3;Suriname;;177165;6,0
+nl;4;Morocco;ma;176423;6,0
+nl;5;Syrian Arab Republic;;153160;5,2
+nl;6;Germany;de;125024;4,2
+nl;7;Ukraine;;120222;4,1
+nl;8;Indonesia;id;100339;3,4
+nl;9;China;cn;82477;2,8
+nl;10;India;in;76806;2,6
+rs;1;Bosnia and Herzegovina;;277641;39,0
+rs;2;Croatia;;223325;31,3
+rs;3;Montenegro;;57943;8,1
+rs;4;North Macedonia;;34921;4,9
+rs;5;Germany;de;17967;2,5
+rs;6;Russian Federation;ru;11961;1,7
+rs;7;Ukraine;;10681;1,5
+rs;8;Slovenia;;9115;1,3
+rs;9;Austria;;8034;1,1
+rs;10;Greece;;6269;0,9
+ru;1;Ukraine;;2872612;37,8
+ru;2;Kazakhstan;kz;1321004;17,4
+ru;3;Uzbekistan;;778041;10,2
+ru;4;Tajikistan;;415676;5,5
+ru;5;Armenia;;340512;4,5
+ru;6;Kyrgyzstan;;333664;4,4
+ru;7;Azerbaijan;;308165;4,1
+ru;8;Belarus;;255159;3,4
+ru;9;Republic of Moldova;;166187;2,2
+ru;10;Georgia;;139333;1,8
+us;1;Mexico;mx;11279561;21,5
+us;2;India;in;3165238;6,0
+us;3;China;cn;2488775;4,8
+us;4;Philippines;ph;2263697;4,3
+us;5;Puerto Rico;;1924799;3,7
+us;6;El Salvador;;1569946;3,0
+us;7;Dominican Republic;;1483418;2,8
+us;8;Viet Nam;;1434631;2,7
+us;9;Cuba;;1394750;2,7
+us;10;Guatemala;;1298936;2,5
+br;1;Venezuela (Bolivarian Republic of);;571919;40,7
+br;2;Portugal;;146697;10,4
+br;3;Haiti;;88383;6,3
+br;4;Paraguay;;53941;3,8
+br;5;Japan;jp;52758;3,8
+br;6;Bolivia (Plurinational State of);;46373;3,3
+br;7;Italy;it;39836;2,8
+br;8;Spain;es;33197;2,4
+br;9;Argentina;ar;31403;2,2
+br;10;United States of America;us;27764;2,0
+jp;1;China;cn;809893;23,8
+jp;2;Viet Nam;;589874;17,3
+jp;3;Republic of Korea;kr;393944;11,6
+jp;4;Philippines;ph;319772;9,4
+jp;5;Brazil;br;207220;6,1
+jp;6;Nepal;np;185644;5,4
+jp;7;Indonesia;id;157343;4,6
+jp;8;Myanmar;;92214;2,7
+jp;9;United States of America;us;62509;1,8
+jp;10;China, Taiwan Province of China;;62144;1,8
+fr;1;Algeria;;1405235;15,3
+fr;2;Morocco;ma;1066129;11,6
+fr;3;Portugal;;585896;6,4
+fr;4;Tunisia;;444223;4,8
+fr;5;Italy;it;303685;3,3
+fr;6;Türkiye;tr;260167;2,8
+fr;7;Spain;es;254830;2,8
+fr;8;Comoros;;231788;2,5
+fr;9;Germany;de;189761;2,1
+fr;10;Senegal;;176632;1,9
+es;1;Morocco;ma;1088408;12,3
+es;2;Colombia;;792228;8,9
+es;3;Venezuela (Bolivarian Republic of);;602539;6,8
+es;4;Romania;;522578;5,9
+es;5;Ecuador;;432111;4,9
+es;6;Argentina;ar;390798;4,4
+es;7;Peru;pe;352470;4,0
+es;8;United Kingdom;uk;294986;3,3
+es;9;Honduras;;218548;2,5
+es;10;France;fr;217960;2,5
+de;1;Poland;pl;1883559;11,2
+de;2;Türkiye;tr;1504743;9,0
+de;3;Ukraine;;1416521;8,5
+de;4;Russian Federation;ru;1137448;6,8
+de;5;Romania;;968697;5,8
+de;6;Kazakhstan;kz;896268;5,4
+de;7;Syrian Arab Republic;;860697;5,1
+de;8;Italy;it;436759;2,6
+de;9;Afghanistan;;358767;2,1
+de;10;Czechia;;344686;2,1
+uk;1;India;in;1044779;8,8
+uk;2;Poland;pl;902193;7,6
+uk;3;Romania;;713578;6,0
+uk;4;Pakistan;;703309;5,9
+uk;5;Ireland;;360446;3,0
+uk;6;Italy;it;342143;2,9
+uk;7;Nigeria;ng;324007;2,7
+uk;8;Bangladesh;;298666;2,5
+uk;9;Germany;de;287772;2,4
+uk;10;Ukraine;;274187;2,3
+ca;1;India;in;1015630;11,5
+ca;2;Philippines;ph;835779;9,5
+ca;3;China;cn;771973;8,8
+ca;4;United Kingdom;uk;427526;4,9
+ca;5;Pakistan;;266682;3,0
+ca;6;United States of America;us;256571;2,9
+ca;7;Iran (Islamic Republic of);;205304;2,3
+ca;8;China, Hong Kong SAR;;204515;2,3
+ca;9;Italy;it;183368;2,1
+ca;10;Viet Nam;;179690;2,0
+kr;1;China;cn;756684;41,8
+kr;2;Viet Nam;;260609;14,4
+kr;3;Thailand;th;199861;11,0
+kr;4;Uzbekistan;;59361;3,3
+kr;5;United States of America;us;53226;2,9
+kr;6;Mongolia;mn;45698;2,5
+kr;7;Nepal;np;43743;2,4
+kr;8;Philippines;ph;37555;2,1
+kr;9;Cambodia;;33452;1,8
+kr;10;Kazakhstan;kz;30061;1,7
+cn;1;China, Hong Kong SAR;;421605;25,7
+cn;2;Myanmar;;367052;22,4
+cn;3;China, Taiwan Province of China;;170422;10,4
+cn;4;Viet Nam;;88254;5,4
+cn;5;Republic of Korea;kr;65073;4,0
+cn;6;United States of America;us;60434;3,7
+cn;7;China, Macao SAR;;59238;3,6
+cn;8;Japan;jp;40436;2,5
+cn;9;Canada;ca;23177;1,4
+cn;10;Russian Federation;ru;21040;1,3
+mx;1;United States of America;us;823502;47,7
+mx;2;Honduras;;166398;9,6
+mx;3;Venezuela (Bolivarian Republic of);;111191;6,4
+mx;4;Haiti;;91622;5,3
+mx;5;Guatemala;;81012;4,7
+mx;6;Cuba;;72440;4,2
+mx;7;El Salvador;;55410;3,2
+mx;8;Colombia;;51112;3,0
+mx;9;Spain;es;21623;1,3
+mx;10;Argentina;ar;21195;1,2
+it;1;Romania;;880402;13,4
+it;2;Albania;;542638;8,3
+it;3;Morocco;ma;472734;7,2
+it;4;Ukraine;;396128;6,0
+it;5;China;cn;240895;3,7
+it;6;Republic of Moldova;;218594;3,3
+it;7;Germany;de;194597;3,0
+it;8;India;in;186967;2,9
+it;9;Switzerland;;181622;2,8
+it;10;Bangladesh;;179289;2,7
+au;1;United Kingdom;uk;1107102;13,6
+au;2;India;in;876074;10,8
+au;3;China;cn;656264;8,1
+au;4;New Zealand;nz;588088;7,3
+au;5;Philippines;ph;356833;4,4
+au;6;Viet Nam;;294435;3,6
+au;7;South Africa;za;213447;2,6
+au;8;Nepal;np;197472;2,4
+au;9;Malaysia;;181202;2,2
+au;10;Sri Lanka;;156876;1,9
+tr;1;Syrian Arab Republic;;3563983;50,3
+tr;2;Iraq;;403670;5,7
+tr;3;Germany;de;363563;5,1
+tr;4;Bulgaria;;348052;4,9
+tr;5;Afghanistan;;332053;4,7
+tr;6;Iran (Islamic Republic of);;199735;2,8
+tr;7;Russian Federation;ru;193302;2,7
+tr;8;Uzbekistan;;128061;1,8
+tr;9;Turkmenistan;;119955;1,7
+tr;10;Azerbaijan;;117860;1,7
+za;1;Zimbabwe;;1072620;40,8
+za;2;Mozambique;;412058;15,7
+za;3;Lesotho;;237718;9,0
+za;4;Malawi;;220437;8,4
+za;5;Ethiopia;;104402;4,0
+za;6;Democratic Republic of the Congo;;57519;2,2
+za;7;United Kingdom;uk;55144;2,1
+za;8;Somalia;;42516;1,6
+za;9;Namibia;;34273;1,3
+za;10;Bangladesh;;30637;1,2
+th;1;Myanmar;;1708695;53,7
+th;2;Cambodia;;375635;11,8
+th;3;Lao People's Democratic Republic;;285819;9,0
+th;4;United Kingdom;uk;116582;3,7
+th;5;Japan;jp;104515;3,3
+th;6;China;cn;85764;2,7
+th;7;India;in;56847;1,8
+th;8;United States of America;us;52400;1,6
+th;9;Germany;de;31844;1,0
+th;10;France;fr;30148;0,9
+no;1;Poland;pl;111728;11,0
+no;2;Ukraine;;71094;7,0
+no;3;Sweden;;53689;5,3
+no;4;Lithuania;;44319;4,4
+no;5;Syrian Arab Republic;;34690;3,4
+no;6;Somalia;;32285;3,2
+no;7;Germany;de;31499;3,1
+no;8;Denmark;;27624;2,7
+no;9;Philippines;ph;27118;2,7
+no;10;Iraq;;26194;2,6
+in;1;Bangladesh;;2293959;47,8
+in;2;Pakistan;;768138;16,0
+in;3;Nepal;np;663518;13,8
+in;4;Sri Lanka;;253869;5,3
+in;5;Myanmar;;132598;2,8
+in;6;China;cn;88321;1,8
+in;7;Brunei Darussalam;;21878;0,5
+in;8;United Arab Emirates;ae;19941;0,4
+in;9;Afghanistan;;17646;0,4
+in;10;United States of America;us;16671;0,3
+id;1;Malaysia;;161013;36,1
+id;2;Timor-Leste;;95603;21,4
+id;3;China;cn;82568;18,5
+id;4;India;in;22758;5,1
+id;5;Thailand;th;10481;2,4
+id;6;Japan;jp;9938;2,2
+id;7;Saudi Arabia;;8877;2,0
+id;8;Republic of Korea;kr;6527;1,5
+id;9;Afghanistan;;5979;1,3
+id;10;Myanmar;;2063;0,5
+eg;1;Sudan;;500000;43,9
+eg;2;Syrian Arab Republic;;156146;13,7
+eg;3;State of Palestine;;89239;7,8
+eg;4;Somalia;;50036;4,4
+eg;5;South Sudan;;37915;3,3
+eg;6;China;cn;34659;3,0
+eg;7;Eritrea;;32390;2,8
+eg;8;Russian Federation;ru;26357;2,3
+eg;9;Iraq;;20517;1,8
+eg;10;Ethiopia;;17747;1,6
+ma;1;France;fr;41301;37,2
+ma;2;Algeria;;15731;14,2
+ma;3;Spain;es;4797;4,3
+ma;4;Syrian Arab Republic;;3989;3,6
+ma;5;Tunisia;;3018;2,7
+ma;6;Italy;it;2219;2,0
+ma;7;Congo;;2201;2,0
+ma;8;Egypt;eg;2176;2,0
+ma;9;United States of America;us;2139;1,9
+ma;10;Senegal;;2113;1,9
+pl;1;Ukraine;;1102774;63,4
+pl;2;United Kingdom;uk;184964;10,6
+pl;3;Germany;de;86793;5,0
+pl;4;Belarus;;56258;3,2
+pl;5;Ireland;;34300;2,0
+pl;6;United States of America;us;29646;1,7
+pl;7;Italy;it;24380;1,4
+pl;8;France;fr;22881;1,3
+pl;9;Lithuania;;21305;1,2
+pl;10;Netherlands;nl;16195;0,9
+kz;1;Uzbekistan;;744161;35,6
+kz;2;Russian Federation;ru;552258;26,4
+kz;3;China;cn;196398;9,4
+kz;4;Turkmenistan;;117117;5,6
+kz;5;Kyrgyzstan;;100242;4,8
+kz;6;Mongolia;mn;75801;3,6
+kz;7;Ukraine;;74585;3,6
+kz;8;Tajikistan;;27922;1,3
+kz;9;Belarus;;23013;1,1
+kz;10;Azerbaijan;;18451;0,9
+ke;1;Somalia;;401953;40,5
+ke;2;Uganda;;274655;27,7
+ke;3;South Sudan;;114885;11,6
+ke;4;Democratic Republic of the Congo;;41186;4,1
+ke;5;United Republic of Tanzania;tz;32860;3,3
+ke;6;Ethiopia;;30353;3,1
+ke;7;Burundi;;14270;1,4
+ke;8;Sudan;;9381;0,9
+ke;9;Rwanda;;5208;0,5
+ke;10;Eritrea;;1749;0,2
+ar;1;Paraguay;;517429;26,4
+ar;2;Bolivia (Plurinational State of);;337017;17,2
+ar;3;Venezuela (Bolivarian Republic of);;192595;9,8
+ar;4;Peru;pe;156019;8,0
+ar;5;Chile;;141348;7,2
+ar;6;Uruguay;;91485;4,7
+ar;7;Spain;es;54371;2,8
+ar;8;Italy;it;53584;2,7
+ar;9;Colombia;;53163;2,7
+ar;10;Brazil;br;51527;2,6
+ae;1;India;in;3248545;39,8
+ae;2;Bangladesh;;1024949;12,6
+ae;3;Pakistan;;932356;11,4
+ae;4;Egypt;eg;841883;10,3
+ae;5;Philippines;ph;528527;6,5
+ae;6;Indonesia;id;298351;3,7
+ae;7;Yemen;;192423;2,4
+ae;8;Jordan;;158125;1,9
+ae;9;Sudan;;124677;1,5
+ae;10;Sri Lanka;;112759;1,4
+ph;1;China;cn;27676;31,7
+ph;2;India;in;19801;22,7
+ph;3;United States of America;us;6469;7,4
+ph;4;Republic of Korea;kr;4520;5,2
+ph;5;Japan;jp;4492;5,2
+ph;6;Germany;de;1551;1,8
+ph;7;United Kingdom;uk;1532;1,8
+ph;8;Australia;au;1489;1,7
+ph;9;Viet Nam;;1391;1,6
+pe;1;Venezuela (Bolivarian Republic of);;1596667;86,9
+pe;2;Argentina;ar;30704;1,7
+pe;3;Colombia;;25477;1,4
+pe;4;Bolivia (Plurinational State of);;22190;1,2
+pe;5;Chile;;19221;1,0
+pe;6;Spain;es;13320;0,7
+pe;7;Brazil;br;11785;0,6
+pe;8;United States of America;us;11392;0,6
+pe;9;Ecuador;;10046;0,5
+pe;10;Japan;jp;7153;0,4
+ng;1;Benin;;404468;28,8
+ng;2;Ghana;;255531;18,2
+ng;3;Mali;;184965;13,2
+ng;4;Togo;;169717;12,1
+ng;5;Niger;;129540;9,2
+ng;6;Cameroon;;56288;4,0
+ng;7;Chad;;33524;2,4
+ng;8;Liberia;;23602;1,7
+ng;9;Sierra Leone;;4679;0,3
+jm;1;United States of America;us;6452;26,9
+jm;2;United Kingdom;uk;4909;20,4
+jm;3;Trinidad and Tobago;;2380;9,9
+jm;4;Cuba;;1854;7,7
+jm;5;Canada;ca;1359;5,7
+jm;6;India;in;1166;4,9
+jm;7;Bahamas;;685;2,9
+jm;8;Barbados;;550;2,3
+jm;9;Saint Lucia;;339;1,4
+jm;10;Guatemala;;312;1,3
+mn;1;China;cn;12085;53,5
+mn;2;Russian Federation;ru;3420;15,1
+mn;3;Republic of Korea;kr;2103;9,3
+mn;4;United States of America;us;906;4,0
+mn;5;Dem. People's Republic of Korea;;718;3,2
+mn;6;Japan;jp;470;2,1
+mn;7;Viet Nam;;314;1,4
+mn;8;Australia;au;262;1,2
+mn;9;Türkiye;tr;250;1,1
+mn;10;Kazakhstan;kz;238;1,1
+nz;1;United Kingdom;uk;254524;17,3
+nz;2;India;in;149677;10,2
+nz;3;China;cn;145906;9,9
+nz;4;Philippines;ph;107622;7,3
+nz;5;South Africa;za;101970;6,9
+nz;6;Australia;au;89129;6,1
+nz;7;Fiji;;70552;4,8
+nz;8;Samoa;;63075;4,3
+nz;9;United States of America;us;32863;2,2
+nz;10;Republic of Korea;kr;31878;2,2
+sg;1;Malaysia;;1553249;54,7
+sg;2;China;cn;533745;18,8
+sg;3;India;in;377038;13,3
+sg;4;Indonesia;id;180437;6,3
+sg;5;United States of America;us;26705;0,9
+sg;6;Australia;au;17222;0,6
+sg;7;China, Taiwan Province of China;;11137;0,4
+sg;8;China, Hong Kong SAR;;3584;0,1
+sg;9;New Zealand;nz;3378;0,1
+sg;10;Canada;ca;3197;0,1
+tz;1;Burundi;;241069;52,1
+tz;2;Democratic Republic of the Congo;;76772;16,6
+tz;3;Kenya;ke;26345;5,7
+tz;4;Congo;;24189;5,2
+tz;5;Mozambique;;14166;3,1
+tz;6;Zambia;;8289;1,8
+tz;7;India;in;7744;1,7
+tz;8;Malawi;;6678;1,4
+tz;9;Uganda;;4695;1,0
+tz;10;Somalia;;2867;0,6
+np;1;India;in;412190;87,6
+np;2;Bhutan;;26552;5,6
+np;3;China;cn;18757;4,0
+np;4;Pakistan;;1170;0,2
+np;5;Bangladesh;;214;0,0
+np;6;Sri Lanka;;41;0,0
