@@ -19,6 +19,16 @@
 //  7. (проверка 577) Валюта: ребёнку в другой стране — по курсу; переезд между расчётом и списанием — в валюту новой
 //     страны. Функции 577 не пишут в s и не тратят Math.random; строка в «Что изменилось» 351 подписана.
 //  8. (проверка 577) Продолжение 274 за взрослую дочь: s.fix577 новой жизни снят, полгода без NaN.
+//  9. (ревью) Одни деньги — один раз: долг, автопополнение, расходы без дохода, просрочка, недоимка.
+// 10. (ревью) Очень большой и очень маленький капитал, отрицательный счёт; 67, 75, 85, 95, 101 год.
+// 11. (ревью) Нуждаемость 283: вклад 455 — тоже деньги.
+// 12. (ревью) Сохранение и загрузка: тот же прогноз, без второго списания.
+// 13. (ревью) Траты 378 и долг этого месяца: счёт не уходит в минус.
+// 14. (ревью) 577 у резерва несколько месяцев; шаг своего плана.
+// 15. (ревью) Мало денег, есть вложения: продажа до платежей. 16. (ревью) Подпись «Остаётся» в «Финансах».
+// 17. (577.2) С 67 лет траты 378 раньше автопополнения. 18. (577.2) Платежи по кредитам на 12 месяцев — в запасе.
+// 19. (577.3) Помощь детям: себе не больше 70%, детям по нужде до 30%, остаток не тратится. 20. То же из 378 с 67 лет.
+// 21. (577.4) Потолок себе, общий выключатель, старые сохранения, тексты.
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const D = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -52,6 +62,8 @@ async function page(browser, { country = 'de', seed = 577, gender = 'f', on = tr
   await det.install(ctx, { seed });
   const pg = await ctx.newPage(); const errors = [];
   pg.on('pageerror', e => errors.push(String(e.message)));
+  // Ошибки обёрток гасятся в console.error — их тоже считаем (так пропала бы переменная в месяце 378).
+  pg.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
   await pg.goto('http://game.local/index.html');
   await pg.waitForFunction("typeof start==='function'&&document.querySelector('#country')");
   await pg.evaluate(() => { try { localStorage.clear(); } catch (e) {} s = null; intro(); });
@@ -117,36 +129,30 @@ const REAL = html => html.replace('</head>', '<script>addEventListener(\'DOMCont
   console.log((BASE ? 'BASE: без файлов 577' : 'код: файлы 577') + (INF_OFF ? ' · INF=off' : ' · с индексом'));
   try {
     if (want(1)) {
+      // (577.4) Образ жизни 282 от запаса не зависит (прибавку 577 убрали); нужный запас — по возрасту, целям и заработку.
       const { pg, ctx, errors } = await page(browser, { country: 'de', seed: 5771 });
       const r = await ev(pg, () => {
         __adult(45); __month(); __month();
-        const E = __E(), keep = typeof keepE577 === 'function' ? keepE577() : 0, out = { keepM: keep / E, fn: typeof full577 === 'function' };
+        const E = __E(), keep = typeof keepE577 === 'function' ? keepE577() : 0, out = { keepM: keep / E, gone: typeof full577 === 'undefined' };
         const st = s.lifestyle282;
-        const at = (m, lv) => { s.cash = m * E; st.share = null; if (lv) st.level = lv; const l = __ls(); return { v: l.v, note: l.note, f: typeof full577 === 'function' ? full577() : 0 }; };
-        out.low = at(10, 'usual'); out.mid = at(keep / E * 1.5); out.top = at(keep / E * 2.5);
-        // Без 577 — то же, что «запас меньше нужного» (доля не меняется от суммы на счёте).
-        const keepFn = window.full577; window.full577 = () => 0;
-        out.topNo = at(keep / E * 2.5); window.full577 = keepFn;
-        out.mod = at(keep / E * 2.5, 'modest'); out.modLow = at(10, 'modest');
+        const at = (m, lv) => { s.cash = m * E; st.share = null; if (lv) st.level = lv; const l = __ls(); window.__fix577On = 0; st.share = null; const b = __ls(); window.__fix577On = 1; return { v: l.v, base: b.v, note: l.note }; };
+        out.cmp = [at(10, 'usual'), at(keep / E * 1.5), at(keep / E * 2.5), at(600), at(600, 'modest'), at(10, 'modest')];
         st.level = 'usual';
         // Цель «Накопить» 314 добавляет к нужному запасу.
         let gk = null;
         try { const g = goals296(), T = s.clock.ticks; g.list.push({ id: 'g577', key: 'save:m12', kind: 'save', ctx: { what: 'm12', name: 'Запас', amt: 12 * E, cc: s.country, ik: 'p', p0: priceIdx314(s.country, 'p') }, t: T, until: T + 24, snap: {}, status: 'active' }); gk = keepE577(); g.list.pop(); } catch (e) { gk = 'ERR ' + e.message; }
         out.goal = gk == null ? null : { before: keep, after: gk };
-        // Мерка заработка: у кого свой заработок больше incK корзин — нужный запас больше; у обычного — как в таблице.
         { const Wm = c().wage / 12; out.sc = { k0: keepE577(0), k2: keepE577(1.2 * Wm), k9: keepE577(4.5 * Wm) }; }
         return out;
       });
       await ctx.close();
-      check(!BASE && r && r.fn && r.keepM > 30 && r.keepM < 120, '1. нужный запас в 45 лет — десятки месяцев корзины (keepE577)', r);
-      check(!BASE && r && r.low && r.low.f === 0, '1. запас меньше нужного — доля образа жизни прежняя (full577 = 0)', r && r.low);
-      check(!BASE && r && r.mid && r.mid.f > .3 && r.mid.f < .7, '1. запас 1,5 × нужного — откладываете меньше (full577 ≈ 0,5)', r && r.mid);
-      check(!BASE && r && r.top && r.top.f === 1 && r.top.v > r.topNo.v * 1.15 && /запаса хватает/.test(r.top.note), '1. запас 2,5 × нужного — свободные деньги на жизнь целиком, приписка к строке', r && [r.top, r.topNo]);
-      check(!BASE && r && r.mod && r.modLow && r.mod.v > r.modLow.v * 1.5, '1. «Скромно» — тоже: большой запас — тратится больше', r && [r.mod, r.modLow]);
+      check(!BASE && r && r.keepM > 30 && r.keepM < 120, '1. нужный запас в 45 лет — десятки месяцев корзины (keepE577)', r);
+      check(!BASE && r && r.gone && r.cmp.every(x => Math.abs(x.v - x.base) < 1 && !/запас/.test(x.note)), '1. образ жизни при любом запасе — тот же, что без 577', r && r.cmp);
       check(!BASE && r && r.goal && r.goal.after > r.goal.before, '1. цель «Накопить» 314 — нужный запас больше', r && r.goal);
       check(!BASE && r && r.sc && Math.abs(r.sc.k2 - r.sc.k0) < 1 && r.sc.k9 > r.sc.k0 * 2.5, '1. заработок 1,2 средней зарплаты — нужный запас по таблице, 4,5 средней — втрое больше', r && r.sc);
       check(!errors.length, '1. без ошибок страницы', errors);
     }
+
     if (want(2)) {
       const { pg, ctx, errors } = await page(browser, { country: 'de', seed: 5772 });
       const r = await ev(pg, () => {
@@ -167,7 +173,7 @@ const REAL = html => html.replace('</head>', '<script>addEventListener(\'DOMCont
         out.spent = (s.fix577?.tot || 0) - tot0;
         // Кошелёк ребёнка в месяце меняется и сам (wallet308) — долю 577 проверяем прямым вызовом месяца 577.
         { const P2 = plan577(), k2 = P2.kids.find(x => x.p.id === kid); const w1 = p.privateCash; s.fix577.paidT = -1; month577(); out.kidGot = p.privateCash - w1; out.kidPlan = k2 ? k2.v : 0; }
-        out.recs = s.log.slice(0, s.log.length - l0).map(e => e.title).filter(t => /пошире|Помогаете/.test(t));
+        out.recs = s.log.slice(0, s.log.length - l0).map(e => e.title).filter(t => /идёт в расходы|Помогаете/.test(t));
         out.rich = !K.some(x => x.id === 'kid577:' + kid2);
         // Со счёта — не ниже запаса reserve: на счёте мало, всё во вкладе 455 — строка не больше остатка сверх запаса.
         s.cash = 13 * E; out.lowCash = (__lines('spend577')[0] || { v: 0 }).v; out.lowLimit = Math.max(0, s.cash - cfg577.reserve * E);
@@ -175,14 +181,14 @@ const REAL = html => html.replace('</head>', '<script>addEventListener(\'DOMCont
         s.cash = 600 * E; const a0 = s.age; s.age = 70; out.old = __lines('spend577').length; out.old378 = __lines('spend378').length; s.age = a0;
         const keepAway = window.heroAway416; window.heroAway416 = () => ({ why: 'jail' }); out.jail = __lines('spend577').length; window.heroAway416 = keepAway;
         // Второй раз записи нет.
-        const l1 = s.log.length; __month(); out.recs2 = s.log.slice(0, s.log.length - l1).map(e => e.title).filter(t => /пошире|Помогаете/.test(t));
+        const l1 = s.log.length; __month(); out.recs2 = s.log.slice(0, s.log.length - l1).map(e => e.title).filter(t => /идёт в расходы|Помогаете/.test(t));
         return out;
       });
       await ctx.close();
       check(!BASE && r && r.self > 0 && r.kid.length === 1, '2. сверх 2 × нужного — строка «Сверх обычного» и «Помощь детям» только ребёнку с пустым кошельком', r);
       check(!BASE && r && r.plan && Math.abs(r.spent - r.plan.v) < 1 && r.rich, '2. списано за месяц = сумме плана', r && [r.spent, r.plan && r.plan.v]);
       check(!BASE && r && r.kidGot > 0 && Math.abs(r.kidGot - r.kidPlan) < 1, '2. ребёнок получил свою долю в кошелёк (та же страна — без курса)', r && [r.kidGot, r.kidPlan]);
-      check(!BASE && r && r.recs.length === 2 && r.recs2.length === 0, '2. записи «Можно жить пошире» и «Помогаете деньгами» — один раз', r && [r.recs, r.recs2]);
+      check(!BASE && r && r.recs.length === 2 && r.recs2.length === 0, '2. записи «Часть накопленного идёт в расходы» и «Помогаете деньгами» — один раз', r && [r.recs, r.recs2]);
       check(!BASE && r && r.lowCash <= r.lowLimit + 1, '2. со счёта — не ниже запаса reserve', r && [r.lowCash, r.lowLimit]);
       check(!BASE && r && r.old === 0 && r.jail === 0, '2. с 67 лет и под стражей — строки нет', r && [r.old, r.old378, r.jail]);
       check(!errors.length, '2. без ошибок страницы', errors);
@@ -256,14 +262,15 @@ const REAL = html => html.replace('</head>', '<script>addEventListener(\'DOMCont
           const E = __E(), k59 = keepE577();
           s.age = 60; const k60 = keepE577(); s.age = 59;
           s.cash = k59 + k60;
+          const at59 = plan577().v; s.age = 60; const at60 = plan577().v; s.age = 59;
           s.birthMonth = (s.clock.month + 3) % 12; __close();
           const F = forecast27514(12).map(f => Math.round(f.cash)), fact = [], sp = [], ages = [];
           for (let k = 0; k < 12; k++) { const t0 = s.fix577?.tot || 0; __month(); fact.push(Math.round(s.cash)); sp.push(Math.round((s.fix577?.tot || 0) - t0)); ages.push(s.age); }
-          return { k59: k59 / E, k60: k60 / E, F, fact, sp, ages, bad: __bad() };
+          return { k59: k59 / E, k60: k60 / E, F, fact, sp, ages, at59, at60, bad: __bad() };
         });
         await ctx.close();
-        const before = r && r.sp ? r.sp.filter((v, i) => r.ages[i] === 59) : [], after = r && r.sp ? r.sp.filter((v, i) => r.ages[i] === 60).slice(1, 4) : [];
-        check(!BASE && before.some(v => v > 0) && after.length && after.every(v => v === 0), '5б. до 60 лет траты сверх двух нужных идут, в первые месяцы после — нет (нужный запас вырос)', r && [r.k59, r.k60, r.sp, r.ages]);
+        // С потолком трат капитал растёт и после 60 снова перерастает уровень — проверяем сам порог на одних деньгах.
+        check(!BASE && r && r.at59 > 0 && r.at60 === 0, '5б. одни и те же деньги: в 59 — выше двух нужных запасов (тратим), в 60 нужный вырос (не тратим)', r && [r.k59, r.k60, r.at59, r.at60]);
         check(SAME(r), '5б. прогноз = факт через уровень «два нужных»', r && [r.F, r.fact]);
         check(r && !(r.bad || []).length && !errors.length, '5б. без NaN и ошибок', r && [r.bad, errors.slice(0, 3)]);
       }
@@ -286,7 +293,8 @@ const REAL = html => html.replace('</head>', '<script>addEventListener(\'DOMCont
       }
     }
     if (want(6)) {
-      const ALL = [...new Set([...V538.ALL, '__fix577On'])].filter(f => !(process.env.NO577 && f === '__fix577On'));
+      // Без самостоятельных решений героя (__char382On): сам дал в долг или потратился — прогноз этого не знает, и без 577.
+      const ALL = [...new Set([...V538.ALL, '__fix577On'])].filter(f => f !== '__char382On' && !(process.env.NO577 && f === '__fix577On'));
       for (const cc of (process.env.CCS || 'de,ar').split(',')) {
         const { pg, ctx, errors } = await V538.page(browser, { seed: 5778, country: cc, index: INDEX, flags: ALL, on: true });
         await ev(pg, V538.SCEN);
@@ -324,7 +332,7 @@ const REAL = html => html.replace('</head>', '<script>addEventListener(\'DOMCont
         s.cash = 600 * E;
         // Функции 577 не пишут в s и не тратят Math.random.
         { const A = SNAP(), R = Math.random; let n = 0; Math.random = function () { n++; return R(); };
-          try { keepE577(); full577(); wealth577(); plan577(); month282(lifestyleBase282.lines27514()); } finally { Math.random = R; }
+          try { keepE577(); wealth577(); plan577(); month282(lifestyleBase282.lines27514()); } finally { Math.random = R; }
           const B = SNAP(); out.pure = B === A; out.rnd = n; if (!out.pure) out.d = window.__diff ? __diff(A, B) : 'diff'; }
         // Строки, monthlyBudget и прогноз с флагом и без — пишут в s одно и то же.
         { const R = Math.random; let n = 0; const run = on => { window.__fix577On = on; const A = SNAP(); Math.random = function () { n++; return R(); };
@@ -375,6 +383,387 @@ const REAL = html => html.replace('</head>', '<script>addEventListener(\'DOMCont
       await ctx.close();
       check(!BASE && r && r.had && r.ok === true && r.left === false, '8. продолжение 274: s.fix577 новой жизни снят', r);
       check(r && !(r.bad || []).length && !r.dead && !errors.length, '8. полгода новой жизни без NaN и ошибок', r && [r.bad, errors.slice(0, 3)]);
+    }
+    if (want(9)) {
+      // Одни деньги — один раз: запас со счёта не берёт то, что в этом же месяце уйдёт по обязательствам.
+      const scen = async (name, setup) => {
+        const { pg, ctx, errors } = await page(browser, { country: 'de', seed: 5781 });
+        await ev(pg, () => { __adult(45); __month(); __month(); window.__E0 = __E(); window.__rich = () => { s.cash = 600 * __E(); put378('fund', 500 * __E()); }; window.__sp = () => __lines('spend577').concat(__lines('kid577')).reduce((n, x) => n + x.v, 0); });
+        const r = await ev(pg, setup);
+        const m = await ev(pg, () => {
+          const F = forecast27514(1)[0].cash, t0 = s.fix577?.tot || 0; __month();
+          return { F: Math.round(F), cash: Math.round(s.cash), took: (s.fix577?.tot || 0) - t0, E: __E(), bad: __bad() };
+        });
+        await ctx.close();
+        check(r && m && !r.error && !m.error && Math.abs(m.F - m.cash) <= 5 && !m.bad.length && !errors.length, '9. ' + name + ': прогноз = факт, без NaN и ошибок', [r, m, errors.slice(0, 2)]);
+        return { r: r || {}, m: m || {} };
+      };
+      {
+        const { r, m } = await scen('автопополнение 378', () => { __rich(); const E = __E(); s.job = null; s.cash = 13 * E; setAuto378('fund', 2 * E); s.clock.ticks++; const v = __sp(); s.clock.ticks--; return { v, E }; });
+        check(!BASE && m.took < 1 && r.v < 1, '9. без дохода, на счёте 13 месяцев, из них 2 — в автопополнение: сверх обычного не берётся', [r, m]);
+      }
+      {
+        const { r, m } = await scen('долг другу в этом месяце', () => { __rich(); const E = __E(), P = s.people.find(p => p.alive); s.cash = 100 * E; s.debts.push({ id: 'd577', type: 'friend', personId: P.id, balance: 95 * E, principal: 95 * E, due: s.clock.ticks + 1, started: s.clock.ticks - 3, rate: 0, payment: 0, country: s.country }); return { v: __sp(), E }; });
+        check(!BASE && (m.took < 1 || m.cash >= 12 * m.E - 1), '9. деньги уходят на возврат долга — тех же денег 577 не тратит, запас 12 месяцев цел', [r, m]);
+      }
+      {
+        const { r, m } = await scen('старый счёт без графика', () => { __rich(); const E = __E(); s.cash = 300 * E; s.invest378.h = {}; const k = keepE577(); s.debts.push({ id: 'b577', type: 'bill32', billKind32: 'utilities', creditor32: 'Бытовые счета', balance: 280 * E, principal: 280 * E, started: s.clock.ticks - 30, country: s.country, payment: 0, rate: 0, history32: [] }); const kid = __kid(25, 0); try { at27514(1, () => lines27514()); } catch (e) {} s.people.find(p => p.id === kid).privateCash = 0; return { v: __sp(), k: k / E }; });
+        check(!BASE && m.took < 1 && r.v < 1, '9. просроченный счёт — не запас: ни «сверх обычного», ни подарков детям из денег кредитора', [r, m]);
+      }
+      {
+        const { r, m } = await scen('недоимка налога', () => { __rich(); const E = __E(); s.cash = 300 * E; s.invest378.h = {}; tax266().arrears = 260 * E; s.birthMonth = (s.clock.month + 8) % 12; return { v: __sp(), E }; });
+        check(!BASE && m.took < 1 && r.v < 1, '9. недоимка налога — не запас', [r, m]);
+      }
+      {
+        const { r, m } = await scen('расходы больше дохода', () => { __rich(); const E = __E(); s.job = null; s.cash = 12.3 * E; const L = baseLines282(); const flow = L.inc.reduce((n, x) => n + x.v, 0) - L.out.reduce((n, x) => n + x.v, 0); return { v: __sp(), flow, lim: Math.max(0, .3 * E + Math.min(0, flow)), E }; });
+        check(!BASE && r.flow < 0 && m.took <= r.lim + 1, '9. без дохода: сверх обычного — только то, что останется выше 12 месяцев после расходов месяца', [r, m]);
+      }
+    }
+    if (want(10)) {
+      // Очень большой и очень маленький капитал, отрицательный счёт, возрасты 67–101.
+      const { pg, ctx, errors } = await page(browser, { country: 'de', seed: 5782 });
+      const r = await ev(pg, () => {
+        __adult(45); __month(); __month();
+        const E = __E(), out = { small: [] };
+        for (const m of [0, -5, 1, 12, 13]) {
+          s.cash = m * E; delete s.fix577; const l = __lines('spend577').length, f = 0, F = forecast27514(3).every(x => Number.isFinite(x.cash));
+          out.small.push([m, l, f, F, !!s.fix577]);
+        }
+        const huge = []; s.cash = 1e9 * E;
+        const F = forecast27514(12).map(x => x.cash), fact = []; for (let k = 0; k < 12; k++) { __month(); fact.push(s.cash); }
+        out.huge = { F, fact, bad: __bad() };
+        return out;
+      });
+      await ctx.close();
+      check(!BASE && r && r.small && r.small.every(x => x[1] === 0 && x[3] && !x[4]), '10. счёт 0, отрицательный и до запаса — ни строки, ни состояния', r && r.small);
+      check(r && r.huge && !r.huge.bad.length && r.huge.F.every((v, i) => Math.abs(v - r.huge.fact[i]) <= Math.abs(v) * 1e-6 + 5), '10. миллиард месяцев расходов: прогноз = факт, без NaN', r && r.huge);
+      check(!errors.length, '10. без ошибок страницы', errors.slice(0, 3));
+      for (const age of [67, 75, 85, 95, 101]) {
+        const { pg, ctx, errors } = await page(browser, { country: 'de', seed: 5783 });
+        const r = await ev(pg, age => {
+          __adult(age, 0); const E = __E(); for (const p of s.people) if (['Мать', 'Отец'].includes(p.role)) p.alive = false; try { activateHome(); moveHome('rent', residenceCity(), 'center'); } catch (e) {} __close(); __month();
+          const out = { n577: 0, min: Infinity, age: 0, dead: false, F: [], fact: [], bad: [] };
+          for (const m of [2000, 40, 4]) {
+            s.cash = m * E; out.n577 += __lines('spend577').length + __lines('kid577').length;
+            const F = forecast27514(6).map(x => Math.round(x.cash)), fact = [];
+            for (let k = 0; k < 6 && !s.dead; k++) { s.health = 90; __month(); fact.push(Math.round(s.cash)); out.min = Math.min(out.min, s.cash); }
+            // Малый запас (4 мес.) — только «не в минус»: прогноз образа жизни 282 у самого предела расходится и без 577.
+            // Месяц смерти не сравниваем: деньги уходят в наследство.
+            const n = fact.length - (s.dead ? 1 : 0); if (m > 4) { out.F.push(...F.slice(0, n)); out.fact.push(...fact.slice(0, n)); }
+          }
+          out.age = s.age; out.dead = s.dead; out.sp = s.fix577?.tot || 0; out.bad = __bad(); return out;
+        }, age);
+        await ctx.close();
+        check(r && !r.error && r.n577 === 0 && !r.sp && r.min >= 0 && !(r.bad || []).length && !errors.length, '10. ' + age + ' лет: 577 молчит (тратит 378), счёт не уходит в минус, без NaN', r && [r.error, r.n577, r.sp, r.min, r.bad, errors.slice(0, 2)]);
+        check(SAME(r), '10. ' + age + ' лет: прогноз = факт при большом и среднем запасе', r && [r.F, r.fact]);
+      }
+    }
+    if (want(11)) {
+      // Помощь по нуждаемости (283): деньги на вкладе 455 — тоже деньги.
+      const { pg, ctx, errors } = await page(browser, { country: 'de', seed: 5784 });
+      const r = await ev(pg, () => {
+        __adult(75, 0); const E = __E(); __month();
+        s.cash = E; const poor = needy283();
+        s.cash = 500 * E; const opened = depOpen455(499 * E, 12); __close();
+        return { poor, opened, rich: needy283(), cash: s.cash / E };
+      });
+      await ctx.close();
+      check(r && r.poor === true, '11. на счёте месяц расходов и ничего больше — нуждается', r);
+      check(!BASE && r && r.opened && r.rich === false, '11. всё на вкладе 455 — не нуждается (пособие и минимальная пенсия с проверкой нуждаемости не положены)', r);
+      check(!errors.length, '11. без ошибок страницы', errors.slice(0, 3));
+    }
+    if (want(12)) {
+      // Сохранение и загрузка: тот же прогноз, тот же месяц, без второго списания.
+      const { pg, ctx, errors } = await page(browser, { country: 'de', seed: 5785, index: REAL(INDEX) });
+      const r = await ev(pg, () => {
+        __adult(50); __month(); __month();
+        const E = __E(); __kid(27, 0); try { at27514(1, () => lines27514()); } catch (e) {}
+        s.cash = 600 * E; put378('fund', 60 * E); __month();
+        window.save = __save0; window.flushSave264 = __flush0;
+        const id = s.saveId, z0 = JSON.stringify(s.fix577), F0 = forecast27514(6).map(x => Math.round(x.cash));
+        save(); flushSave264();
+        s = null; loadCharacter(id); if ($('#modal').open) closeModal(); s.pending = [];
+        window.save = function () { return true; }; window.flushSave264 = function () {};
+        const same = JSON.stringify(s.fix577) === z0, F1 = forecast27514(6).map(x => Math.round(x.cash));
+        const c0 = s.cash, t0 = s.fix577.tot; month577(); const again = [s.cash - c0, s.fix577.tot - t0];
+        const fact = []; for (let k = 0; k < 6; k++) { __month(); fact.push(Math.round(s.cash)); }
+        return { same, F0, F: F1, fact, again, bad: __bad() };
+      });
+      await ctx.close();
+      check(!BASE && r && r.same && JSON.stringify(r.F0) === JSON.stringify(r.F), '12. после загрузки: s.fix577 тот же, прогноз тот же', r);
+      check(!BASE && r && r.again && r.again[0] === 0 && r.again[1] === 0, '12. после загрузки тот же месяц второй раз не списывается', r && r.again);
+      check(SAME(r), '12. прогноз = факт 6 месяцев после загрузки', r && [r.F, r.fact]);
+      check(r && !(r.bad || []).length && !errors.length, '12. без NaN и ошибок', r && [r.bad, errors.slice(0, 3)]);
+    }
+    if (want(13)) {
+      // Траты из накоплений 378 (с 67 лет): долг этого месяца и просрочки — не те же деньги; счёт не уходит в минус.
+      for (const kind of ['friend', 'overdue']) {
+        const { pg, ctx, errors } = await page(browser, { country: 'de', seed: 5786 });
+        const r = await ev(pg, kind => {
+          __adult(75, 0); for (const p of s.people) if (['Мать', 'Отец'].includes(p.role)) p.alive = false; try { activateHome(); moveHome('rent', residenceCity(), 'center'); } catch (e) {} __close(); __month();
+          const E = __E(), P = s.people.find(p => p.alive);
+          s.cash = 1000 * E; put378('fund', 900 * E); s.cash = 100 * E;
+          if (kind === 'friend') s.debts.push({ id: 'd13', type: 'friend', personId: P.id, balance: 95 * E, principal: 95 * E, due: s.clock.ticks + 1, started: s.clock.ticks - 3, rate: 0, payment: 0, country: s.country });
+          else s.debts.push({ id: 'b13', type: 'bill32', billKind32: 'utilities', creditor32: 'Бытовые счета', balance: 95 * E, principal: 95 * E, started: s.clock.ticks - 30, country: s.country, payment: 0, rate: 0, history32: [] });
+          const spend = __lines('spend378').reduce((n, x) => n + x.v, 0) / E, inv = value378(), fromCash = spendPlan378().cash / E;
+          const F = forecast27514(6).map(f => Math.round(f.cash)), fact = [];
+          for (let k = 0; k < 6; k++) { s.health = 90; __month(); fact.push(Math.round(s.cash)); }
+          return { F, fact, spend, fromCash, sold: (inv - value378()) / E, min: Math.min(...fact) / E, bad: __bad(), dead: s.dead };
+        }, kind);
+        await ctx.close();
+        check(r && !r.error && r.spend > 0 && r.min >= 0 && (kind === 'friend' || r.fromCash === 0) && !r.dead, '13. ' + (kind === 'friend' ? 'долг другу у 75-летнего: траты идут из вложений, счёт не уходит в минус' : 'просроченный счёт: траты 378 не берут деньги кредитора со счёта'), r);
+        check(SAME(r), '13. ' + kind + ': прогноз = факт 6 месяцев', r && [r.F, r.fact]);
+        check(r && !(r.bad || []).length && !errors.length, '13. ' + kind + ': без NaN и ошибок', r && [r.bad, errors.slice(0, 3)]);
+      }
+    }
+    if (want(15)) {
+      // Мало денег, а вложения есть: продажа приходит до платежей — кредит не недоплачивается.
+      const { pg, ctx, errors } = await page(browser, { country: 'de', seed: 5788 });
+      const r = await ev(pg, () => {
+        __adult(50); __month(); __month();
+        const E = __E();
+        s.job = null; s.cash = 600 * E; put378('fund', 560 * E); s.cash = 1.5 * E; s.lifestyle282.inc = 0; s.lifestyle282.share = 0;
+        s.debts.push({ id: 'k15', type: 'bank', balance: 80 * E, principal: 80 * E, payment: 2 * E, rate: .05, started: s.clock.ticks - 3, country: s.country });
+        const F = forecast27514(8).map(f => Math.round(f.cash)), fact = [];
+        for (let k = 0; k < 8; k++) { __month(); fact.push(Math.round(s.cash)); }
+        const d = s.debts.find(d => d.id === 'k15');
+        // Автопополнение не берёт деньги, которые уйдут по долгу.
+        s.cash = 12 * E; setAuto378('fund', 2 * E); s.clock.ticks++;
+        const free = autoDue378() / E;
+        s.debts.push({ id: 'f15', type: 'friend', personId: s.people.find(p => p.alive).id, balance: 9 * E, principal: 9 * E, due: s.clock.ticks, started: s.clock.ticks - 3, rate: 0, payment: 0, country: s.country });
+        const held = autoDue378(); s.clock.ticks--;
+        __month();
+        return { F, fact, missed: d.missed || 0, free, held, cash: s.cash / E, bad: __bad() };
+      });
+      await ctx.close();
+      check(!BASE && r && r.missed === 0, '15. счёт пуст, вложения есть: платёж по кредиту проходит целиком', r);
+      check(!BASE && SAME(r), '15. прогноз = факт 8 месяцев при пустом счёте и вложениях', r && [r.F, r.fact]);
+      check(!BASE && r && r.free > 0 && r.held === 0 && r.cash >= 0, '15. автопополнение не уводит счёт в минус, когда деньги уходят по долгу', r && [r.free, r.held, r.cash]);
+      check(r && !(r.bad || []).length && !errors.length, '15. без NaN и ошибок', r && [r.bad, errors.slice(0, 3)]);
+    }
+    if (want(16)) {
+      // «Финансы»: минус в «Остаётся» из-за трат накопленного подписан так, а не «траты снижаются постепенно».
+      for (const age of [55, 75]) {
+        const { pg, ctx, errors } = await page(browser, { country: 'de', seed: 5795 });
+        const r = await ev(pg, age => {
+          __adult(age, 3);
+          for (const p of s.people) if (['Мать', 'Отец'].includes(p.role)) p.alive = false; __month(); __month();
+          s.cash = 600 * __E();
+          // Траты с потолком малы — зарплату подбираем так, чтобы без них «Остаётся» было в плюсе, а с ними в минусе.
+          const left = () => { const L = at27514(1, () => lines27514()), sum = l => l.reduce((n, x) => n + x.v, 0); return { left: sum(L.inc) - sum(L.out), from: sum(L.out.filter(x => /^spend577$|^spend378$|^kid577:/.test(x.id))) }; };
+          for (let i = 0; i < 8; i++) { const a = left(), w = s.job.salary; s.job.salary = w + 1200; const b = left(); const k = (b.left - a.left) / 1200; if (!(Math.abs(k) > 1e-6)) { s.job.salary = w; break; } s.job.salary = Math.max(0, w + (-a.from / 2 - a.left) / k); }
+          __close(); render(); financeMenu();
+          const t = $('#modal').innerText, i = t.toUpperCase().indexOf('ОСТАЁТСЯ');
+          return t.slice(i, i + 160).replace(/\n/g, ' | ');
+        }, age);
+        await ctx.close();
+        check(!BASE && typeof r === 'string' && /−|не хватает/.test(r) && /часть расходов — из накоплений/.test(r) && !/снижаются постепенно/.test(r), '16. ' + age + ' лет: «Остаётся» в минусе подписано «часть расходов — из накоплений»', r);
+        check(!errors.length, '16. ' + age + ' лет: без ошибок страницы', errors.slice(0, 3));
+      }
+    }
+    if (want(17)) {
+      // (577.4) С 67 лет траты берутся из денег автопополнения: оно меньше ровно на их сумму, в минус вложения не идут.
+      const { pg, ctx, errors } = await page(browser, { country: 'de', seed: 5797 });
+      const r = await ev(pg, () => {
+        __adult(75); s.flags.lastSalary = s.job.salary; delete s.pension283; st283(); s.job = null;
+        for (const p of s.people) if (['Мать', 'Отец'].includes(p.role)) p.alive = false; __month(); __month();
+        const E = __E(), L = () => at27514(1, () => lines27514()), line = id => { const l = L(); return ((l.out || []).concat(l.inc || []).find(x => x.id === id) || {}).v || 0; };
+        s.cash = 600 * E; setAuto378('fund', .5 * E); const amt = s.invest378.auto.amt;
+        const F = forecast27514(12).map(f => Math.round(f.cash)), fact = [], months = [];
+        for (let k = 0; k < 12; k++) { const m = { put: line('invest378'), spend: line('spend378'), sell: line('spend378s') }, p0 = s.invest378.put || 0; s.health = 90; __month(); m.did = (s.invest378.put || 0) - p0; months.push(m); fact.push(Math.round(s.cash)); }
+        const on = { F, fact, amt, months, E };
+        investMenu378(); const ui = $('#modal').innerText; __close();
+        // Траты больше пополнения: в этот месяц не пополняем вовсе.
+        setAuto378('fund', .05 * E); const tiny = { put: line('invest378'), spend: line('spend378') / E, sell: line('spend378s') };
+        // Выключили траты — пополнение целиком.
+        setAuto378('fund', .5 * E); setSpend378(false); const off = { put: line('invest378') / s.invest378.auto.amt, spend: line('spend378') }; setSpend378(true);
+        // Тратить нечего (капитала меньше 36 месяцев) — пополнение целиком и после 67.
+        s.invest378.h = {}; s.cash = 20 * E; s.clock.ticks++; const low = { put: line('invest378') / s.invest378.auto.amt, spend: line('spend378') }; s.clock.ticks--;
+        // На счёте у годового запаса, вложения большие: траты — из денег пополнения, ничего не продаём и тут же не покупаем.
+        s.cash = 600 * E; s.invest378.auto = null; put378('fund', 587 * E); setAuto378('fund', .5 * E); s.invest378.auto.t0 = s.clock.ticks - 1; s.cash = 12.2 * E;
+        const edge = { put: line('invest378'), sell: line('spend378s'), spend: line('spend378') / E };
+        s.cash = 35.5 * E; s.invest378.h = {}; let mix = 0;
+        for (let k = 0; k < 18; k++) { if (line('invest378') && line('spend378s')) mix++; s.health = 90; __month(); }
+        return { on, ui: /меньше на сумму дополнительных трат/.test(ui), tiny, off, low, edge, mix, cash: s.cash / E, bad: __bad() };
+      });
+      await ctx.close();
+      const o = r && r.on;
+      check(!BASE && o && o.months.every(m => m.put > 0 && m.spend > 0 && !m.sell && Math.abs(m.put + m.spend - o.amt) < 1 && Math.abs(m.did - m.put) < 1) && o.months[0].spend < .11 * o.E, '17. пополнение меньше ровно на сумму трат, не останавливается', o || r);
+      check(!BASE && o && SAME(o), '17. прогноз = факт 12 месяцев с уменьшенным пополнением', o && [o.F, o.fact]);
+      check(!BASE && r && r.ui && r.tiny && r.tiny.put === 0 && r.tiny.spend > 0, '17. в окне «Вложения» это видно; траты больше пополнения — пополнения в месяце нет', r && [r.ui, r.tiny]);
+      check(!BASE && r && r.off && Math.abs(r.off.put - 1) < .001 && !r.off.spend && r.low && Math.abs(r.low.put - 1) < .001 && !r.low.spend, '17. траты выключены или тратить нечего — пополнение целиком', r && [r.off, r.low]);
+      check(!BASE && r && r.edge && r.edge.put > 0 && !r.edge.sell && r.edge.spend > 0 && r.mix === 0 && r.cash >= 0, '17. у запаса: нет месяца с продажей и покупкой вместе', r && [r.edge, r.mix, r.cash]);
+      check(r && !(r.bad || []).length && !errors.length, '17. без NaN и ошибок', r && [r.bad, errors.slice(0, 3)]);
+    }
+    if (want(18)) {
+      // (577.2) Годовой запас держит и платежи по кредитам и ипотеке за 12 месяцев после текущего.
+      const { pg, ctx, errors } = await page(browser, { country: 'de', seed: 5798 });
+      const r = await ev(pg, () => {
+        __adult(50); for (const p of s.people) if (['Мать', 'Отец'].includes(p.role)) p.alive = false; __month(); __month();
+        const E = __E(); s.job = null; s.lifestyle282.inc = 0; s.lifestyle282.share = 0; s.cash = 600 * E; put378('fund', 560 * E); s.cash = 30 * E;
+        const loan = (balance, payment, extra) => ({ id: 'l18', type: 'bank', country: s.country, balance: balance * E, principal: balance * E, rate: 0, payment: payment * E, started: s.clock.ticks - 5, missed: 0, ...extra });
+        const with_ = (d, fn) => { const keep = s.debts.slice(); s.debts.push(d); try { return at27514(1, fn); } finally { s.debts = keep; } };
+        const q = () => ({ loans: loans577() / E, now: debtPay282() / E, v: plan577().v / E });
+        const none = at27514(1, q);
+        const long = with_(loan(300, 4), q), short = with_(loan(10, 4), q), last = with_(loan(3, 4), q);
+        const mort = with_(loan(300, 4, { rate: .04, mortgage43: { interest: 0, owed: 0, lastAccrual: s.clock.ticks, history: [] } }), q);
+        const friend = with_({ id: 'f18', type: 'friend', personId: s.people.find(p => p.alive).id, country: s.country, balance: 9 * E, principal: 9 * E, rate: 0, payment: 0, due: s.clock.ticks + 6, started: s.clock.ticks - 3 }, q);
+        const rich = with_(loan(300, 4), () => { s.cash = 100 * E; const o = q(), free = (s.cash - short577(true)) / E - 12 - o.loans; return { ...o, free }; });
+        // Месяцы: запас не трогают, прогноз = факт.
+        s.debts.push(loan(300, 1.5, { rate: .04, mortgage43: { interest: 0, owed: 0, lastAccrual: s.clock.ticks, history: [] } })); s.cash = 45 * E;
+        const F = forecast27514(12).map(f => Math.round(f.cash)), fact = []; let low = 1e9;
+        // Случайных событий прогноз не знает («Украли кошелёк» и без 577) — на эти месяцы их выключаем.
+        const R = Math.random; Math.random = () => .999;
+        try { for (let k = 0; k < 12; k++) { const v = plan577().v; s.health = 90; __month(); fact.push(Math.round(s.cash)); if (v > 0) low = Math.min(low, s.cash / E - 12 - loans577() / E); } } finally { Math.random = R; }
+        // 67+: траты 378 берут со счёта тоже только сверх запаса с платежами.
+        __adult(75); delete s.pension283; st283(); s.debts = [loan(300, 4)]; s.cash = 80 * E; put378('fund', 20 * E); s.cash = 62 * E; __month();
+        const sp = spendPlan378(), H = held577();
+        const old = { cash: sp.cash / E, room: Math.max(0, cashStart378() - H.owed - H.short - 12 * E - H.loans) / E, loans: H.loans / E, v: sp.v / E };
+        return { none, long, short, last, mort, friend, rich, F, fact, low, old, bad: __bad() };
+      });
+      await ctx.close();
+      const near = (a, b, t = .1) => Math.abs(a - b) <= t;
+      check(!BASE && r && r.none && r.none.loans === 0 && near(r.long.loans, 48) && near(r.long.now, 4), '18. долгий кредит: 12 платежей после текущего, текущий отдельно', r && [r.none, r.long]);
+      check(!BASE && r && r.short && near(r.short.loans, 6) && near(r.short.now, 4) && r.last && near(r.last.loans, 0) && near(r.last.now, 3), '18. короткий остаток: только то, что осталось по графику', r && [r.short, r.last]);
+      check(!BASE && r && r.mort && r.mort.loans > 40 && r.friend && near(r.friend.loans, 9), '18. ипотека и заём со сроком в пределах года — в запасе', r && [r.mort, r.friend]);
+      check(!BASE && r && r.none && r.none.v > 0 && r.long.v === 0 && r.rich.v > 0 && r.rich.v <= r.rich.free + .01, '18. 577 не тратит запас на платежи; сверх него — тратит', r && [r.none, r.long, r.rich]);
+      check(!BASE && r && SAME(r) && r.low > -1 && r.low < 1e8, '18. с ипотекой: прогноз = факт 12 месяцев, запас цел', r && [r.F, r.fact, r.low]);
+      check(!BASE && r && r.old && r.old.loans > 40 && r.old.cash <= r.old.room + .01, '18. 75 лет: 378 со счёта берёт только сверх запаса с платежами', r && r.old);
+      check(r && !(r.bad || []).length && !errors.length, '18. без NaN и ошибок', r && [r.bad, errors.slice(0, 3)]);
+    }
+    if (want(19)) {
+      // (577.3) Помощь взрослым детям: себе не больше 70% бюджета, детям до 30% и не больше нужного; остаток не тратится.
+      const { pg, ctx, errors } = await page(browser, { country: 'de', seed: 5799 });
+      const r = await ev(pg, () => {
+        __adult(55); for (const p of s.people) if (['Мать', 'Отец'].includes(p.role)) p.alive = false; __month(); __month();
+        const E = __E(); s.cash = 50000 * E; const none = plan577();
+        const ids = [__kid(25, 0), __kid(27, 0), __kid(29, 0)];
+        const kids = ids.map(id => s.people.find(x => x.id === id));
+        // Кошелёк новому человеку игра заводит при первом расчёте — суммы ставим после него.
+        at27514(1, () => lines27514()); [0, 8, 30].forEach((m, i) => { kids[i].privateCash = m * E; });
+        const year = () => countries[s.country].cost; // 12 месяцев корзины на этом тике (цены 294 растут)
+        const P = plan577(), cap = cfg577.moodMin * __E(), budget = (wealth577() - Math.max(keepE577() * cfg577.top, cfg577.reserve * __E())) * rate577(s.age) / 12;
+        const one = { n: P.kids.map(k => ids.indexOf(k.p.id)), budget: budget / E, none: none.v / E, noneSelf: none.self / E, cap: cap / E, self: P.self / E, gifts: (P.v - P.self) / E, got: P.kids.map(k => k.v / E) };
+        const c0 = s.cash, tot0 = s.fix577?.tot || 0; __month();
+        const month = { got: kids.map(k => k.privateCash / year()), spent: ((s.fix577.tot || 0) - tot0) / E, v: P.v / E };
+        // Всем хватает: себе те же 70%, остальное не тратится.
+        for (const k of kids) k.privateCash = 40 * E; const Q = plan577(); const full = { kids: Q.kids.length, part: Q.v / Q.self, self: Q.self / (cfg577.moodMin * __E()) };
+        // Небольшой бюджет: доля 30% целиком, поровну.
+        for (const k of kids) k.privateCash = 0; s.cash = 600 * E; const S = plan577();
+        const small = { each: S.kids.map(k => k.v / E), share: (wealth577() - Math.max(keepE577() * cfg577.top, cfg577.reserve * __E())) * rate577(s.age) / 12 * .3 / 3 / E };
+        s.cash = 50000 * E; for (const k of kids) k.privateCash = 0;
+        const R = Math.random; Math.random = () => .999;
+        let F, fact = [], max = 0, helps = 0;
+        try { F = forecast27514(12).map(f => Math.round(f.cash)); for (let k = 0; k < 12; k++) { const t0 = s.fix577?.kidTot || 0; __month(); fact.push(Math.round(s.cash)); if ((s.fix577?.kidTot || 0) > t0) helps++; max = Math.max(max, ...kids.map(k => k.privateCash / year())); } } finally { Math.random = R; }
+        return { one, month, full, small, F, fact, max, helps, bad: __bad() };
+      });
+      await ctx.close();
+      const near = (a, b, t = .2) => Math.abs(a - b) <= t;
+      const o = r && r.one;
+      check(!BASE && o && o.none > 0 && near(o.none, o.noneSelf, .001) && near(o.none, o.cap, .02), '19. без взрослых детей — только себе, не выше потолка', o || r);
+      check(!BASE && o && o.n.join() === '0,1' && near(o.self, o.cap, .01) && o.gifts <= .3 * o.budget + .01 && o.got[0] > o.got[1] && o.got[0] <= 12 && near(o.got[0] - o.got[1], 8, 1) && near(o.gifts, o.got[0] + o.got[1], .001), '19. себе до потолка, детям по нужде (до 30%), третьему не нужно', o || r);
+      check(!BASE && r && r.month && near(r.month.spent, r.month.v, .5) && r.month.got[0] > .98 && r.month.got[0] <= 1.001 && r.month.got[1] > .98 && r.month.got[1] <= 1.001, '19. после месяца у получивших — 12 месяцев, не больше; невыданное не потрачено', r && r.month);
+      check(!BASE && r && r.full && r.full.kids === 0 && near(r.full.part, 1, 1e-6) && near(r.full.self, 1, .01), '19. всем хватает: себе не больше, остаток не тратится', r && r.full);
+      check(!BASE && r && r.small && r.small.each.length === 3 && r.small.each.every(x => near(x, r.small.share, .01) && x < 11), '19. небольшой бюджет: 30% целиком, поровну', r && r.small);
+      check(!BASE && r && SAME(r) && r.max <= 1.02 && r.helps >= 1, '19. прогноз = факт 12 месяцев, у детей не выше 12 месяцев', r && [r.F, r.fact, r.max, r.helps]);
+      check(r && !(r.bad || []).length && !errors.length, '19. без NaN и ошибок', r && [r.bad, errors.slice(0, 3)]);
+    }
+    if (want(20)) {
+      // (577.3) С 67 лет помощь детям — из бюджета «Трат из накоплений» 378; 577 при этом молчит.
+      const { pg, ctx, errors } = await page(browser, { country: 'de', seed: 5800 });
+      const r = await ev(pg, () => {
+        __adult(75); s.flags.lastSalary = s.job.salary; delete s.pension283; st283(); s.job = null;
+        for (const p of s.people) if (['Мать', 'Отец'].includes(p.role)) p.alive = false; __month(); __month();
+        const E = __E(); s.cash = 600 * E;
+        const L = () => at27514(1, () => lines27514()).out;
+        const sum = (l, re) => l.filter(x => re.test(x.id)).reduce((n, x) => n + x.v, 0);
+        const B = at27514(1, () => want378()), cap = cap378();
+        const id = __kid(40, 0), id2 = __kid(38, 0); const a = s.people.find(x => x.id === id), b = s.people.find(x => x.id === id2);
+        L(); a.privateCash = 0; b.privateCash = 0;
+        // Второй — с семейной записью и своим небольшим заработком: его кошелёк прогноз ведёт той же wallet308.
+        b.bio27 = { parents: ['player'], job: { incomeRatio: .4 }, education: {} };
+        const l = L(), self = sum(l, /^spend378$/), gifts = sum(l, /^kid577:/);
+        const first = { cap: cap / E, B: B / E, self: self / E, gifts: gifts / E, n: l.filter(x => /^kid577:/.test(x.id)).length, old: sum(l, /^spend577$/), p577: plan577().v };
+        const year = () => countries[s.country].cost;
+        const dd0 = s.invest378?.dd || 0, w0 = a.privateCash; __month();
+        const month = { a: a.privateCash / year(), b: b.privateCash / year(), dd: ((s.invest378.dd || 0) - dd0) / E, want: (self + gifts) / E, fix: (s.fix577?.kidTot || 0) / E };
+        a.privateCash = 40 * E; b.privateCash = 40 * E; const full = sum(L(), /^spend378$/) / E, fullGifts = sum(L(), /^kid577:/);
+        a.privateCash = 0; b.privateCash = 0; setAuto378('fund', .5 * E);
+        const R = Math.random; Math.random = () => .999;
+        let F, fact = [], max = 0, both = 0;
+        try { F = forecast27514(12).map(f => Math.round(f.cash)); for (let k = 0; k < 12; k++) { const q = L(); if (q.some(x => x.id === 'spend577') || new Set(q.map(x => x.id)).size !== q.length || q.some(x => x.id === 'invest378')) both++; s.health = 90; __month(); fact.push(Math.round(s.cash)); max = Math.max(max, a.privateCash / year(), b.privateCash / year()); } } finally { Math.random = R; }
+        setAuto378('fund', 0);
+        // Траты 378 выключены — после 67 не тратит и не помогает никто (577 молчит по возрасту).
+        setSpend378(false); a.privateCash = 0; const o = L(); const off = { dead: !!s.dead, kid: sum(o, /^kid577:/) / E, s577: sum(o, /^spend577$/) / E, s378: sum(o, /^spend378$/), dup: new Set(o.map(x => x.id)).size !== o.length };
+        setSpend378(true);
+        // Денег на счёте только запас, вложений мало: себе и детям меньше поровну.
+        s.invest378.h = {}; s.cash = 600 * E; put378('fund', 588 * E); s.invest378.h['fund|' + s.country].u *= .0005; s.invest378.h['fund|' + s.country].b *= .0005; s.cash = 40 * E; a.privateCash = 0; b.privateCash = 0;
+        const sp = at27514(1, spendPlan378), kidSum = sp.kids.reduce((n, k) => n + k.v, 0);
+        const poor = { v: sp.v / E, kid: kidSum / E, self: (sp.v - kidSum) / E, want: at27514(1, () => want378()) / E, cap: cap378() / E };
+        return { first, month, full, fullGifts, F, fact, max, both, off, poor, bad: __bad() };
+      });
+      await ctx.close();
+      const near = (a, b, t = .2) => Math.abs(a - b) <= t;
+      const f = r && r.first;
+      check(!BASE && f && f.B > 0 && f.n === 2 && near(f.self, f.cap, .01) && f.gifts > 0 && f.gifts <= .3 * f.B * 1.03 && !f.old && !f.p577, '20. 75 лет: себе до потолка, детям до 30% бюджета 378; строки 577 нет', f || r);
+      check(!BASE && r && r.month && r.month.a <= 1.001 && r.month.a > 0 && r.month.b <= 1.001 && near(r.month.dd, r.month.want, .5) && r.month.fix > 0, '20. дети получили не больше 12 месяцев; из накоплений ушло только отданное', r && r.month);
+      check(!BASE && r && f && near(r.full, f.cap, .01) && r.fullGifts === 0, '20. всем хватает: себе не больше потолка, остаток не тратится', r && [r.full, f && f.B, r.fullGifts]);
+      check(!BASE && r && SAME(r) && r.max <= 1.02 && r.both === 0, '20. прогноз = факт 12 месяцев (ребёнок с заработком, автопополнение на паузе)', r && [r.F, r.fact, r.max, r.both]);
+      check(!BASE && r && r.off && !r.off.dead && r.off.s378 === 0 && r.off.kid === 0 && r.off.s577 === 0, '20. «Траты из накоплений» выключены — после 67 не тратят ни 378, ни 577', r && r.off);
+      check(!BASE && r && r.poor && r.poor.v > 0 && r.poor.kid > 0 && r.poor.kid <= r.poor.want * .3 + .01 && r.poor.self <= r.poor.cap + .01, '20. денег мало: детям не больше своей доли, себе не выше потолка', r && r.poor);
+      check(r && !(r.bad || []).length && !errors.length, '20. без NaN и ошибок', r && [r.bad, errors.slice(0, 3)]);
+    }
+    if (want(21)) {
+      // (577.4) Потолок себе, общий выключатель с 18 лет, старое сохранение, тексты без обещаний.
+      for (const age of [40, 55, 90]) {
+        const { pg, ctx, errors } = await page(browser, { country: 'de', seed: 5801 });
+        const r = await ev(pg, age => {
+          __adult(age); if (age >= 67) { s.flags.lastSalary = s.job.salary; delete s.pension283; st283(); s.job = null; }
+          for (const p of s.people) if (['Мать', 'Отец'].includes(p.role)) p.alive = false; __month(); __month();
+          const E = __E(), id = __kid(Math.max(19, age - 28), 0); at27514(1, () => lines27514()); const kid = s.people.find(x => x.id === id); kid.privateCash = 0; s.cash = 5000 * E;
+          const sum = () => { const o = at27514(1, () => lines27514()).out, f = re => o.filter(x => re.test(x.id)).reduce((n, x) => n + x.v, 0); return { self: f(/^spend57[78]$|^spend378$/) / E, kid: f(/^kid577:/) / E, life: f(/^lifestyle$/) / E }; };
+          const on = sum(), cap = age >= 67 ? C378.spend.moodMin : cfg577.moodMin;
+          const c0 = s.cash; __month(); const month = { spent: ((s.fix577?.tot || 0) + (s.invest378?.dd || 0)) / E };
+          investMenu378(); const btn = [...$('#modal').querySelectorAll('button')].find(b => /Дополнительные траты из накоплений · да/.test(b.textContent)), ui = { btn: !!btn && !btn.disabled, text: $('#modal').innerText }; if (btn) btn.click(); __close();
+          kid.privateCash = 0; const off = sum(), flag = s.invest378?.spend;
+          const R = Math.random; Math.random = () => .999;
+          let F, fact = []; const k0 = s.fix577?.kidTot || 0, d0 = s.invest378?.dd || 0, t0 = s.fix577?.tot || 0;
+          try { F = forecast27514(8).map(f => Math.round(f.cash)); for (let k = 0; k < 8; k++) { s.health = 90; __month(); fact.push(Math.round(s.cash)); } } finally { Math.random = R; }
+          const offSpent = (s.fix577?.kidTot || 0) - k0 + (s.invest378?.dd || 0) - d0 + (s.fix577?.tot || 0) - t0;
+          // Старое сохранение: доля образа жизни, поднятая прежней сборкой, и без состояния вложений.
+          delete s.invest378; delete s.fix577; if (s.lifestyle282) s.lifestyle282.share = 1;
+          const Q = Math.random; Math.random = () => .999; let oF, oFact = [];
+          try { oF = forecast27514(8).map(f => Math.round(f.cash)); for (let k = 0; k < 8; k++) { s.health = 90; __month(); oFact.push(Math.round(s.cash)); } } finally { Math.random = Q; }
+          return { on, cap, month, ui, off, flag, offSpent, F, fact, old: { F: oF, fact: oFact, self: sum().self }, bad: __bad() };
+        }, age);
+        await ctx.close();
+        const L = age + ' лет';
+        check(!BASE && r && r.on && r.on.self > 0 && r.on.self <= r.cap * 1.001 && r.on.self >= r.cap * .99 && r.on.kid > 1, '21. ' + L + ': при 5000 месяцев запаса себе — не выше потолка, детям — по нужде', r && [r.on, r.cap, r.error]);
+        check(!BASE && r && r.ui && r.ui.btn && r.flag === false && r.off.self === 0 && r.off.kid === 0 && r.offSpent === 0, '21. ' + L + ': выключатель отключает и траты, и помощь детям', r && [r.ui && r.ui.btn, r.flag, r.off, r.offSpent]);
+        check(!BASE && r && SAME(r) && r.old && SAME(r.old) && r.old.self > 0, '21. ' + L + ': прогноз = факт при выключенных тратах и на старом сохранении', r && [r.F, r.fact, r.old]);
+        check(r && !(r.bad || []).length && !errors.length, '21. ' + L + ': без NaN и ошибок', r && [r.bad, errors.slice(0, 3)]);
+      }
+      const texts = ['fixes577-data.js', 'invest378-data.js'].map(D).join('\n') + (D('ui453-data.js').match(/\['577','Богатая старость','[^']*'/) || [''])[0];
+      check(!BASE && !/поездки, вещи|вещи, подарки|пошире|разрешили себе|живёт пошире/.test(texts), '21. тексты трат не обещают поездок, подарков и покупок');
+    }
+    if (want(14)) {
+      // 577 у самого резерва 12 месяцев несколько месяцев подряд; шаг своего плана в этом месяце.
+      const { pg, ctx, errors } = await page(browser, { country: 'de', seed: 5787 });
+      const r = await ev(pg, () => {
+        __adult(50); __month(); __month();
+        const E = __E();
+        s.job = null; s.cash = 600 * E; put378('fund', 560 * E); s.cash = 50 * E; // выше запаса с 12 платежами по кредиту (577.2)
+        s.debts.push({ id: 'k14', type: 'bank', balance: 40 * E, principal: 40 * E, payment: 2 * E, rate: .05, started: s.clock.ticks - 3, country: s.country });
+        const keep = window.due385, v0 = plan577().v; window.due385 = () => 100 * E; const vPlan = plan577().v; window.due385 = keep;
+        const F = forecast27514(12).map(f => Math.round(f.cash)), fact = [], low = [];
+        for (let k = 0; k < 12; k++) { const t0 = s.fix577?.tot || 0; __month(); fact.push(Math.round(s.cash)); if ((s.fix577?.tot || 0) - t0 > 0) low.push(s.cash / E - 12 - loans577() / E); }
+        return { v0: v0 / E, vPlan, F, fact, low, bad: __bad() };
+      });
+      await ctx.close();
+      check(!BASE && r && r.v0 > 0 && r.vPlan === 0, '14. деньги на шаг своего плана этого месяца 577 не берёт', r);
+      check(!BASE && r && r.low && r.low.length > 0 && r.low.every(v => v >= -.1), '14. после месяца с тратой 577 на счёте не меньше 12 месяцев расходов и платежи на год', r && r.low);
+      check(SAME(r), '14. прогноз = факт 12 месяцев у самого резерва (без дохода, кредит)', r && [r.F, r.fact]);
+      check(r && !(r.bad || []).length && !errors.length, '14. без NaN и ошибок', r && [r.bad, errors.slice(0, 3)]);
     }
   } finally {
     await browser.close();
