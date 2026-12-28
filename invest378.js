@@ -30,7 +30,7 @@ for(const k of ['advanceMonth','lines27514','forecast27514','monthlyBudget','fin
  B378[k]=typeof window[k]==='function'?window[k]:null;
 const C378=invest378Cfg,T378=invest378T;
 // Память страницы (не в сохранении): ход месяца, рекурсия строк, ряды цен, вид в окне.
-const Z378={inM:null,quiet:0,ser:{},kind:'fund',busy:0};
+const Z378={inM:null,quiet:0,ser:{},kind:'fund',busy:0,held:null,ex:0};
 
 function on378(){try{return !(typeof navigator!=='undefined'&&navigator.webdriver)||!!window.__invest378On;}catch(e){return true;}}
 function fin378(v,d=0){v=Number(v);return Number.isFinite(v)?v:d;}
@@ -166,11 +166,41 @@ function cashStart378(){
  return fin378(s.cash);
 }
 // Автопополнение на текущем тике: страна та же, к началу месяца на счёте сумма и запас.
-function autoDue378(){
+function autoFull378(){
  const a=rd378()?.auto;
  if(!a||!adult378()||a.cc!==s.country)return 0;
  const t=t378();if(t<=fin378(a.t0)||a.paid===t)return 0;
- return cashStart378()>=a.amt+C378.autoReserve*E378()?a.amt:0;
+ /* 577: деньги, что в этом месяце уйдут по долгам, в автопополнение не идут (счёт не уходит в минус) */
+ const debt=typeof lab577==='function'&&lab577()&&typeof debtPay282==='function'?debtPay282():0;
+ return cashStart378()-debt>=a.amt+C378.autoReserve*E378()?a.amt:0;
+}
+// Траты из накоплений на этом тике по всему капиталу (без оглядки, откуда взять): ex — сверх keep месяцев корзины (и не
+// меньше годового резерва с платежами по долгам, 577).
+function want378(){
+ const S=C378.spend;
+ if(!spendOn378()||s.age<S.age)return 0;
+ const E=E378(),G=typeof guard577==='function'?guard577():{owed:0,loans:0};
+ const ex=cashStart378()-G.owed+value378(t378())-Math.max(S.keep*E,S.reserve*E+G.loans);
+ if(!(ex>0))return 0;
+ // Как аннуитет: излишек с ожидаемой реальной доходностью r уходит ровными суммами до until лет.
+ const n=Math.max(S.minYears,S.until-s.age),a=S.r>0?S.r/(1-Math.pow(1+S.r,-n)):1/n,v=S.share*ex*a/12;
+ return v>=.5?v:0;
+}
+/* 577: дополнительные траты берутся из денег автопополнения — оно меньше ровно на их сумму (настройка остаётся): в один
+   месяц не вкладываем то, что тратим. Сумма месяца — по его началу (Z378.held): продажи и выводы внутри месяца её не
+   меняют. */
+function extra378(){
+ if(!(typeof lab577==='function'&&lab577())||!adult378()||Z378.ex)return 0;
+ const H=Z378.held;
+ if(H&&H.s===s&&H.t===t378())return H.v;
+ Z378.ex=1;
+ try{const w=want378();return w>0&&typeof split577==='function'?split577(w,cap378()).total:w;}finally{Z378.ex=0;}
+}
+function cap378(){return C378.spend.moodMin*E378();}
+function autoDue378(){
+ const full=autoFull378();if(!full)return 0;
+ const v=full-extra378();
+ return v>=.5?v:0;
 }
 function outDue378(){let v=0;const t=t378();for(const w of rd378()?.w||[])if(eff378(w)===t)v+=wNet378(w).net;return v;}
 // Траты из накоплений и пополнение счёта на текущем тике (чистая; в прогнозе пишет только память Z378.fc):
@@ -182,20 +212,21 @@ function outDue378(){let v=0;const t=t378();for(const w of rd378()?.w||[])if(eff
 // продаж; деньги на счёте меняются на net − v.
 function spendOn378(){return rd378()?.spend!==false;}
 function spendPlan378(){
- const none={v:0,cash:0,net:0,tax:0,sells:[],fill:0};
+ const none={v:0,cash:0,net:0,tax:0,sells:[],fill:0,kids:[]};
  if(!adult378())return none;
  const t=t378(),z=rd378();
  if(z?.ddT===t)return none;
  const S=C378.spend,E=E378(),cash=cashStart378(),pv=value378(t);
- let want=0;
- if(spendOn378()&&!z?.auto&&s.age>=S.age){
-  const ex=cash+pv-S.keep*E;
-  // Как аннуитет: излишек с ожидаемой реальной доходностью r уходит ровными суммами до until лет.
-  const n=Math.max(S.minYears,S.until-s.age),a=S.r>0?S.r/(1-Math.pow(1+S.r,-n)):1/n;
-  if(ex>0)want=S.share*ex*a/12;
-  if(!(want>=.5))want=0;
- }
- const fromCash=Math.min(want,Math.max(0,cash-S.reserve*E));
+ /* 577: owed — уже причитается другим (просрочки, недоимка), short — чего доход месяца не покроет (долги, обязательное) */
+ const H=typeof held577==='function'?held577():{owed:0,short:0};
+ /* 577: автопополнение трат не отменяет — само меньше на их сумму (autoDue378); без 577 — как раньше: стоит пополнение, не тратим */
+ let want=z?.auto&&!(typeof lab577==='function'&&lab577())?0:want378();
+ /* 577: есть взрослые дети — себе не больше 70% бюджета, детям до 30% и не больше нужного; невыданное не тратится */
+ const K=want>0&&typeof split577==='function'&&lab577()?split577(want,cap378()):null;
+ if(K)want=K.total;
+ /* 577: часть трат, на которую уменьшено автопополнение, — из его денег (со счёта и так ушли бы); остальное — как было */
+ const own=K?Math.min(want,autoFull378()):0;
+ const fromCash=own+Math.min(want-own,Math.max(0,cash-H.owed-H.short-S.reserve*E-(H.loans||0)-own)); /* 577: занятое этим месяцем и платежи на год вперёд — из вложений */
  const R=C378.refill,fill=pv>0&&cash<R.lo*E?R.to*E-cash:0;
  let rest=want-fromCash+fill,net=0,tax=0;const sells=[];
  if(rest>.01&&pv>0){
@@ -212,8 +243,11 @@ function spendPlan378(){
  const F=fcOn378();
  if(F){const m={};for(const x of sells)m[x.key]=fin378(m[x.key])+x.u;F.sold[t]=m;for(const j in F.sold)if(+j>t)delete F.sold[j];}
  const v=fromCash+Math.min(want-fromCash,net);
+ /* не хватило и вложений — себе и детям поровну меньше */
+ const part=K&&want>0?Math.max(0,Math.min(1,v/want)):0,kids=part>0&&v>=.5?K.kids.map(k=>({...k,v:k.v*part,add:k.add*part})):[];
+ if(K)note577(kids);
  if(!(v>=.5)&&!(net>=.5))return none;
- return {v:v>=.5?v:0,cash:fromCash,net,tax,sells,fill:Math.max(0,net-(v-fromCash))};
+ return {kids,v:v>=.5?v:0,cash:fromCash,net,tax,sells,fill:Math.max(0,net-(v-fromCash))};
 }
 function spendDue378(){return spendPlan378().v;}
 
@@ -227,13 +261,18 @@ function innerLines378(L){
    for(const j in F.bought)if(+j>=t)delete F.bought[j];
    if(v>=.5&&a)F.bought[t]={[hkey378(a.k,s.country)]:{u:v/price378(a.k,s.country,t),b:v}};
   }
-  if(v>=.5)L.out.push({id:'invest378',label:fill378(T378.line.put,{K:kname378(rd378().auto.k)}),v,note:T378.line.putNote});
+  /* 577: образ жизни 282 видит настроенное пополнение целиком — иначе освободившееся тратами он потратил бы второй раз;
+     до суммы месяца (due) строку уменьшает outerLines378 */
+  const full=autoFull378();
+  if(full>=.5)L.out.push({id:'invest378',label:fill378(T378.line.put,{K:kname378(rd378().auto.k)}),v:full,due:v,note:T378.line.putNote});
  }catch(e){console.error(e);}
  return L;
 }
 function outerLines378(L){
  try{
   if(!L||L.minor||!Array.isArray(L.out)||!on378()||Z378.quiet||!adult378())return L;
+  const i=L.out.findIndex(l=>l.id==='invest378');
+  if(i>=0){const l=L.out[i];if(l.due>=.5)l.v=l.due;else L.out.splice(i,1);}
   const t=t378();
   for(const w of rd378()?.w||[]){
    if(eff378(w)!==t)continue;
@@ -241,7 +280,9 @@ function outerLines378(L){
    if(r.net>=.5)L.inc.push({id:'invest378w',label:fill378(T378.line.out,{K:kname378(w.k)}),v:r.net,note:tx378(fill378(T378.line.outNote,{N:money378(r.tax)}))});
   }
   const sp=spendPlan378();
-  if(sp.v>=.5)L.out.push({id:'spend378',label:T378.line.spend,v:sp.v,note:fill378(T378.line.spendNote,{Y:years(Math.round(C378.spend.keep/12))})});
+  const self=sp.v-sp.kids.reduce((n,k)=>n+k.v,0);
+  if(self>=.5)L.out.push({id:'spend378',label:T378.line.spend,v:self,note:fill378(T378.line.spendNote,{Y:years(Math.round(C378.spend.keep/12))})});
+  if(sp.kids.length)kidLines577(L,sp.kids);
   if(sp.net>=.5)L.inc.push({id:'spend378s',label:T378.line.sell,v:sp.net,note:tx378(fill378(sp.fill>=.5?T378.line.fillNote:T378.line.sellNote,{N:money378(sp.tax)}))});
  }catch(e){console.error(e);}
  return L;
@@ -254,9 +295,12 @@ if(typeof lifestyleBase282==='object'&&lifestyleBase282&&typeof lifestyleBase282
 
 // ---------- месяц ----------
 // Внутри lifestyleBase282.monthlyFinance — после месяца, до образа жизни 282: суммы — по деньгам к началу месяца.
-function month378(){
- if(!on378()||!adult378())return;
+// Деньги, что приходят в этом месяце: вывод по заявкам и продажи. 577: они зачисляются до платежей месяца (как в
+// прогнозе) — раньше приходили после, и при пустом счёте счета и кредит недоплачивались, хотя вложения были.
+function come378(){
+ if(!on378()||!adult378())return null;
  const z=rd378(),t=t378();
+ Z378.held=null;Z378.held={s,t,v:extra378()};
  const sp=spendPlan378(),put=autoDue378();
  // 1. Вывод по заявкам.
  if(z)for(const w of [...z.w]){
@@ -272,28 +316,47 @@ function month378(){
   z.tax=fin378(z.tax)+r.tax;z.got=fin378(z.got)+r.net;
   rec378(fill378(T378.rec.done,{K:kname378(w.k)}),fill378(T378.rec.doneText,{S:money378(r.net),X:r.tax>=1?fill378(T378.rec.doneTax,{N:money378(r.tax)}):''}));
  }
- // 2. Автопополнение — по цене этого месяца.
+ // 2. Продажи на жизнь и пополнение счёта.
+ if(sp.v>=.5||sp.net>=.5){
+  const y=st378();
+  y.ddT=t;
+  for(const x of sp.sells){const h=y.h[x.key];if(!h)continue;h.u=fin378(h.u)-x.u;h.b=Math.max(0,fin378(h.b)-x.b);if(!(h.u>1e-12))delete y.h[x.key];}
+  if(sp.net>0){s.cash+=sp.net;if(Number.isFinite(s.clock.receiptFinance))s.clock.receiptFinance+=sp.net;y.tax=fin378(y.tax)+sp.tax;y.sold=fin378(y.sold)+sp.net;}
+  /* 378: пополнение счёта продажей — запись раз в год */
+  if(sp.fill>=.5&&y.fillY!==s.year&&rec378(T378.rec.fill,fill378(T378.rec.fillText,{S:money378(sp.net),N:money378(sp.tax)})))y.fillY=s.year;
+ }
+ return {sp,put};
+}
+// Расходы — после платежей месяца.
+function month378(plan){
+ if(!plan||!on378()||!adult378())return;
+ const {sp,put}=plan,z=rd378(),t=t378();
+ // 3. Автопополнение — по цене этого месяца.
  if(put>=.5){
   const a=z.auto,h=z.h[hkey378(a.k,s.country)]??={k:a.k,cc:s.country,u:0,b:0};
   h.u+=put/price378(a.k,s.country,t);h.b+=put;a.paid=t;z.put=fin378(z.put)+put;
   s.cash-=put;if(Number.isFinite(s.clock.receiptFinance))s.clock.receiptFinance-=put;
  }
- // 3. Траты из накоплений.
+ // 4. Траты из накоплений.
  if(sp.v>=.5||sp.net>=.5){
-  const y=st378(),first=y.ddSaid==null&&sp.v>=.5;
-  y.ddT=t;y.dd=fin378(y.dd)+sp.v;
-  for(const x of sp.sells){const h=y.h[x.key];if(!h)continue;h.u=fin378(h.u)-x.u;h.b=Math.max(0,fin378(h.b)-x.b);if(!(h.u>1e-12))delete y.h[x.key];}
-  if(sp.net>0){s.cash+=sp.net;if(Number.isFinite(s.clock.receiptFinance))s.clock.receiptFinance+=sp.net;y.tax=fin378(y.tax)+sp.tax;y.sold=fin378(y.sold)+sp.net;}
-  /* 378: пополнение счёта продажей — запись раз в год */
-  if(sp.fill>=.5&&y.fillY!==s.year&&rec378(T378.rec.fill,fill378(T378.rec.fillText,{S:money378(sp.net),N:money378(sp.tax)})))y.fillY=s.year;
-  s.cash-=sp.v;s.clock.spent=fin378(s.clock.spent)+sp.v;if(Number.isFinite(s.clock.receiptFinance))s.clock.receiptFinance-=sp.v;
-  if(sp.v>=C378.spend.moodMin*E378())s.mood=typeof clamp==='function'?clamp(s.mood+C378.spend.mood):s.mood+C378.spend.mood;
-  if(first){y.ddSaid=t;rec378(T378.rec.spend,fill378(T378.rec.spendText,{A:years(s.age),Y:years(Math.round(C378.spend.keep/12)),S:money378(sp.v)}));}
+  /* 577: детям уходит только то, что им дано на деле */
+  const planned=sp.kids.reduce((n,k)=>n+k.v,0),out=sp.v-planned+(sp.kids.length?give577(sp.kids,1):0);
+  const y=st378(),first=y.ddSaid==null&&out>=.5;
+  y.dd=fin378(y.dd)+out;
+  s.cash-=out;s.clock.spent=fin378(s.clock.spent)+out;if(Number.isFinite(s.clock.receiptFinance))s.clock.receiptFinance-=out;
+  if(out>=C378.spend.moodMin*E378()-1e-6)s.mood=typeof clamp==='function'?clamp(s.mood+C378.spend.mood):s.mood+C378.spend.mood;
+  if(first){y.ddSaid=t;rec378(T378.rec.spend,fill378(T378.rec.spendText,{A:years(s.age),Y:years(Math.round(C378.spend.keep/12)),S:money378(out)}));}
  }
 }
 if(typeof lifestyleBase282==='object'&&lifestyleBase282&&typeof lifestyleBase282.monthlyFinance==='function'){
  const b=lifestyleBase282.monthlyFinance;
- lifestyleBase282.monthlyFinance=function(...a){const out=b.apply(this,a);try{if(s&&!s.dead)month378();}catch(e){console.error(e);}return out;};
+ lifestyleBase282.monthlyFinance=function(...a){
+  let plan=null;
+  try{if(s&&!s.dead)plan=come378();}catch(e){console.error(e);}
+  const out=b.apply(this,a);
+  try{if(s&&!s.dead)month378(plan);}catch(e){console.error(e);}finally{Z378.held=null;}
+  return out;
+ };
 }
 // После хода: переезд в другую страну останавливает автопополнение; стоимость для отката.
 function after378(){
@@ -391,13 +454,17 @@ function rowsInvest378(){
  }
  for(const w of rd378()?.w||[])rows.push({label:T.rowWait,value:fill378(T.rowWaitV,{S:money378(wNet378(w).net),K:T.kinds[w.k]?.short||w.k})});
  const a=rd378()?.auto;
- if(a)rows.push({label:T.rowAuto,value:fill378(cashStart378()>=a.amt+C378.autoReserve*E378()?T.rowAutoV:T.rowAutoSkip,{S:money378(a.amt),K:T.kinds[a.k]?.short||a.k})});
+ /* 577: сколько уйдёт в следующем месяце — вместе с тем, на сколько пополнение уменьшат дополнительные траты */
+ if(a){
+  const nx=typeof at27514==='function'?at27514(1,()=>({full:autoFull378(),put:autoDue378()})):null,less=!!(nx&&nx.full&&nx.put<nx.full);
+  rows.push({label:T.rowAuto,value:fill378(less?nx.put?T.rowAutoCut:T.rowAutoHeld:cashStart378()>=a.amt+C378.autoReserve*E378()?T.rowAutoV:T.rowAutoSkip,{S:money378(less&&nx.put?nx.put:a.amt),K:T.kinds[a.k]?.short||a.k})});
+ }
  const Y=s.year-1;
  rows.push({label:T.rowLast,value:fill378(T.rowLastV,{F:pct378(yearRet378('fund',s.country,Y)),B:pct378(yearRet378('bond',s.country,Y))})});
  rows.push({label:T.rowTax,value:fill378(T.rowTaxV,{R:Math.round(taxRate378()*100)+'%'})});
  const S=C378.spend,spOn=spendOn378();
  let note='';
- if(spOn&&s.age>=S.age){const v=typeof at27514==='function'?at27514(1,spendDue378):0;if(v>=.5)note=fill378(T.rowSpendNow,{S:money378(v)});}
+ if(spOn&&s.age>=18){const v=typeof at27514!=='function'?0:at27514(1,()=>s.age>=S.age?spendDue378():typeof plan577==='function'?plan577().v:0);if(v>=.5)note=fill378(T.rowSpendNow,{S:money378(v)});}
  rows.push({label:T.rowSpend,value:spOn?fill378(T.rowSpendOn,{A:S.age,Y:years(Math.round(S.keep/12))}):T.rowSpendOff,note});
  return rows;
 }
@@ -429,7 +496,7 @@ function investMenu378(){
  }
  if(a)opts.push({label:T.autoStop,fn:()=>{setAuto378(k,0);investMenu378();}});
  const spOn=spendOn378();
- opts.push({label:spOn?T.spendOn:T.spendOff,hint:fill378(spOn?T.spendHintOn:T.spendHintOff,{A:C378.spend.age}),fn:()=>{setSpend378(!spOn);investMenu378();}});
+ opts.push({label:spOn?T.spendOn:T.spendOff,disabled:!!young,why:young,hint:young||(spOn?T.spendHintOn:T.spendHintOff),fn:()=>{setSpend378(!spOn);investMenu378();}});
  opts.push({label:T.rent,hint:T.rentHint,disabled:!!young,why:young,fn:()=>{if(typeof housingSearch41==='function')housingSearch41('buy');}});
  opts.push({label:T.close,fn:()=>{}});
  const more=[{title:T.more.how,text:T.more.howText},{title:T.more.spend,text:fill378(T.more.spendText,{A:C378.spend.age,Y:years(Math.round(C378.spend.keep/12)),R:C378.spend.reserve})},
