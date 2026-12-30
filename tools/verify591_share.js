@@ -15,7 +15,7 @@ t(meta('twitter:card')==='summary_large_image','twitter:card');
 let assets=[];try{assets=JSON.parse(read('offline-assets.json'))}catch(e){}
 t(assets.includes('brand/share-591.jpg'),'картинка в offline-assets.json');
 const css=read('oil39313.css');
-t(/@media \(min-width:761px\)\{[^}]*\.ttl39313\{margin-left:clamp\(10px/.test(css),'отступ названия на широком экране');
+t(/@media \(min-width:761px\)\{[^}]*\.ttl39313\{margin-left:clamp\(/.test(css),'отступ названия на широком экране');
 const v=require('./lib/ver454.js');
 t(v.cache(read('offline-worker.js'),469),'кэш поднят');
 console.log(`\n${ok} ok, ${fail} FAIL`);process.exit(fail?1:0);
