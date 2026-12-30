@@ -87,3 +87,20 @@ html.oil393 #app .panel-heading70.ph39317 .cnt39317,html.oil393 #app .cnt39317.a
 html.oil393 #app section.enterprise-panel152>.plus39317{position:absolute;right:58px;top:24px;height:32px;width:auto;min-width:0;padding:0 5px;background:none;border:0;color:var(--dim);font:300 26px/32px Lora,serif;clip-path:none;cursor:pointer}
 html.oil393 #app section.enterprise-panel152>.plus39317:hover{color:var(--tx)}
 html.oil393 #app section.enterprise-panel152>.cnt39317[hidden]~.plus39317{right:22px}
+
+/* 588: сообщение со статусом должно оставаться читаемым над кнопкой времени. */
+html.oil393 body > .toast {
+ background:var(--pa);
+ color:var(--pk);
+ box-sizing:border-box;
+ width:max-content;
+ max-width:min(36rem,calc(100vw - 32px));
+ overflow-wrap:anywhere;
+ font-size:15px;
+ line-height:1.35;
+ pointer-events:none;
+ z-index:61;
+}
+@media(max-width:700px){
+ html.oil393 body > .toast {bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+}

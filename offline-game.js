@@ -21,24 +21,28 @@ async function prepareOffline122() {
   await navigator.serviceWorker.ready;
   // При обновлении ready может указывать на прежний активный воркер.
   const worker = registration.installing || registration.waiting || registration.active;
-  if (worker && worker.state !== 'activated') {
+  if (!worker) throw new Error('Offline worker unavailable');
+  // После повторного открытия вкладки WebKit иногда оставляет у активного
+  // воркера состояние activating. Готовность подтвердят ответ и маркер кэша.
+  const canMessage = () => worker.state === 'activated' ||
+   (worker.state === 'activating' && registration.active === worker);
+  if (!canMessage()) {
    await new Promise((resolve,reject) => {
     const timer = setTimeout(() => {
      worker.removeEventListener('statechange',changed);
      reject(new Error('Offline activation timeout'));
     },60000);
     const changed = () => {
-     if (worker.state !== 'activated' && worker.state !== 'redundant') return;
+     if (!canMessage() && worker.state !== 'redundant') return;
      worker.removeEventListener('statechange',changed);
      clearTimeout(timer);
-     if (worker.state === 'activated') resolve();
+     if (canMessage()) resolve();
      else reject(new Error('Offline worker replaced'));
     };
     worker.addEventListener('statechange',changed);
     changed();
    });
   }
-  if (!worker) throw new Error('Offline worker unavailable');
   const channel = new MessageChannel();
   const result = new Promise(resolve => {
    const timer = setTimeout(() => resolve(false), 600000);
