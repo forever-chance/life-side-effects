@@ -45,7 +45,9 @@ const familyMean274={kr:1.55,jp:1.7,cn:1.65,it:1.7,es:1.7,pl:1.8,de:1.8,ca:1.85,
  jm:2, /* 572: C: СКР ≈ 1,4 (2022), раньше выше */
  mn:2.6, /* 573: B */
  nz:2.0, /* 571: завершённая рождаемость (C) */
- sg:1.8 /* 580 */
+ sg:1.8 /* 580 */,
+ tz:4.8 /* 581: B: СКР 4,8 (DHS 2022) */,
+ np:2.8 /* 583: C: завершённая рождаемость */
 };
 function familyLambda274(country,year){
  const m=familyMean274[country]??2,y=Number.isFinite(Number(year))?Number(year):2025;

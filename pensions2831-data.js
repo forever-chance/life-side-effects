@@ -110,5 +110,7 @@ const pensionWork2831={
  jm:{start:'age',work:'full',grow:false,c:'Н'}, /* 572: C: NIS платят с 65 лет и работающим (по памяти) */
  mn:{start:'age',work:'full',grow:true,c:'С'} /* 573: C */,
  nz:{start:'age',work:'full',grow:false,c:'A'}, /* 571: NZ Super платится и работающим, без проверки дохода (A) */
- sg:{start:'age',work:'full',grow:false,c:'Н'} /* 580: выплаты CPF LIFE с 65 лет и при работе */
+ sg:{start:'age',work:'full',grow:false,c:'Н'} /* 580: выплаты CPF LIFE с 65 лет и при работе */,
+ tz:{start:'leave',work:'full',grow:false,c:'Н'} /* 581: копия ke */,
+ np:{start:'leave',work:'full',grow:false,c:'Н'} /* 583: C */
 };

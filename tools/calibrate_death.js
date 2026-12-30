@@ -193,6 +193,8 @@ async function life(browser, idx, cfg) {
     if (process.env.COUNTRIES) { const list = process.env.COUNTRIES.split(','); cfg.country = list[i % list.length]; } /* 294: страны по списку (деньги по странам) */
     if (process.env.GENDERS) { const g = process.env.GENDERS.split(','), n = process.env.COUNTRIES ? process.env.COUNTRIES.split(',').length : 1; cfg.gender = g[Math.floor(i / n) % g.length]; } /* 258.1: пол по очереди (GENDERS=m,f — каждая страна обоими полами) */
     if (process.env.START_AGE) cfg.startAge = process.env.START_AGE; /* 258.1: возраст начала (0 — с детства) */
+    // При возобновлении сохраняем порядок генератора настроек для каждого индекса.
+    if (i < Number(process.env.RESUME_FROM || 0)) continue;
     const res = await life(browser, i, cfg);
     fs.appendFileSync(OUT, JSON.stringify(res) + '\n');
   }

@@ -49,7 +49,9 @@ const jobs305={
  jm:{"fixed":[0.25,"С"],"end":{"perm":0.4,"renew":0.5,"cap":0},"lay":0.5,"u45":[2,"С"]}, /* 572: C */
  mn:{"fixed": [0.35, "С"], "end": {"perm": 0.4, "renew": 0.5, "cap": 24}, "lay": 1.15, "u45": [5, "С"]} /* 573: C */,
  nz:{fixed:[.2,'С'],end:{perm:.45,renew:.4,cap:60},lay:1.2,u45:[3,'В']}, /* 571: копия au, C */
- sg:{fixed:[.15,'С'],end:{perm:.4,renew:.5,cap:0},lay:.8,u45:[1,'С']} /* 580 */
+ sg:{fixed:[.15,'С'],end:{perm:.4,renew:.5,cap:0},lay:.8,u45:[1,'С']} /* 580 */,
+ tz:{fixed:[.4,'С'],end:{perm:.25,renew:.4,cap:36},lay:1.5,u45:[14,'С']} /* 581: C: как ke */,
+ np:{fixed:[.25,'Н'],end:{perm:.3,renew:.5,cap:60},lay:.5,u45:[2,'Н']} /* 583: C */
 };
 // 331.1: доля срочных среди новых договоров страны в году year (шаги — третий элемент fixed; без шагов — как было).
 function fixed305(cc,year){

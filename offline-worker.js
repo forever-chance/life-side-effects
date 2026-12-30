@@ -1,6 +1,6 @@
 'use strict';
 
-const offlineCache = 'life-offline-317.457';
+const offlineCache = 'life-offline-317.464';
 // 304: слой хранения отдельно от офлайн-кэша — кладётся при установке воркера, чтобы прежняя версия игры без интернета
 // (офлайн-кэш старше 304) видела жизни в новом хранилище: в её index.html он подставляется первым скриптом.
 const storeCache304 = 'life-store304-boot';
@@ -21,7 +21,7 @@ self.addEventListener('message', event => {
  if (event.data !== 'prepare-offline' || !event.ports[0]) return;
  const reply = event.ports[0];
  download ??= prepareOffline().finally(() => { download = null; });
- event.waitUntil(download.then(() => reply.postMessage(true), () => reply.postMessage(false)));
+ event.waitUntil(download.then(() => reply.postMessage(true), error => { console.warn('Offline download:', error); reply.postMessage(false); }));
 });
 
 async function prepareOffline() {
@@ -33,7 +33,8 @@ async function prepareOffline() {
  for (let offset = 0; offset < files.length; offset += 20) {
   const batch = files.slice(offset,offset+20);
   const existing = await Promise.all(batch.map(path => cache.match(local(path))));
-  await cache.addAll(batch.filter((_,index)=>!existing[index]).map(path=>new Request(local(path),{cache:'reload'})));
+  const missing = batch.filter((_,index)=>!existing[index]);
+  if (missing.length) await cache.addAll(missing.map(path=>new Request(local(path),{cache:'reload'})));
  }
  await cache.put(local('offline-ready'), new Response('ready'));
  for (const key of await caches.keys()) {
@@ -69,7 +70,9 @@ self.addEventListener('fetch', event => {
    if (!await cache.match(local('offline-ready'))) continue;
    const saved = request.mode === 'navigate'
     ? await cache.match(local('index.html'))
-    : await cache.match(request,{ignoreSearch:true});
+    // В манифесте пути без ?v. Точное совпадение не перебирает все записи.
+    : await cache.match(request.url.split('?')[0]) ||
+      await cache.match(request,{ignoreSearch:true}); // старые кэши с параметрами
    if (!saved) continue;
    if (request.mode === 'navigate') {
     const html = await saved.clone().text();

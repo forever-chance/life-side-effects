@@ -54,7 +54,9 @@ const early452Country={
  jm:{"age":16,"work":true,"c":"C"} /* 572: C */,
  mn:{"age":15,"work":true,"c":"C"} /* 573: C */,
  nz:{age:16,work:true,c:'C'}, /* 571: копия au, C */
- sg:{age:16,work:false,c:'C'} /* 580: после O-level — политехникум или ITE */
+ sg:{age:16,work:false,c:'C'} /* 580: после O-level — политехникум или ITE */,
+ tz:{age:14,work:true,c:'C'} /* 581: C: многие уходят после начальной школы (Std VII) или после Form Four */,
+ np:{age:16,work:true,c:'C'} /* 583: C */
 };
 const early452Def={age:16,work:false,c:'C'};
 const T452={

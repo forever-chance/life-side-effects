@@ -75,7 +75,7 @@ async function page(browser, { country = 'ru', gender = 'm', age = '18', seed = 
       // Бросок года только читает: не заводит состояние транспорта, привычек и характера (их заводят их месяцы).
       { const t = s.transport56, h = s.habits78; delete s.transport56; delete s.habits78; s.mort2581 = { t0: -1e9 }; deathChance258(40, 90); out.pure = !s.transport56 && !s.habits78; if (t) s.transport56 = t; if (h) s.habits78 = h; }
       out.cover = ccs.filter(cc => !C[cc]);
-      out.bad = ccs.filter(cc => C[cc] && !(C[cc].f < C[cc].m && C[cc].k > 0.5 && C[cc].k < 20 && /^[ABC]$/.test(C[cc].c)));
+      out.bad = ccs.filter(cc => C[cc] && !(C[cc].f < C[cc].m && C[cc].k > 0.5 && C[cc].k < (cc === 'ng' ? 80 : 20) /* 582: Нигерия — 15q1 66‰ (UN IGME 2019) */ && /^[ABC]$/.test(C[cc].c)));
       // Чистые расчёты: без отметки начала жизни, без поправок поведения (как у среднего игрока, mulMean).
       s.mort2581 = { t0: -1e9 }; s.familyLife && delete s.familyLife.birth; s.job = null;
       const keepMult = mult2581; mult2581 = () => cfg.mulMean;

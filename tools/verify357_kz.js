@@ -10,7 +10,7 @@
 // (--template kz, --check), кухня kz в meet277-data; 3 — браузер: kz нет в выборе страны, язык kk известен и включается
 // только с данными, род фамилий через реестр (kz — как ru), снимок имён 25 стран × 200 и матрица виз 25 × 25 — как в REF,
 // паспорт kz и въезд в kz, блюдо «kk-N» прежнего сохранения; жизни ru, pl, случайная страна, ca — N месяцев в REF и
-// в 357 — JSON.stringify(s) побайтово.
+// в 357 — JSON.stringify(s) побайтово с поправкой цен 585.
 'use strict';
 const fs = require('fs'), path = require('path'), cp = require('child_process'), vm = require('vm'), os = require('os');
 const { chromium } = require('playwright');
@@ -34,7 +34,7 @@ const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok
 /* 360: kz готова; проверки 357 «страна не готова» — в режиме window.__pending360 (страна снова не готова, только под webdriver) */
 const K360 = !require('./lib/countries').PENDING.includes('kz'); /* 365: kz готова; другие заводимые страны (ke…) — не мешают */
 // 365: страны реестра после kz (следующие новые: ke…) — их тест не проверяет, но и ломаться на них не должен.
-const ALLNOKZ = require('./lib/countries').ALL.filter(cc => cc !== 'kz' && cc !== 'ke' && cc !== 'ar' && cc !== 'ae' && cc !== 'ph' && cc !== 'pe') /* 387: и ae; 399: и ph; 579 по проверке: и pe (готова с 579, в браузере — под __pendingCountries) */ /* 372: ke в браузере — под __pendingCountries (§3 сравнивает с REF до ke) */;
+const ALLNOKZ = require('./lib/countries').ALL.filter(cc => cc !== 'kz' && cc !== 'ke' && cc !== 'ar' && cc !== 'ae' && cc !== 'ph' && cc !== 'pe' && cc !== 'ng' /* 582: ng готова, в браузере — под __pendingCountries */) /* 387: и ae; 399: и ph; 579 по проверке: и pe (готова с 579, в браузере — под __pendingCountries) */ /* 372: ke в браузере — под __pendingCountries (§3 сравнивает с REF до ke) */;
 const regCtx = src => { const c = vm.createContext({ window: { __pending360: ['kz'] }, navigator: { webdriver: true } }); vm.runInContext((src || '') + ';this.R=typeof countryRegistry356!=="undefined"?countryRegistry356:null;', c); return c; };
 
 (async () => {
@@ -155,7 +155,7 @@ const regCtx = src => { const c = vm.createContext({ window: { __pending360: ['k
     async function page({ old = false, seed = 357, country = 'ru', age = '0', gender = 'f' } = {}) {
       const useOld = old || BASE;
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
-      await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; window.__pending360 = ['kz']; window.__health409Off = /* 400: сравнение с REF до 409 — прежний риск смерти (409 меняет его нарочно) */ window.__pendingCountries = ['ke', 'ar', 'ae', 'ph', 'pe']; /* 360; 372: и ke */ }, INF);
+      await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; window.__pending360 = ['kz']; window.__health409Off = /* 400: сравнение с REF до 409 — прежний риск смерти (409 меняет его нарочно) */ window.__pendingCountries = ['ke', 'ar', 'ae', 'ph', 'pe', 'ng']; /* 360; 372: и ke */ }, INF);
       await ctx.route('**/*', r => {
         const u = new URL(r.request().url());
         if (u.hostname !== 'game.local') return r.abort();
@@ -275,11 +275,12 @@ const regCtx = src => { const c = vm.createContext({ window: { __pending360: ['k
           await ctx.close(); return { snaps, errors };
         };
         const a = await run(true), b = await run(false);
+        a.snaps = require('./lib/expectedHomes585')(a.snaps, seed, git);
         const same = a.snaps.length === b.snaps.length && a.snaps.every((x, i) => x === b.snaps[i]);
         let where = '';
         if (!same) { const i = a.snaps.findIndex((x, k) => x !== b.snaps[k]); const x = a.snaps[i] || '', y = b.snaps[i] || ''; let k = 0; while (k < x.length && x[k] === y[k]) k++; where = 'снимок ' + i + ', символ ' + k + ': …' + x.slice(Math.max(0, k - 120), k + 80) + ' ⇄ ' + y.slice(Math.max(0, k - 120), k + 80); }
         let cc = ''; try { cc = JSON.parse(b.snaps[0]).country; } catch (e) {}
-        check(same && !/^ERR/.test(a.snaps[0]) && a.snaps[0].length > 1000, '3. ' + country + (country === 'random' ? ' (' + cc + ')' : '') + ', ' + age + ' лет: ' + MONTHS + ' мес. в REF и в 357 — JSON.stringify(s) побайтово (' + a.snaps.length + ' снимков, ' + Math.round((a.snaps.at(-1) || '').length / 1024) + ' КБ)', where || a.snaps[0].slice(0, 200));
+        check(same && !/^ERR/.test(a.snaps[0]) && a.snaps[0].length > 1000, '3. ' + country + (country === 'random' ? ' (' + cc + ')' : '') + ', ' + age + ' лет: ' + MONTHS + ' мес. в REF и в 357 — JSON.stringify(s) побайтово с поправкой цен 585 (' + a.snaps.length + ' снимков, ' + Math.round((a.snaps.at(-1) || '').length / 1024) + ' КБ)', where || a.snaps[0].slice(0, 200));
         check(!a.errors.length && !b.errors.length, '3. ' + country + ': без ошибок страницы', [a.errors.slice(0, 2), b.errors.slice(0, 2)]);
       }
     } finally { await browser.close(); }

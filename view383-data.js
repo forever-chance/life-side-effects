@@ -30,7 +30,9 @@ const view383Country={
  jm:{"world":0.1,"trust":-0.5,"c":"C"}, /* 572: C */
  mn:{"world":0.1,"trust":-0.4,"c":"C"} /* 573: C */,
  nz:{world:.3,trust:.3,c:'C'}, /* 571: копия au, C */
- sg:{world:.4,trust:.3,c:'C'} /* 580 */
+ sg:{world:.4,trust:.3,c:'C'} /* 580 */,
+ tz:{world:.05,trust:-.4,c:'C'} /* 581: C */,
+ np:{world:-.1,trust:-.35,c:'C'} /* 583: C */
 };
 
 // ---------- Числа ----------

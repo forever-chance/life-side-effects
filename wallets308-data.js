@@ -82,5 +82,7 @@ const wallets308Country={
  jm:{"save":0.08,"pillow":3,"shock":0.12,"c":"C","src":"сбережения — «партнёр» (кружки взаимопомощи), переводы родни из-за границы"}, /* 572: C */
  mn:{"save": 0.05, "pillow": 2, "shock": 0.1, "c": "C"} /* 573: C */,
  nz:{save:.05,pillow:5, shock:.06,c:'С'}, /* 571: копия au, C */
- sg:{save:.2,pillow:6,shock:.05,c:'C'} /* 580: высокая норма сбережений (с CPF) */
+ sg:{save:.2,pillow:6,shock:.05,c:'C'} /* 580: высокая норма сбережений (с CPF) */,
+ tz:{save:.03,pillow:2,shock:.14,c:'Н'} /* 581: копия ke */,
+ np:{save:.1,pillow:4,shock:.1,c:'С'} /* 583: C */
 };

@@ -17,7 +17,9 @@ const citizenshipRules231={nl:{months:60,dual:true},rs:{months:60,dual:true},ru:
  jm:{months:60,dual:true}, /* 572: A/B: натурализация (у граждан Содружества — регистрация) после 5 лет; двойное гражданство разрешено */
  mn:{months:60,dual:false}, /* 573: B */
  nz:{months:60,dual:true}, /* 571: копия uk, C */
- sg:{months:24,dual:false} /* 580: гражданство — после двух лет ПМЖ, двойного нет */
+ sg:{months:24,dual:false} /* 580: гражданство — после двух лет ПМЖ, двойного нет */,
+ tz:{months:96,dual:false} /* 581: A: Citizenship Act, Cap. 357 R.E. 2023, Second Schedule — 12 месяцев подряд и 7 лет из предыдущих 10 (всего не меньше 8 лет), двойного гражданства нет */,
+ np:{months:180,dual:false} /* 583: B: натурализация после 15 лет, двойного гражданства нет */
 };
 if (typeof expansion95 !== 'undefined') {
   const months = {it:120,au:48,tr:60,za:60,th:60,no:96,in:132,id:60,eg:120,ma:60,pl:96};

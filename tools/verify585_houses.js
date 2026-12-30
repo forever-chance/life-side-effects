@@ -5,7 +5,7 @@
 //   CAT=файл — проверить другой house-catalog41.js (так tools/verify585_mutations.js проверяет сам тест на порченых данных).
 //   ONLY=0,1,2,3 — только эти разделы (2 — браузер, 3 — вся игра в node без браузера, tools/lib/vmgame585.js).
 //   CC=za,id — раздел 3 только по этим странам (по умолчанию все из реестра, несколько минут).
-// Разделы: 0 — подключение (?v=585, кэш 317.455 и новее, CHANGES-585, абзац в docs/CLAUDE-full.md, до слияния — в CLAUDE.md);
+// Разделы: 0 — подключение (?v=585.4, кэш 317.461 и новее, CHANGES-585, абзац в docs/CLAUDE-full.md, до слияния — в CLAUDE.md);
 // 1 — данные без браузера (vm): у каждой страны каталога цена метра и аренда — того же порядка, что у городов economy97
 //     (в валюте страны); копия чужих картинок — в отношении расходов стран (countries[cc].cost), а не курсов в евро;
 //     строки по картинкам homeArt95 — от расходов страны в её валюте; у каждой страны реестра есть строки каталога;
@@ -211,8 +211,10 @@ async function section3() {
   // ---------- 0. Подключение ----------
   if (on(0)) {
     const html = local('index.html') || '';
-    check(!BASE && /src="house-catalog41\.js\?v=(58[5-9]|59\d|[6-9]\d\d)"/.test(html), '0. ?v=585 у house-catalog41.js');
-    check(require('./lib/ver454').cache(local('offline-worker.js') || '', 455), '0. кэш life-offline-317.455 или новее');
+    // После 581 и 583 каталог изменился дважды. Версия 585 без суффикса уже устарела.
+    const version = /src="house-catalog41\.js\?v=(\d{3})(?:\.(\d+))?"/.exec(html);
+    check(!BASE && version && (+version[1] > 585 || (+version[1] === 585 && +version[2] >= 4)), '0. ?v=585.4 или новее у house-catalog41.js');
+    check(require('./lib/ver454').cache(local('offline-worker.js') || '', 461), '0. кэш life-offline-317.461 или новее');
     const claude = local('docs/CLAUDE-full.md') || local('CLAUDE.md') || '';
     check(!BASE && /Цены домов в новых странах с 585/.test(claude), '0. ' + (local('docs/CLAUDE-full.md') ? 'docs/CLAUDE-full.md' : 'CLAUDE.md') + ': раздел «Цены домов в новых странах»');
     check(!BASE && !!local('CHANGES-585.txt'), '0. CHANGES-585.txt');

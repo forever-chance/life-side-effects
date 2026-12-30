@@ -35,7 +35,9 @@ const childAllowance150={nl:.045,rs:.018,ru:.032,us:.025,br:.022,jp:.042,
  jm:0, /* 572: B: всеобщего пособия на детей нет (PATH — помощь бедным по нуждаемости) */
  mn:0.06, /* 573: C */
  nz:.04, /* 571: Working for Families и Best Start — по памяти (C) */
- sg:.01 /* 580: детский бонус и счёт развития ребёнка (C) */
+ sg:.01 /* 580: детский бонус и счёт развития ребёнка (C) */,
+ tz:0 /* 581: A: государственного пособия на детей нет (TASAF — помощь беднейшим семьям, в игре нет) */,
+ np:.005 /* 583: C: пособие на ребёнка — только в части районов */
 };
 function childBudget150(){
  const kids=s.people.filter(p=>p.alive&&(typeof ownChild53==='function'?ownChild53(p):p.role==='Ребенок')&&p.age<18&&p.country===s.country&&

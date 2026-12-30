@@ -29,7 +29,9 @@ const idol354Country={
  ng:{path:'no'}, /* 569: B */
  jm:{path:'no'}, /* 572: B */
  mn:{path:'no'}, /* 573: C */
- sg:{path:'no'} /* 580 */
+ sg:{path:'no'} /* 580 */,
+ tz:{path:'no'} /* 581: копия ke */,
+ np:{path:'no'} /* 583: C */
 };
 // Группы называются по зерну. Настоящие названия групп не использовать.
 const idol354Groups=['Lune 7','Sora9','Hanabi','Neon Bloom','Ember Club','Tide Street','Glass Garden','North Pilot','Paper Kite','Morning Coin','Salt Lamp','Quiet Hour'];

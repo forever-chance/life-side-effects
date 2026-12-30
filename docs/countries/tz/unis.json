@@ -1,0 +1,447 @@
+[
+  {
+    "code": "tz",
+    "institutions": [
+      {
+        "game_name": "Университет Дар-эс-Салама · Дар-эс-Салам",
+        "city": "Дар-эс-Салам",
+        "kind": "national university, research",
+        "public": true,
+        "fields": [
+          "computing",
+          "engineering",
+          "business",
+          "law",
+          "education",
+          "science",
+          "arts",
+          "media"
+        ],
+        "prestige": 5,
+        "selectivity": 5,
+        "tuition_local": "low на государственном месте; платное high",
+        "foreigners": true,
+        "languages": "английский; суахили (часть курсов)",
+        "programs": [
+          "право",
+          "инженерия",
+          "информатика",
+          "экономика",
+          "архитектура",
+          "журналистика",
+          "биология",
+          "педагогика",
+          "психология"
+        ]
+      },
+      {
+        "game_name": "Медицинский университет «Мухимбили» · Дар-эс-Салам",
+        "city": "Дар-эс-Салам",
+        "kind": "medical university",
+        "public": true,
+        "fields": [
+          "medicine",
+          "care",
+          "science"
+        ],
+        "prestige": 5,
+        "selectivity": 5,
+        "tuition_local": "low на государственном месте; платное high",
+        "foreigners": true,
+        "languages": "английский; суахили (часть курсов)",
+        "programs": [
+          "медицина",
+          "фармация",
+          "сестринское дело",
+          "стоматология",
+          "общественное здоровье"
+        ]
+      },
+      {
+        "game_name": "Университет «Ардхи» · Дар-эс-Салам",
+        "city": "Дар-эс-Салам",
+        "kind": "university of technology",
+        "public": true,
+        "fields": [
+          "engineering",
+          "science",
+          "business"
+        ],
+        "prestige": 4,
+        "selectivity": 4,
+        "tuition_local": "low на государственном месте; платное high",
+        "foreigners": true,
+        "languages": "английский; суахили (часть курсов)",
+        "programs": [
+          "архитектура",
+          "землеустройство",
+          "строительство",
+          "экология"
+        ]
+      },
+      {
+        "game_name": "Бизнес-колледж «Мбеле» · Дар-эс-Салам",
+        "city": "Дар-эс-Салам",
+        "kind": "private business school",
+        "public": false,
+        "fields": [
+          "business",
+          "law",
+          "computing"
+        ],
+        "prestige": 3,
+        "selectivity": 3,
+        "tuition_local": "high",
+        "foreigners": true,
+        "languages": "английский; суахили (часть курсов)",
+        "programs": [
+          "бухгалтерия",
+          "менеджмент",
+          "маркетинг"
+        ]
+      },
+      {
+        "game_name": "Институт технологий Дар-эс-Салама · Дар-эс-Салам",
+        "city": "Дар-эс-Салам",
+        "kind": "institute of technology",
+        "public": true,
+        "fields": [
+          "engineering",
+          "computing",
+          "trade"
+        ],
+        "prestige": 3,
+        "selectivity": 3,
+        "tuition_local": "low на государственном месте; платное high",
+        "foreigners": true,
+        "languages": "английский; суахили (часть курсов)",
+        "programs": [
+          "электротехника",
+          "механика",
+          "информатика"
+        ]
+      },
+      {
+        "game_name": "Колледж гостиничного дела и туризма · Дар-эс-Салам",
+        "city": "Дар-эс-Салам",
+        "kind": "hospitality college",
+        "public": true,
+        "fields": [
+          "service",
+          "business"
+        ],
+        "prestige": 2,
+        "selectivity": 2,
+        "tuition_local": "low на государственном месте; платное high",
+        "foreigners": true,
+        "languages": "английский; суахили (часть курсов)",
+        "programs": [
+          "гостиничное дело",
+          "туризм",
+          "кулинария"
+        ]
+      },
+      {
+        "game_name": "Институт искусств и культуры «Багамойо» · Дар-эс-Салам",
+        "city": "Дар-эс-Салам",
+        "kind": "arts academy, music and theatre",
+        "public": true,
+        "fields": [
+          "arts",
+          "media"
+        ],
+        "prestige": 3,
+        "selectivity": 3,
+        "tuition_local": "low на государственном месте; платное high",
+        "foreigners": true,
+        "languages": "английский; суахили (часть курсов)",
+        "programs": [
+          "музыка",
+          "театр",
+          "танец",
+          "изобразительное искусство"
+        ]
+      },
+      {
+        "game_name": "Открытый университет Танзании · Дар-эс-Салам",
+        "city": "Дар-эс-Салам",
+        "kind": "open university",
+        "public": true,
+        "fields": [
+          "business",
+          "education",
+          "computing",
+          "law"
+        ],
+        "prestige": 2,
+        "selectivity": 1,
+        "tuition_local": "low на государственном месте; платное high",
+        "foreigners": true,
+        "languages": "английский; суахили (часть курсов)",
+        "programs": [
+          "менеджмент",
+          "педагогика",
+          "право"
+        ]
+      },
+      {
+        "game_name": "Центр профобучения «Вета» · Дар-эс-Салам",
+        "city": "Дар-эс-Салам",
+        "kind": "vocational training centre (VETA)",
+        "public": true,
+        "fields": [
+          "trade",
+          "service"
+        ],
+        "prestige": 2,
+        "selectivity": 1,
+        "tuition_local": "low на государственном месте; платное high",
+        "foreigners": true,
+        "languages": "английский; суахили (часть курсов)",
+        "programs": [
+          "сварка",
+          "автомеханика",
+          "швейное дело",
+          "электромонтаж"
+        ]
+      },
+      {
+        "game_name": "Университет Додомы · Додома",
+        "city": "Додома",
+        "kind": "national university, research",
+        "public": true,
+        "fields": [
+          "computing",
+          "education",
+          "business",
+          "law",
+          "care",
+          "science",
+          "arts",
+          "media"
+        ],
+        "prestige": 4,
+        "selectivity": 4,
+        "tuition_local": "low на государственном месте; платное high",
+        "foreigners": true,
+        "languages": "английский; суахили (часть курсов)",
+        "programs": [
+          "педагогика",
+          "информатика",
+          "право",
+          "сестринское дело",
+          "экономика"
+        ]
+      },
+      {
+        "game_name": "Колледж местного управления · Додома",
+        "city": "Додома",
+        "kind": "applied college",
+        "public": true,
+        "fields": [
+          "business",
+          "law"
+        ],
+        "prestige": 2,
+        "selectivity": 2,
+        "tuition_local": "low на государственном месте; платное high",
+        "foreigners": true,
+        "languages": "английский; суахили (часть курсов)",
+        "programs": [
+          "управление",
+          "бухгалтерия"
+        ]
+      },
+      {
+        "game_name": "Институт науки и технологий «Нельсон Мандела» · Аруша",
+        "city": "Аруша",
+        "kind": "science and technology institute",
+        "public": true,
+        "fields": [
+          "science",
+          "engineering",
+          "computing"
+        ],
+        "prestige": 4,
+        "selectivity": 4,
+        "tuition_local": "low на государственном месте; платное high",
+        "foreigners": true,
+        "languages": "английский; суахили (часть курсов)",
+        "programs": [
+          "биотехнологии",
+          "информатика",
+          "инженерия"
+        ]
+      },
+      {
+        "game_name": "Технический колледж Аруши · Аруша",
+        "city": "Аруша",
+        "kind": "technical_college",
+        "public": true,
+        "fields": [
+          "engineering",
+          "trade"
+        ],
+        "prestige": 2,
+        "selectivity": 2,
+        "tuition_local": "low на государственном месте; платное high",
+        "foreigners": true,
+        "languages": "английский; суахили (часть курсов)",
+        "programs": [
+          "электротехника",
+          "механика",
+          "строительство"
+        ]
+      },
+      {
+        "game_name": "Колледж дикой природы «Мвека» · Аруша",
+        "city": "Аруша",
+        "kind": "applied college",
+        "public": true,
+        "fields": [
+          "science",
+          "service"
+        ],
+        "prestige": 3,
+        "selectivity": 3,
+        "tuition_local": "low на государственном месте; платное high",
+        "foreigners": true,
+        "languages": "английский; суахили (часть курсов)",
+        "programs": [
+          "охрана природы",
+          "туризм"
+        ]
+      },
+      {
+        "game_name": "Медицинский университет «Бугандо» · Мванза",
+        "city": "Мванза",
+        "kind": "medical university",
+        "public": false,
+        "fields": [
+          "medicine",
+          "care"
+        ],
+        "prestige": 4,
+        "selectivity": 4,
+        "tuition_local": "high",
+        "foreigners": true,
+        "languages": "английский; суахили (часть курсов)",
+        "programs": [
+          "медицина",
+          "сестринское дело",
+          "фармация"
+        ]
+      },
+      {
+        "game_name": "Университет Святого Августина · Мванза",
+        "city": "Мванза",
+        "kind": "private university",
+        "public": false,
+        "fields": [
+          "business",
+          "law",
+          "education",
+          "media",
+          "arts"
+        ],
+        "prestige": 3,
+        "selectivity": 3,
+        "tuition_local": "high",
+        "foreigners": true,
+        "languages": "английский; суахили (часть курсов)",
+        "programs": [
+          "право",
+          "журналистика",
+          "педагогика",
+          "экономика"
+        ]
+      },
+      {
+        "game_name": "Университет науки и технологий Мбеи · Мбея",
+        "city": "Мбея",
+        "kind": "university of technology",
+        "public": true,
+        "fields": [
+          "engineering",
+          "computing",
+          "science"
+        ],
+        "prestige": 3,
+        "selectivity": 3,
+        "tuition_local": "low на государственном месте; платное high",
+        "foreigners": true,
+        "languages": "английский; суахили (часть курсов)",
+        "programs": [
+          "инженерия",
+          "информатика",
+          "агрономия"
+        ]
+      },
+      {
+        "game_name": "Аграрный университет «Сокоине» · Морогоро",
+        "city": "Морогоро",
+        "kind": "national university, research",
+        "public": true,
+        "fields": [
+          "science",
+          "care",
+          "education",
+          "business"
+        ],
+        "prestige": 4,
+        "selectivity": 4,
+        "tuition_local": "low на государственном месте; платное high",
+        "foreigners": true,
+        "languages": "английский; суахили (часть курсов)",
+        "programs": [
+          "агрономия",
+          "ветеринария",
+          "лесное дело",
+          "экономика"
+        ]
+      },
+      {
+        "game_name": "Государственный университет Занзибара · Занзибар",
+        "city": "Занзибар",
+        "kind": "university",
+        "public": true,
+        "fields": [
+          "education",
+          "science",
+          "business",
+          "arts",
+          "care"
+        ],
+        "prestige": 3,
+        "selectivity": 3,
+        "tuition_local": "low на государственном месте; платное high",
+        "foreigners": true,
+        "languages": "английский; суахили (часть курсов)",
+        "programs": [
+          "педагогика",
+          "биология",
+          "экономика",
+          "суахили и арабский"
+        ]
+      },
+      {
+        "game_name": "Колледж здоровья Занзибара · Занзибар",
+        "city": "Занзибар",
+        "kind": "medical_college",
+        "public": true,
+        "fields": [
+          "care"
+        ],
+        "prestige": 2,
+        "selectivity": 2,
+        "tuition_local": "low на государственном месте; платное high",
+        "foreigners": true,
+        "languages": "английский; суахили (часть курсов)",
+        "programs": [
+          "сестринское дело",
+          "акушерство"
+        ]
+      }
+    ]
+  }
+]

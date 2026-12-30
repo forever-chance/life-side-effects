@@ -145,3 +145,36 @@ if (typeof expansion95 !== 'undefined' && expansion95.sg) {
   for (const r of houseCatalog41.filter(x => x.country === 'cn'))
     houseCatalog41.push({...r, id: r.id.replace('house-cn-', 'house-sg-'), country: 'sg', name: names[r.id] || r.name, purchase: k(r.purchase, .264), rent: k(r.rent, .269), roomRent: k(r.roomRent, .269), areas: r.areas ? [...r.areas] : r.areas, note: ''});
 }
+/* 581 «Танзания, К0 и Д1»: дома Танзании — те же типы и картинки, что у ЮАР (квартиры и частные дома, homeArt95), цены — по
+   той же формуле от расходов страны в шиллингах (expansion95.tz: cost) (C). Из готовых цен ЮАР не выводить: до сборки 585
+   они посчитаны в евро (cost / fx), с 585 — в рандах; так результат один и тот же при любой из них (× cost Танзании / ЮАР).
+   Запасной вариант: цену объявления считает housingQuote97 по городу (economy97.tz). */
+if (typeof homeArt95 !== 'undefined' && typeof expansion95 !== 'undefined' && expansion95.tz) {
+  const annual = expansion95.tz.profile.cost;
+  for (const art of homeArt95.filter(a => a.country === 'za')) {
+    const flat = art.kind === 'flat';
+    const tier = {low:.7,mid:1,high:1.45}[art.tier];
+    const scale = (low,high) => [low,high].map(n => Math.round(n*annual*tier));
+    houseCatalog41.push({...art, id: art.id.replace('house-za-', 'house-tz-'), country: 'tz', name: flat ? 'Квартира в городском доме' : 'Частный жилой дом',
+      years:[1950,2026], floors:flat?[3,6]:[1,2], area:flat?[38,102]:[65,195],
+      rooms:flat?[2,5]:[3,7], bedrooms:flat?[1,3]:[2,5],
+      purchase:flat?scale(4,13):scale(7,20),rent:flat?scale(.023,.067):scale(.033,.09),
+      roomRent:scale(.012,.031),areas:['center','suburb'],note:''});
+  }
+}
+/* 583 «Непал, основа»: дома Непала — те же картинки, что у Индии (homeArt95: квартиры в новых домах и частные кирпичные дома
+   в несколько этажей), цены — по той же формуле от расходов страны (expansion95.np.profile.cost — уже в рупиях, на курс не делится) (C).
+   Запасной вариант: цену объявления считает housingQuote97 по городу (economy97.np). */
+if (typeof homeArt95 !== 'undefined' && typeof expansion95 !== 'undefined' && expansion95.np) {
+  const annual = expansion95.np.profile.cost; /* 583: в рупиях, курс не применяется — как у остальных стран после 585 */
+  for (const art of homeArt95.filter(a => a.country === 'in')) {
+    const flat = art.kind === 'flat';
+    const tier = {low:.7,mid:1,high:1.45}[art.tier];
+    const scale = (low,high) => [low,high].map(n => Math.round(n*annual*tier));
+    houseCatalog41.push({...art, id: art.id.replace('house-in-', 'house-np-'), country: 'np', name: flat ? 'Квартира в новом доме' : 'Кирпичный дом в несколько этажей',
+      years:[1970,2026], floors:flat?[4,14]:[2,4], area:flat?[45,110]:[70,200],
+      rooms:flat?[2,4]:[3,7], bedrooms:flat?[1,3]:[2,5],
+      purchase:flat?scale(4,13):scale(7,20),rent:flat?scale(.023,.067):scale(.033,.09),
+      roomRent:scale(.012,.031),areas:['center','suburb'],note:''});
+  }
+}

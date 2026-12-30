@@ -114,7 +114,7 @@ async function page(browser, { country = 'es', seed = 344, gender = 'f', flag = 
       check(!BASE && /money344/.test(D('docs/CLAUDE-full.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-344.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/money/plan-344.md')), '0. CLAUDE.md, CHANGES-344.txt, plan-344.md');
       const tab = BASE ? {} : (() => { try { return new Function(D('money344-data.js') + ';return money344Country;')(); } catch (e) { return {}; } })();
       const ALL = require('./lib/countries').ALL.slice() /* 357: реестр — готовые страны */;
-      check(!BASE && ALL.every(cc => tab[cc] && [0, 1].includes(tab[cc].rent) && tab[cc].prem > 0 && /^[ABC]$/.test(tab[cc].c) && tab[cc].src), '0. money344Country — все 25 стран с rent, prem, c, src');
+      check(!BASE && ALL.every(cc => tab[cc] && (cc === 'pe' ? tab[cc].rent === 0.5 : [0, 1].includes(tab[cc].rent)) && tab[cc].prem > 0 && /^[ABC]$/.test(tab[cc].c) && tab[cc].src), '0. money344Country — все готовые страны с rent, prem, c, src');
       let audit = '';
       try { audit = require('child_process').execFileSync('python3', [path.join(ROOT, 'tools/text_audit.py')], { encoding: 'utf8' }); } catch (e) { audit = String(e.stdout || ''); }
       check(!/money344-data\.js/.test(audit), '0. text_audit: в money344-data.js замечаний нет', audit.split('\n').filter(l => /money344/.test(l)));

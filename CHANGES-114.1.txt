@@ -1,0 +1,25 @@
+114.1 «Районы в личном деле», после 585. Кэш 317.462.
+
+Из local/wip-art (1ab716ff) взяты три PNG глаза для вкладки и экрана
+«Домой» и 26 иллюстраций районов. Гватемала и Швеция остаются в исходной ветке.
+Новые пары в открытых странах — Казахстан, Кения, Аргентина, ОАЭ, Филиппины,
+Перу. Ещё семь пар для закрытых стран (ng, jm, mn, nz, sg, tz, np).
+Статусы ready не менялись. В досье по-прежнему действуют правила dossier87.js:
+для семьи при рождении high даёт affluent, иначе modest. При переезде для
+нынешнего места жительства используется прежняя проверка дохода.
+
+В offline-assets.json 29 новых ресурсов, 4 989 534 байта. У registry, ui453-data
+и launch414-data версия 585.5. В «Что нового» первой снова идёт верхняя сборка
+585, следом — эта правка. Устранена несовместимость стенда verify365 с Element
+в fixes563.js, ожидается точный список из 38 стран и совпадение с файлами.
+
+Проверки
+node tools/verify1141_art.js (также INF=off, BASE=1 ожидаемо падает)
+ONLY=1 node tools/verify365_prep.js
+node tools/verify356_registry.js
+node tools/verify453_ui.js
+node tools/verify414_launch.js
+node tools/verify_offline_lookup.js
+node tools/verify_offline_start.js (отдельный профиль, намеренный обрыв обновления)
+python3 tools/text_audit.py
+node tools/country_passport.js --check

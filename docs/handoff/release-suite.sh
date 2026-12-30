@@ -573,6 +573,10 @@ run verify571_nz env INF=off node tools/verify571_nz.js
 run verify579_pe.inf node tools/verify579_pe.js
 run verify579_pe env INF=off node tools/verify579_pe.js
 run verify_newcountry_pe env CC=pe REF=9b4a1cc8 node tools/verify_newcountry.js   # REF — сборка 570 (слияние; последняя с pe ready:false)
+# 582 «Нигерия, Д2 и Д3: культура и открытие»: Д2, культура, открытие — с индексом и INF=off; verify_newcountry ng — REF e9eab98c (до открытия Нигерии).
+run verify582_ng.inf node tools/verify582_ng.js
+run verify582_ng env INF=off node tools/verify582_ng.js
+run verify_newcountry_ng env CC=ng REF=e9eab98c node tools/verify_newcountry.js   # REF — 585 до открытия ng
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt

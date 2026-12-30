@@ -47,7 +47,9 @@ const jobs299={
  jm:{seek:[7,'С'],apps:[50,150],net:[.75,.85],promo:[.05,.08],raise:[4,8],surv:[.7,.45,.35],uni:{broad:.5,top:.1,exam:true,retry:true},pt:.08,flex:{right:'none',since:0,size:0,ans:1,ok:.3},hunt:.7}, /* 572: C: формальную работу ищут долго и через знакомых; проба поиска — Д2 */
  mn:{"seek": [5, "С"], "apps": [20, 50], "net": [0.65, 0.8], "promo": [0.06, 0.09], "raise": [8, 15], "surv": [0.7, 0.45, 0.35], "uni": {"broad": 0.85, "top": 0.1, "exam": true, "retry": true}, "pt": 0.04, "flex": {"right": "req", "since": 0, "size": 0, "ans": 1, "ok": 0.6}, "hunt": 0.6} /* 573: C */,
  nz:{seek:[3,'С'],apps:[25,60],net:[.3,.4],promo:[.08,.12],raise:[3,4],surv:[.85,.65,.55],uni:{broad:.85,top:.5,exam:false,retry:false},pt:.31,flex:{right:'law',since:12,size:0,ans:1,ok:.7},hunt:1}, /* 571: копия au, C */
- sg:{seek:[3,'С'],apps:[30,60],net:[.4,.6],promo:[.08,.12],raise:[3,6],surv:[.8,.6,.45],uni:{broad:.6,top:.2,exam:true,retry:false},pt:.1,flex:{right:'req',since:0,size:0,ans:2,ok:.5},hunt:.9} /* 580: оценка (C); гибкий график — по просьбе, правила 2024 года */
+ sg:{seek:[3,'С'],apps:[30,60],net:[.4,.6],promo:[.08,.12],raise:[3,6],surv:[.8,.6,.45],uni:{broad:.6,top:.2,exam:true,retry:false},pt:.1,flex:{right:'req',since:0,size:0,ans:2,ok:.5},hunt:.9} /* 580: оценка (C); гибкий график — по просьбе, правила 2024 года */,
+ tz:{seek:[6,'С'],apps:[60,200],net:[.65,.75],promo:[.05,.08],raise:[6,10],surv:[.65,.4,.25],uni:{broad:.4,top:.05,exam:true,retry:true},pt:.08,flex:{right:'none',since:0,size:0,ans:1,ok:.4},hunt:.5} /* 581: C: как ke (seek 6 — формальный рынок, проба 370) */,
+ np:{seek:[6,'Н'],apps:[50,150],net:[.6,.75],promo:[.08,.12],raise:[8,10],surv:[.7,.45,.3],uni:{broad:.7,top:.05,exam:true,retry:true},pt:.08,flex:{right:'none',since:0,size:0,ans:1,ok:.35},hunt:.5} /* 583: C */
 };
 
 // Числа механики. mult — общий регулятор (решение владелицы 04.12): 1 — медиана поиска как в стране; 0,7 — на треть

@@ -121,7 +121,9 @@ const childPlacement143={"nl":[44,10],"rs":[44,8],"ru":[28,26],"us":[55,10],"br"
  "jm":[40,20], /* 572: C: сирот чаще берёт бабушка и родня */
  "mn":[30,26], /* 573: C */
  nz:[48,12], /* 571: копия au, C */
- "sg":[40,35] /* 580 */
+ "sg":[40,35] /* 580 */,
+ "tz":[42,13] /* 581: копия ke */,
+ np:[12,24] /* 583: C */
 };
 function residentialPlacement143(country){
  const [family,residential]=childPlacement143[country]||[1,0];

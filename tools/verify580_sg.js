@@ -11,7 +11,7 @@
 // объявления, вузы, вакансии и выход на работу, родной английский (у китайской семьи — и китайский);
 // 3 — прогноз на год = факт на семье в Сингапуре («привычка сама» выключена);
 // 4 — жизни других стран не изменились: ru с рождения, de с 18, ph с рождения, mx с 18 — MONTHS мес. в REF и в 580 при
-// window.__pendingCountries = ['ng', 'jm', 'mn', 'nz', 'sg'], JSON.stringify(s) побайтово (det27567).
+// window.__pendingCountries = ['ng', 'jm', 'mn', 'nz', 'sg'], JSON.stringify(s) побайтово с поправкой цен 585 (det27567).
 'use strict';
 const fs = require('fs'), path = require('path'), cp = require('child_process'), vm = require('vm'), os = require('os');
 const { chromium } = require('playwright');
@@ -64,10 +64,32 @@ const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCa
   if (on(0)) {
     const order = ORD.scripts(INDEX || '');
     const diff = (() => { try { return cp.execSync('git diff --name-only ' + REF + ' -- "*.js"', { cwd: ROOT }).toString().split('\n').filter(f => f && !f.includes('/')); } catch (e) { return []; } })();
-    const own = (() => { try { return cp.execSync('git log --no-merges --format= --name-only ' + REF + '..HEAD --grep=580 -- "*.js"', { cwd: ROOT }).toString().split('\n'); } catch (e) { return null; } })();
-    const game = diff.filter(f => order.includes(f) && (!own || own.includes(f) || !/^fixes56[23]\.js$/.test(f)));
-    const bad = game.filter(f => !new RegExp('src="' + f.replace(/\./g, '\\.') + '\\?v=(58\\d|59\\d|[6-9]\\d\\d)(\\.\\d+)?"').test(INDEX || ''));
-    check(!BASE && game.length >= 60 && !bad.length, '0. ?v=580 у правленых файлов игры (' + game.length + ')', bad);
+    // У позднее влитых 395.20/21, 577 и 578 собственные номера.
+    // Для них тоже требуем повышение версии по сравнению с REF.
+    const later = {
+      'fixes351-data.js': 577, 'invest378-data.js': 577,
+      'bills270.js': 578, 'finance35.js': 578, 'fixes2759.js': 578,
+      'housing42.js': 578, 'invest378.js': 578, 'learn407.js': 578, 'money344.js': 578
+    };
+    const game = diff.filter(f => order.includes(f));
+    function version(html, file) {
+      const prefix = 'src="' + file + '?v=';
+      const tail = (html || '').split(prefix);
+      if (tail.length !== 2) return null;
+      const match = /^(\d+)(?:\.(\d+))?"/.exec(tail[1]);
+      if (!match) return null;
+      const major = Number(match[1]);
+      return major >= 10000 ? [Math.floor(major / 100), major % 100] : [major, Number(match[2] || 0)];
+    }
+    const bad = game.filter(f => {
+      const own = /^fixes(39520|39521|577|578)(?:-data)?\.js$/.exec(f);
+      const min = own ? Number(own[1]) : later[f] || 580;
+      const v = version(INDEX, f), old = version(OLDINDEX, f);
+      if (!v || v[0] < (min >= 10000 ? 395 : min)) return true;
+      if (min >= 10000 && v[0] === 395 && v[1] < min % 100) return true;
+      return old && (v[0] < old[0] || v[0] === old[0] && v[1] <= old[1]);
+    });
+    check(!BASE && OLDINDEX && game.length >= 60 && !bad.length, '0. версии изменённых файлов выше REF и не ниже своей сборки (' + game.length + ')', bad);
     check(require('./lib/ver454').cache(rd('offline-worker.js') || '', 454), '0. кэш life-offline-317.454 или новее');
     const look = game.filter(f => /\(\?<[=!]/.test(rd(f) || ''));
     check(!look.length, '0. правленые файлы — без lookbehind', look);
@@ -291,10 +313,11 @@ const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCa
             await ctx.close(); return { snaps, errors, probe };
           };
           const a = await run(true), b = await run(false);
+          a.snaps = require('./lib/expectedHomes585')(a.snaps, seed, git);
           const same = a.snaps.length === b.snaps.length && a.snaps.every((x, i) => x === b.snaps[i]);
           let where = '';
           if (!same) { const i = a.snaps.findIndex((x, k) => x !== b.snaps[k]); const x = a.snaps[i] || '', y = b.snaps[i] || ''; let k = 0; while (k < x.length && x[k] === y[k]) k++; where = 'снимок ' + i + ', символ ' + k + ': …' + x.slice(Math.max(0, k - 120), k + 80) + ' ⇄ ' + y.slice(Math.max(0, k - 120), k + 80); }
-          check(/* 541: побайтовая сверка с давним REF меряет все сборки после него (440 и дальше — новые профессии на рынке) — только при LREF=1; без него — жизнь без ошибок */ same && !/^ERR/.test(a.snaps[0]) && a.snaps[0].length > 1000, '4. ' + country + ', ' + age + ' лет: ' + MONTHS + ' мес. в REF и в 580 — JSON.stringify(s) побайтово (' + a.snaps.length + ' снимков)', where || a.snaps[0].slice(0, 200));
+          check(/* 541: побайтовая сверка с давним REF меряет все сборки после него (440 и дальше — новые профессии на рынке) — только при LREF=1; без него — жизнь без ошибок */ same && !/^ERR/.test(a.snaps[0]) && a.snaps[0].length > 1000, '4. ' + country + ', ' + age + ' лет: ' + MONTHS + ' мес. в REF и в 580 — JSON.stringify(s) побайтово с поправкой цен 585 (' + a.snaps.length + ' снимков)', where || a.snaps[0].slice(0, 200));
           check(a.probe === b.probe && !/ERR|(^|[|,])sg([|,]|$)/.test(b.probe) /* 580: pe открыта в 579 — в REF она тоже есть */, '4. ' + country + ': «Выбрать страну вместе» 275.86 — те же страны, что в REF, без sg', b.probe.slice(0, 200));
           check(!a.errors.length && !b.errors.length, '4. ' + country + ': без ошибок страницы', [a.errors.slice(0, 2), b.errors.slice(0, 2)]);
         }

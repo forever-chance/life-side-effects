@@ -1,0 +1,381 @@
+[
+ {
+  "code": "np",
+  "institutions": [
+   {
+    "game_name": "Национальный университет «Сагарматха» · Катманду",
+    "city": "Катманду",
+    "kind": "national university, research",
+    "public": true,
+    "fields": [
+     "science",
+     "law",
+     "business",
+     "media",
+     "education",
+     "computing"
+    ],
+    "prestige": 5,
+    "selectivity": 4,
+    "tuition_local": "low-medium",
+    "foreigners": true,
+    "languages": "английский; непальский (часть программ)",
+    "programs": [
+     "математика",
+     "физика",
+     "химия",
+     "биология",
+     "информатика",
+     "право",
+     "экономика",
+     "журналистика",
+     "социология",
+     "непальская филология",
+     "иностранные языки"
+    ]
+   },
+   {
+    "game_name": "Инженерный институт «Гаурисанкар» · Лалитпур",
+    "city": "Лалитпур",
+    "kind": "technical university",
+    "public": true,
+    "fields": [
+     "engineering",
+     "computing",
+     "trade"
+    ],
+    "prestige": 5,
+    "selectivity": 5,
+    "tuition_local": "low-medium",
+    "foreigners": true,
+    "languages": "английский; непальский (часть программ)",
+    "programs": [
+     "гражданское строительство",
+     "архитектура",
+     "электротехника",
+     "машиностроение",
+     "информатика",
+     "электроника",
+     "гидроэнергетика"
+    ]
+   },
+   {
+    "game_name": "Институт медицины «Дханвантари» · Катманду",
+    "city": "Катманду",
+    "kind": "medical university",
+    "public": true,
+    "fields": [
+     "medicine",
+     "care",
+     "science"
+    ],
+    "prestige": 5,
+    "selectivity": 5,
+    "tuition_local": "low-medium",
+    "foreigners": true,
+    "languages": "английский",
+    "programs": [
+     "лечебное дело",
+     "стоматология",
+     "фармация",
+     "сестринское дело",
+     "общественное здоровье",
+     "аюрведическая медицина"
+    ]
+   },
+   {
+    "game_name": "Университет «Канчендзонга» · Катманду",
+    "city": "Катманду",
+    "kind": "private university",
+    "public": false,
+    "fields": [
+     "computing",
+     "business",
+     "engineering",
+     "arts"
+    ],
+    "prestige": 4,
+    "selectivity": 3,
+    "tuition_local": "high",
+    "foreigners": true,
+    "languages": "английский; непальский (часть программ)",
+    "programs": [
+     "информатика",
+     "управление бизнесом",
+     "гостиничное дело",
+     "электроника",
+     "графический дизайн",
+     "музыка"
+    ]
+   },
+   {
+    "game_name": "Педагогический университет «Вагмати» · Катманду",
+    "city": "Катманду",
+    "kind": "pedagogical university",
+    "public": true,
+    "fields": [
+     "education",
+     "science"
+    ],
+    "prestige": 3,
+    "selectivity": 2,
+    "tuition_local": "low",
+    "foreigners": true,
+    "languages": "английский; непальский (часть программ)",
+    "programs": [
+     "педагогика",
+     "начальное образование",
+     "английский язык",
+     "математика",
+     "непальский язык"
+    ]
+   },
+   {
+    "game_name": "Школа менеджмента «Шубха» · Лалитпур",
+    "city": "Лалитпур",
+    "kind": "business school",
+    "public": false,
+    "fields": [
+     "business",
+     "law"
+    ],
+    "prestige": 4,
+    "selectivity": 3,
+    "tuition_local": "high",
+    "foreigners": true,
+    "languages": "английский; непальский (часть программ)",
+    "programs": [
+     "управление бизнесом",
+     "финансы",
+     "бухгалтерский учёт",
+     "маркетинг",
+     "туризм"
+    ]
+   },
+   {
+    "game_name": "Академия искусств «Натьешвар» · Лалитпур",
+    "city": "Лалитпур",
+    "kind": "arts academy",
+    "public": true,
+    "fields": [
+     "arts",
+     "media"
+    ],
+    "prestige": 3,
+    "selectivity": 3,
+    "tuition_local": "low",
+    "foreigners": true,
+    "languages": "непальский; английский (часть программ)",
+    "programs": [
+     "живопись",
+     "скульптура",
+     "музыка",
+     "танец",
+     "театр"
+    ]
+   },
+   {
+    "game_name": "Университет «Мачапучаре» · Покхара",
+    "city": "Покхара",
+    "kind": "regional university",
+    "public": true,
+    "fields": [
+     "science",
+     "business",
+     "engineering",
+     "education",
+     "service"
+    ],
+    "prestige": 3,
+    "selectivity": 2,
+    "tuition_local": "low-medium",
+    "foreigners": true,
+    "languages": "английский; непальский (часть программ)",
+    "programs": [
+     "гражданское строительство",
+     "экономика",
+     "туризм",
+     "гостиничное дело",
+     "лесное хозяйство",
+     "педагогика"
+    ]
+   },
+   {
+    "game_name": "Медицинский колледж «Аннапурна» · Покхара",
+    "city": "Покхара",
+    "kind": "medical university",
+    "public": false,
+    "fields": [
+     "medicine",
+     "care"
+    ],
+    "prestige": 3,
+    "selectivity": 3,
+    "tuition_local": "high",
+    "foreigners": true,
+    "languages": "английский",
+    "programs": [
+     "лечебное дело",
+     "сестринское дело",
+     "фармация"
+    ]
+   },
+   {
+    "game_name": "Университет «Коси» · Биратнагар",
+    "city": "Биратнагар",
+    "kind": "regional university",
+    "public": true,
+    "fields": [
+     "science",
+     "business",
+     "law",
+     "education",
+     "medicine"
+    ],
+    "prestige": 3,
+    "selectivity": 2,
+    "tuition_local": "low",
+    "foreigners": true,
+    "languages": "английский; непальский (часть программ)",
+    "programs": [
+     "экономика",
+     "право",
+     "педагогика",
+     "биология",
+     "лечебное дело",
+     "сестринское дело"
+    ]
+   },
+   {
+    "game_name": "Аграрный университет «Нараяни» · Бхаратпур",
+    "city": "Бхаратпур",
+    "kind": "regional university",
+    "public": true,
+    "fields": [
+     "science",
+     "trade"
+    ],
+    "prestige": 3,
+    "selectivity": 3,
+    "tuition_local": "low",
+    "foreigners": true,
+    "languages": "английский; непальский (часть программ)",
+    "programs": [
+     "агрономия",
+     "ветеринария",
+     "лесное хозяйство",
+     "пищевые технологии"
+    ]
+   },
+   {
+    "game_name": "Онкологический колледж «Читван» · Бхаратпур",
+    "city": "Бхаратпур",
+    "kind": "medical university",
+    "public": true,
+    "fields": [
+     "medicine",
+     "care"
+    ],
+    "prestige": 3,
+    "selectivity": 3,
+    "tuition_local": "low-medium",
+    "foreigners": true,
+    "languages": "английский",
+    "programs": [
+     "сестринское дело",
+     "рентгенология",
+     "лабораторная диагностика"
+    ]
+   },
+   {
+    "game_name": "Колледж «Мадхеш» · Бирганж",
+    "city": "Бирганж",
+    "kind": "regional university",
+    "public": true,
+    "fields": [
+     "business",
+     "education",
+     "law"
+    ],
+    "prestige": 2,
+    "selectivity": 2,
+    "tuition_local": "low",
+    "foreigners": true,
+    "languages": "английский; непальский (часть программ)",
+    "programs": [
+     "бухгалтерский учёт",
+     "экономика",
+     "право",
+     "педагогика"
+    ]
+   },
+   {
+    "game_name": "Университет «Сетхи» · Дхангадхи",
+    "city": "Дхангадхи",
+    "kind": "regional university",
+    "public": true,
+    "fields": [
+     "science",
+     "business",
+     "education"
+    ],
+    "prestige": 2,
+    "selectivity": 2,
+    "tuition_local": "low",
+    "foreigners": true,
+    "languages": "английский; непальский (часть программ)",
+    "programs": [
+     "экономика",
+     "педагогика",
+     "информатика",
+     "лесное хозяйство"
+    ]
+   },
+   {
+    "game_name": "Технический колледж «Баладжу» · Катманду",
+    "city": "Катманду",
+    "kind": "vocational college",
+    "public": true,
+    "fields": [
+     "trade",
+     "service",
+     "care"
+    ],
+    "prestige": 2,
+    "selectivity": 1,
+    "tuition_local": "low",
+    "foreigners": true,
+    "languages": "непальский",
+    "programs": [
+     "электромонтаж",
+     "сантехника",
+     "сварка",
+     "кулинария",
+     "сестринское дело",
+     "автосервис"
+    ]
+   },
+   {
+    "game_name": "Политехникум «Покхара» · Покхара",
+    "city": "Покхара",
+    "kind": "vocational college",
+    "public": true,
+    "fields": [
+     "trade",
+     "service"
+    ],
+    "prestige": 2,
+    "selectivity": 1,
+    "tuition_local": "low",
+    "foreigners": true,
+    "languages": "непальский",
+    "programs": [
+     "электромонтаж",
+     "гостиничное обслуживание",
+     "кулинария",
+     "строительство"
+    ]
+   }
+  ]
+ }
+]

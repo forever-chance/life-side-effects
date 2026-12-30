@@ -169,7 +169,9 @@ const biz329Dates={
  jm:{newyear:11,valentine:1,mother:4,blackfriday:10,backschool:7}, /* 572: C */
  mn:{newyear:11,women8:2,blackfriday:10,backschool:7} /* 573: C */,
  nz:{newyear:11,valentine:1,mother:4,blackfriday:10,backschool:0}, /* 571: копия au, C */
- sg:{newyear:0,valentine:1,mother:4,blackfriday:10,backschool:11} /* 580: Новый год по лунному календарю — январь–февраль (в игре январь), учебный год — с января */
+ sg:{newyear:0,valentine:1,mother:4,blackfriday:10,backschool:11} /* 580: Новый год по лунному календарю — январь–февраль (в игре январь), учебный год — с января */,
+ tz:{newyear:11,valentine:1,eid:-1,blackfriday:10,backschool:0} /* 581: копия ke */,
+ np:{newyear:3,valentine:1,diwali:9,backschool:4} /* 583: C: Новый год по непальскому календарю — середина апреля, Тихар — октябрь–ноябрь, учебный год — с апреля–мая */
 };
 // Тексты. {T} — название дела, {N} — повод, {M} — месяц (в мае), {X} — число.
 const biz329T={

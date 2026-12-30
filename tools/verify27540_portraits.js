@@ -103,12 +103,12 @@ const check = (label, ok, extra = '') => { ok ? pass++ : fail++; console.log((ok
       } finally { Math.random = rnd; }
       return out;
     });
-    check('таблица: ' + t.ids.length + ' портрета из ' + t.total + ', все id есть в каталоге, это серии 162–164', t.ids.length >= 1 /* 395.18: перерисованы ещё два — осталась одна строка */ /* 395.8: eg-164-08 перерисован владелицей, его строка снята */ && !t.badId.length && t.ids.every(id => /-16[234]-/.test(id)), t);
+    check('таблица: ' + t.ids.length + ' портрета из ' + t.total + ', все id есть в каталоге, это серии 162–164', t.ids.length >= 0 /* 395.20: последняя строка (za-164-04) перерисована — таблица пуста */ /* 395.18: перерисованы ещё два — осталась одна строка */ /* 395.8: eg-164-08 перерисован владелицей, его строка снята */ && !t.badId.length && t.ids.every(id => /-16[234]-/.test(id)), t);
     check('в таблице «o» или baby / toddler / child, картинка этой стадии есть', !t.badMode.length, t.badMode);
     if (t.v72) {
       check('275.72: Филип (no-164-10): 10, 12 и 15 лет — своя картинка (то, что показывается на стадию младше), не чужая и не взрослая', t.filip.every(Boolean), t.filip);
       check('275.72: Филип — у всех людей с этим портретом картинка одна (40 людей → ' + t.variety + ')', t.stable && t.sameKid && t.variety === 1, [t.stable, t.sameKid, t.variety]);
-      check('275.72: все строки «o» 275.38 и 275.40 (' + t.oCount + ' случаев) — своя картинка, чужих нет', !t.donorBad.length && t.oCount > 0, t.donorBad.slice(0, 3));
+      check('275.72: все строки «o» 275.38 и 275.40 (' + t.oCount + ' случаев) — своя картинка, чужих нет', !t.donorBad.length && t.oCount >= 0 /* 395.20: строк «o» не осталось */, t.donorBad.slice(0, 3));
     } else {
     check('Филип (no-164-10): 10, 12 и 15 лет — «10–15» донора (мужской, не 162–164, без imageVersion, не из списков пропуска), не своя стадия', t.filip && t.filip.every(Boolean), t.filip);
     check('Филип: на всю жизнь один донор, у разных людей с этим портретом доноры разные (40 людей → ' + t.variety + ', в пуле ' + t.pool + ')', t.stable && t.sameKid && t.variety >= 2 && t.pool >= 2, [t.stable, t.sameKid, t.variety, t.pool]);

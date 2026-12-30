@@ -84,7 +84,9 @@ const pat27585={
  jm:{priv:'ok',kid:true,c:'C'}, /* 572: C */
  mn:{priv:'ok',kid:true,c:'C'} /* 573: C */,
  nz:{priv:'consent',kid:true,c:'B'}, /* 571: копия au, C */
- sg:{priv:'ok',kid:true,c:'C'} /* 580 */
+ sg:{priv:'ok',kid:true,c:'C'} /* 580 */,
+ tz:{priv:'ok',kid:true,c:'C'} /* 581: C */,
+ np:{priv:'ok',kid:true,c:'C'} /* 583: C */
 };
 const T27585={
  // ---------- 4.1. Договорённость о верности ----------

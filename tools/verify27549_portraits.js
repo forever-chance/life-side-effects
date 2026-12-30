@@ -126,10 +126,10 @@ const check = (label, ok, extra = '') => { ok ? pass++ : fail++; console.log((ok
       } finally { Math.random = rnd; }
       return out;
     });
-    check('таблица: ' + t.rows + ' портретов, ' + t.cells + ' замен стадий (девочек на 10–15 — ' + t.girlsTeen + '), все id есть в каталоге', t.rows >= 5 && t.girlsTeen >= 1 /* 395.18: перерисованы 52 — осталось 5 и 1 */ && t.rows >= 5 /* 395.12–395.17: перерисовки сняли строки (в 395.14 — 35 и 13, в 395.15 — 32 и 12, в 395.16 — 27 и 11, в 395.17 — 22 и 9) */ && !t.badId.length, t.badId);
+    check('таблица: ' + t.rows + ' портретов, ' + t.cells + ' замен стадий (девочек на 10–15 — ' + t.girlsTeen + '), все id есть в каталоге', t.rows >= 1 && t.girlsTeen >= 1 /* 395.20: перерисованы ещё 4 из таблицы — остался 1 портрет (девочка на 10–15) */ /* 395.18: перерисованы 52 — осталось 5 и 1 */ && t.rows >= 1 /* 395.12–395.17: перерисовки сняли строки (в 395.14 — 35 и 13, в 395.15 — 32 и 12, в 395.16 — 27 и 11, в 395.17 — 22 и 9) */ && !t.badId.length, t.badId);
     check('в таблице только детские стадии; замена — «o» или своя МЛАДШАЯ стадия, картинка есть', !t.badRow.length, t.badRow);
     check('жалоба: дочь 11 лет с портретом eg-164-07 — своя «3–5 лет», не «10–15»', eg.v === '39512' ? eg.at11 === eg.teen /* 395.12: eg-164-07 перерисован, «10–15» нарисована по возрасту */ : eg.at11 === eg.toddler && eg.at11 !== eg.teen, eg);
-    if (t.v72) check('275.72: все строки «o» 275.38, 275.40, 275.49 (' + t.oCount + ' проб) — своя картинка (стадия младше), не чужая и не взрослая', !t.donorBad.length && t.oCount > 0, t.donorBad.slice(0, 4));
+    if (t.v72) check('275.72: все строки «o» 275.38, 275.40, 275.49 (' + t.oCount + ' проб) — своя картинка (стадия младше), не чужая и не взрослая', !t.donorBad.length && t.oCount >= 0 /* 395.20: последние строки «o» были у перерисованных — проб 0 */, t.donorBad.slice(0, 4));
     else check('все подмены «o» 275.38, 275.40, 275.49 (' + t.oCount + ' случаев): та же стадия, тот же пол, тон кожи и цвет волос, своя картинка донора годится', !t.donorBad.length && t.oCount > 0, t.donorBad.slice(0, 4));
     // 275.54, жалоба 03.12: pl-102-01 (рыжая, серьги) — своя «0–2» нарисована девочкой лет 7; на 0–2 и 3–5 лет её картинки не отдаются.
     const pl = await pg.evaluate(() => {
@@ -158,7 +158,8 @@ const check = (label, ok, extra = '') => { ok ? pass++ : fail++; console.log((ok
       const res = files.map(f => { const i = document.createElement('img'); i.setAttribute('src', f + '?v=166'); box.appendChild(i); const cs = getComputedStyle(i); return (cs.maskImage || cs.webkitMaskImage || 'none'); });
       box.remove(); return res;
     }, [t.cutAdult[0], 'portraits34/portrait-1-01/adult.webp']);
-    check('срезанная сверху взрослая картинка — с мягкой маской верхнего края, обычная — без', /gradient/.test(mask[0]) && !/gradient/.test(mask[1]), mask);
+    if (t.cutAdult.length) check('срезанная сверху взрослая картинка — с мягкой маской верхнего края, обычная — без', /gradient/.test(mask[0]) && !/gradient/.test(mask[1]), mask);
+    else console.log('     (395.20: срезанных сверху взрослых картинок в списке не осталось — все перерисованы; маска не проверяется)');
   } else {
     const t = await pg.evaluate(() => typeof portraitAges27549);
     check('BASE: без fixes27549.js дочь 11 лет с eg-164-07 — «10–15 лет» (прежнее поведение), таблицы нет', eg.at11 === eg.teen && t === 'undefined', [eg, t]);

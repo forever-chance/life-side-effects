@@ -1615,7 +1615,9 @@
   "jm": [["en", 1.0]],
   "mn": [["ru", 0.6], ["en", 0.4]],
   "nz": [["en", 1]],
-  "sg": [["en", 0.6], ["zh", 0.35], ["id", 0.05]]
+  "sg": [["en", 0.6], ["zh", 0.35], ["id", 0.05]],
+  "np": [["hi", 0.7], ["en", 0.3]],
+  "tz": [["sw", 0.75], ["en", 0.25]]
  },
  "genre_base": {
   "pop": 26,
@@ -1755,7 +1757,9 @@
   "jm": {"hiphop": 15, "rnb": 10, "folk": 10},
   "mn": {"rock": 15, "folk": 10, "hiphop": 10},
   "nz": {"indie": 5, "rock": 3, "electronic": 2},
-  "sg": {"pop": 20, "electronic": 10, "rnb": 5}
+  "sg": {"pop": 20, "electronic": 10, "rnb": 5},
+  "np": {"folk": 20, "desi": 15, "rock": 10},
+  "tz": {"afro": 30, "folk": 3}
  },
  "genre_patterns": {
   "pop": {

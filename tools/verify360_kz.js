@@ -11,7 +11,7 @@
 // «Любая» (книжный клуб, кино, концерты, выставки, блюда), Наурыз и Курбан айт в календаре, страна в выборе;
 // 3 — после включения: жизни ru (с рождения) и de (с 18) MONTHS мес. без ошибок и NaN, kz есть среди целей переезда;
 // 4 — данные Д2 не меняют жизни 25 стран: с window.__pending360=['kz'] (страна снова не готова) ru, tr, mx, pl — MONTHS мес.
-// в REF и в 360, JSON.stringify(s) побайтово (det27567).
+// в REF и в 360, JSON.stringify(s) побайтово с поправкой цен 585 (det27567).
 'use strict';
 const fs = require('fs'), path = require('path'), cp = require('child_process'), vm = require('vm');
 const { chromium } = require('playwright');
@@ -107,7 +107,7 @@ const LEFT = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCat
     async function page({ old = false, seed = 360, country = 'kz', age = '0', gender = 'f', pending = false } = {}) {
       const useOld = old || BASE;
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
-      await ctx.addInitScript(([inf, pending]) => { if (inf === 'off') window.__inf294Off = true; if (pending) { window.__pending360 = ['kz']; window.__health409Off = /* 400: сравнение с REF до 409 — прежний риск смерти (409 меняет его нарочно) */ window.__pendingCountries = ['ke', 'ar', 'ae', 'ph', 'pe']; /* 372: и ke — открыта позже */ } }, [INF, pending]);
+      await ctx.addInitScript(([inf, pending]) => { if (inf === 'off') window.__inf294Off = true; if (pending) { window.__pending360 = ['kz']; window.__health409Off = /* 400: сравнение с REF до 409 — прежний риск смерти (409 меняет его нарочно) */ window.__pendingCountries = ['ke', 'ar', 'ae', 'ph', 'pe', 'ng']; /* 372: и ke — открыта позже */ } }, [INF, pending]);
       await ctx.route('**/*', r => {
         const u = new URL(r.request().url());
         if (u.hostname !== 'game.local') return r.abort();
@@ -236,10 +236,11 @@ const LEFT = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCat
             await ctx.close(); return { snaps, errors };
           };
           const a = await run(true), b = await run(false);
+          a.snaps = require('./lib/expectedHomes585')(a.snaps, seed, git);
           const same = a.snaps.length === b.snaps.length && a.snaps.every((x, i) => x === b.snaps[i]);
           let where = '';
           if (!same) { const i = a.snaps.findIndex((x, k) => x !== b.snaps[k]); const x = a.snaps[i] || '', y = b.snaps[i] || ''; let k = 0; while (k < x.length && x[k] === y[k]) k++; where = 'снимок ' + i + ', символ ' + k + ': …' + x.slice(Math.max(0, k - 120), k + 80) + ' ⇄ ' + y.slice(Math.max(0, k - 120), k + 80); }
-          check(same && !/^ERR/.test(a.snaps[0]) && a.snaps[0].length > 1000, '4. ' + country + ', ' + age + ' лет (kz не готов): ' + MONTHS + ' мес. в REF и в 360 — JSON.stringify(s) побайтово (' + a.snaps.length + ' снимков)', where || a.snaps[0].slice(0, 200));
+          check(same && !/^ERR/.test(a.snaps[0]) && a.snaps[0].length > 1000, '4. ' + country + ', ' + age + ' лет (kz не готов): ' + MONTHS + ' мес. в REF и в 360 — JSON.stringify(s) побайтово с поправкой цен 585 (' + a.snaps.length + ' снимков)', where || a.snaps[0].slice(0, 200));
           check(!a.errors.length && !b.errors.length, '4. ' + country + ': без ошибок страницы', [a.errors.slice(0, 2), b.errors.slice(0, 2)]);
         }
       }

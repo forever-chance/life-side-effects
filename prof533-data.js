@@ -44,7 +44,9 @@ const limit533={
  jm:{"soldier":55,"police":60,"investigator":60,"customs":65,"borderguard":65,"firefighter":60,"rescuer":60,"pilot":65,"flightattendant":null,"c":"C"} /* 572: C */,
  mn:{"soldier":50,"police":55,"investigator":55,"customs":55,"borderguard":50,"firefighter":55,"rescuer":55,"pilot":60,"flightattendant":null,"c":"C"} /* 573: C */,
  nz:{soldier:60,police:null,investigator:null,customs:null,borderguard:null,firefighter:null,rescuer:null,pilot:65,flightattendant:null,c:'C'}, /* 571: копия au, C */
- sg:{soldier:50,police:60,investigator:62,customs:62,borderguard:60,firefighter:55,rescuer:55,pilot:65,flightattendant:null,c:'C'} /* 580 */
+ sg:{soldier:50,police:60,investigator:62,customs:62,borderguard:60,firefighter:55,rescuer:55,pilot:65,flightattendant:null,c:'C'} /* 580 */,
+ tz:{soldier:58,police:60,investigator:60,customs:60,borderguard:60,firefighter:60,rescuer:60,pilot:65,flightattendant:null,c:'C'} /* 581: C: как ke */,
+ np:{soldier:50,police:58,investigator:58,customs:58,borderguard:58,firefighter:58,rescuer:58,pilot:65,flightattendant:50,c:'C'} /* 583: C */
 };
 
 const cfg533={

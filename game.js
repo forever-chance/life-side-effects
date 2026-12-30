@@ -23,7 +23,9 @@ const toCountry27536={nl:'в Нидерланды',rs:'в Сербию',ru:'в �
  jm:'на Ямайку', /* 572: A */
  mn:'в Монголию', /* 573: A */
  nz:'в Новую Зеландию', /* 571 */
- sg:'в Сингапур' /* 580 */
+ sg:'в Сингапур' /* 580 */,
+ tz:'в Танзанию' /* 581: A */,
+ np:'в Непал' /* 583: A */
 };
 function inCountry27536(cc){return (typeof where27519!=='undefined'&&where27519[cc]?.[1])||'в '+(countries[cc]?.name||cc);}
 function intoCountry27536(cc){return toCountry27536[cc]||'в '+(countries[cc]?.name||cc);}
