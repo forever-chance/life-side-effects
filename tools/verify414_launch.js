@@ -81,7 +81,7 @@ async function page(browser, { country = 'de', seed = 1414, age = '18', gender =
       const i = order.indexOf('launch414.js');
       check(!BASE && i > 0 && order.indexOf('launch414-data.js') === i - 1 && i < order.indexOf('fixes27590-data.js') && i > order.indexOf('money411.js') && i > order.indexOf('fixes408.js'), '0. launch414-data.js и launch414.js — после money411 и fixes408, перед fixes27590*.js');
       try { const r = ORD.tail ? ORD.tail(order, i, order.indexOf('fixes27590-data.js')) : null; check(r === null || r === true || (Array.isArray(r) && !r.length) || typeof r === 'undefined', '0. порядок файлов (order_check)', r); } catch (e) { check(false, '0. порядок файлов', String(e)); }
-      check(/launch414\.css\?v=414/.test(INDEX0) && /launch414\.js\?v=414/.test(INDEX0) && /launch414-data\.js\?v=\d[\d.]*/.test(INDEX0), '0. ?v=414');
+      check(/launch414\.css\?v=414/.test(INDEX0) && require('./lib/ver454').fileV(INDEX0,'launch414.js',414,247) && /launch414-data\.js\?v=\d[\d.]*/.test(INDEX0), '0. версии файлов не ниже 414');
       const oa = JSON.parse(D('offline-assets.json')), raw = D('offline-assets.json');
       check(['launch414.js', 'launch414-data.js', 'launch414.css'].every(f => oa.includes(f)) && JSON.stringify(oa) === JSON.stringify([...oa].sort()) && !/\n$/.test(raw), '0. offline-assets.json: три файла, по алфавиту, без перевода строки');
       const cacheW = (D('offline-worker.js').match(/const offlineCache = 'life-offline-([\d.]+)'/) || [])[1];
@@ -93,7 +93,8 @@ async function page(browser, { country = 'de', seed = 1414, age = '18', gender =
       check(/launch414/.test(D('tools/order_check.js')), '0. LATE в order_check');
       const code = D('launch414.js');
       check(!/Math\.random/.test(code) && !/\(\?<[=!]/.test(code) && !/^(let|var) /m.test(code), '0. launch414.js: без Math.random, lookbehind и верхних let/var');
-      check(/feedback414=\{url:''\}/.test(data.replace(/\s+/g, '')), '0. адрес для отзывов пустой — владелица вставит сама');
+      const contact=require('node:vm').runInNewContext(data+'\nfeedback414.url');
+      check(typeof contact==='string' && (!contact || /^(https?:\/\/|mailto:|tg:\/\/)\S+$/i.test(contact)), '0. адрес для отзывов допустим или не задан');
       check(fs.existsSync(path.join(ROOT, 'docs/plans/launch/intro-414.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-414.txt')), '0. копия вступления и CHANGES-414.txt');
     }
     // ---------- 1. «Помощь» ----------
@@ -121,6 +122,7 @@ async function page(browser, { country = 'de', seed = 1414, age = '18', gender =
     if (on(2)) {
       const { pg, ctx, errors } = await page(browser);
       const r = await ev(pg, () => {
+        feedback414.url = ''; // Сценарий без адреса проверяется и после его подключения.
         s.name = 'Зинаида'; s.surname = 'Квашнина';
         const p0 = s.people.find(p => p && p.name); const pn = p0 ? String(p0.name).split(/\s+/)[0] : '';
         save = () => true; render();

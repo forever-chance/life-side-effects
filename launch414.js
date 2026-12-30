@@ -55,7 +55,12 @@ async function offline414(){
   const keys=(await caches.keys()).filter(k=>/^life-offline-/.test(k));
   if(!keys.length)return null;
   const cur='life-offline-'+build414.cache;
-  return keys.includes(cur)?cur:keys[keys.length-1];
+  // После оборванного обновления может быть два кэша. Учитываем только
+  // завершённую установку, как при загрузке игры в offline-worker.js.
+  for(const key of [cur,...keys.filter(k=>k!==cur).reverse()]){
+   if(keys.includes(key)&&await caches.match('./offline-ready',{cacheName:key}))return key;
+  }
+  return null;
  }catch(e){return undefined;}
 }
 function home414(){try{return navigator.standalone===true||!!(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches);}catch(e){return false;}}
@@ -157,20 +162,25 @@ function url414(){
 function write414(){
  const u=url414();if(!u)return false;
  try{
-  if(/^mailto:/i.test(u)){location.href=u;return true;}
-  const w=window.open(u,'_blank','noopener');
-  if(!w)location.assign(u);
- }catch(e){}
+  // С noopener даже успешно открытое окно может вернуть null. Повторный
+  // переход в этом случае закрывал игру и открывал адрес второй раз.
+  const link=document.createElement('a');
+  link.href=u;
+  if(/^https?:/i.test(u)){link.target='_blank';link.rel='noopener noreferrer';}
+  document.body.append(link);
+  try{link.click();}finally{link.remove();}
+ }catch(e){return false;}
  return true;
 }
 
 // ---------- Окно «Сообщить о проблеме» ----------
 function reportMenu414(){
  const R=launch414T.report,u=url414(),L=life414();
+ const hint=/^mailto:/i.test(u)?R.mailHint:/^https:\/\/t\.me\//i.test(u)?R.telegramHint:R.writeHint;
  const opts=[
   {label:R.copyBtn,hint:R.copyHint,fn:()=>{copyInfo414();reportMenu414();}},
   L?{label:R.lifeBtn,hint:R.lifeHint,fn:()=>{lifeCopy414();}}:{label:R.allBtn,hint:R.allHint,fn:()=>{if(typeof exportLives==='function')exportLives();}},
-  ...(u?[{label:R.writeBtn,hint:R.writeHint,fn:()=>{write414();}}]:[]),
+  ...(u?[{label:R.writeBtn,hint,fn:()=>{write414();}}]:[]),
   {label:R.close,fn:()=>{}}
  ];
  show(R.title,R.lead,opts);
