@@ -81,6 +81,18 @@ function sideIntro(main){
  }
  var go=main.querySelector('.formbox>button.primary[onclick^="start"]');
  if(go&&go.parentNode!==side){side.appendChild(go);}
+ /* 587. На телефоне сводка с кнопкой оказывается на несколько экранов ниже. */
+ var ageBox=main.querySelector('.opts39313[data-for="startAge"]');
+ ageBox=ageBox&&ageBox.closest('.field');
+ if(ageBox&&side.querySelector('button.primary[onclick^="start"]')&&!main.querySelector('.quickStart587')){
+  var quick=el('button','quickStart587','Начать жизнь →');
+  quick.type='button';
+  quick.addEventListener('click',function(){
+   var startButton=side.querySelector('button.primary[onclick^="start"]');
+   if(startButton)startButton.click();
+  });
+  ageBox.after(quick);
+ }
  var bp=side.querySelector('.bigp39313'),img=bp.querySelector('img');
  var ch=D.querySelector('#creationPortrait36 img'),src=ch?ch.getAttribute('src'):'brand/logo-eye-restored.webp';
  if(img.getAttribute('src')!==src)img.setAttribute('src',src);

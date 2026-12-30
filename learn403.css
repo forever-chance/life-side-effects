@@ -114,9 +114,10 @@ html.oil393 .plate403 .b403 button.pri403{background:linear-gradient(90deg,var(-
 /* 416: мягче — без рамки, срок цветом */section.attention58 button.soon408b{outline:none}
 section.attention58 button small.soon408,html.oil393 section.attention58 button small.soon408{display:block;font-weight:600;color:var(--accent,#c8642c)!important}
 .pinned59 .pin408{margin:.2rem 0 .4rem;font-size:.86em}
-/* картинка вехи ночью — бумажной карточкой, а не белым квадратом на тёмном */
-html.oil393:not(.day) #modal .milestone-frame200{background:#efe7d8!important;border-radius:6px;padding:6px 0}
-html.oil393:not(.day) #modal .milestone-frame200 img.milestone-art178{mix-blend-mode:multiply}
+/* 587. У всех восьми рисунков уже есть прозрачность (406.2). Днём
+   остаётся multiply из 393.32, ночью проявляем краски на фоне самого окна. */
+html.oil393:not(.day) #modal .milestone-frame200 { background:transparent; isolation:auto }
+html.oil393:not(.day) #modal .milestone-frame200 img.milestone-art178 { mix-blend-mode:screen; filter:brightness(1.42) saturate(.92) }
 /* 408: котёнок и другие картинки питомцев в окне ночью — белой карточкой (multiply на тёмном их прятал) */
 html.oil393:not(.day) #modal .pet-art38{mix-blend-mode:normal;background:#efe7d8;border-radius:8px} /* 420: бумажный тон вместо белого */
 html.oil393:not(.day) #modal .pet-art38 img{mix-blend-mode:multiply}
@@ -124,3 +125,60 @@ html.oil393:not(.day) #modal .pet-art38 img{mix-blend-mode:multiply}
 @media(max-width:700px){html.oil393 #modal .action-search24:not(.stuck408){background:transparent!important;box-shadow:none!important}}
 /* 408: «Как здесь живут» на экране новой жизни при «Случайной стране» — скрыта (oil39313 перебивал [hidden]) */
 html #life391[hidden]{display:none!important}
+
+/* 587. Карточка обучения светлая в обеих темах. */
+#tutorial180 .tutorial-tip180 button {
+ min-height:40px; padding:7px 10px; font-size:.875rem;
+ color:#302521; background:#e7d9cb; border:1px solid #aa9589; clip-path:none;
+}
+#tutorial180 .tutorial-tip180 button[onclick="nextTutorial180()"] {
+ background:#96351e; color:white; border-color:#96351e;
+}
+#tutorial180 .tutorial-tip180 button:hover:not(:disabled) { color:white; background:#614434 }
+#tutorial180 .tutorial-tip180 button:disabled {
+ color:#63554e; background:transparent; opacity:1; border-style:dashed;
+}
+.quickStart587 { display:none }
+@media(max-width:700px){
+ html.oil393 main.nl39313 .quickStart587 {
+  display:block; width:100%; min-height:44px; margin:0 0 16px; padding:10px 16px;
+  background:#96351e; color:white; font:500 18px/1.2 Oswald,sans-serif;
+  text-transform:uppercase; letter-spacing:.05em;
+ }
+ html.oil393 main.nl39313 .quickStart587:hover { background:#7e2b18; color:white }
+}
+@media(max-width:410px){
+ html.oil393 #app.playing .brand-logo37::before { content:"Побочные\A эффекты"; white-space:pre; font-size:11px!important }
+ html.oil393 #app.playing .brand-logo37::after { font-size:11px!important }
+ html.oil393 #app.playing .clock-bar strong { white-space:normal; line-height:17px!important }
+}
+@media(max-width:359px){
+ html.oil393 #app:not(.playing) .brand-logo37 { column-gap:6px }
+ html.oil393 #app:not(.playing) .brand-logo37::before,html.oil393 #app:not(.playing) .brand-logo37::after { font-size:12px }
+ html.oil393 #app.playing .clock-bar { padding-inline:6px!important; column-gap:3px!important }
+ html.oil393 #app.playing .clock-bar strong { font-size:17px!important }
+}
+@media(max-height:700px) and (max-width:700px){
+ html.oil393 #modal .milestone-art178 { width:clamp(72px,16vh,112px); margin:4px auto }
+ html.oil393 #modal .milestone-frame200 + p { margin-block:6px; line-height:1.35 }
+}
+/* Тур 403 включён у игроков. Днём у тёмной надписи на охре было 4,03:1. */
+html.oil393.day #learn403 .b403 button.pri403 {
+ background:#96351e; border-color:#96351e; color:white;
+}
+/* 587. В длинном окне старта «Понятно» прилипает к низу. Вторая кнопка
+   остаётся за текстом. Подложка закрывает строки под рваным краем ленты. */
+@media(max-width:700px){
+ html.oil393 dialog#modal[open] > .options.milestone-options214 { display:contents!important }
+ html.oil393 dialog#modal[open] > .milestone-options214::before {
+  content:""; display:block; pointer-events:none; position:sticky; bottom:-16px; z-index:1;
+  height:76px; margin:0 0 -68px;
+  background:linear-gradient(transparent,var(--paper) 16px);
+ }
+ html.oil393 dialog#modal[open] > .options.milestone-options214 > button {
+  width:100%; margin-top:8px; z-index:2;
+ }
+ html.oil393 dialog#modal[open] > .options.milestone-options214 > button:first-child {
+  position:sticky!important; bottom:0;
+ }
+}
