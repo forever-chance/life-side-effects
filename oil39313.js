@@ -94,7 +94,7 @@ function sideIntro(main){
   ageBox.after(quick);
  }
  var bp=side.querySelector('.bigp39313'),img=bp.querySelector('img');
- var ch=D.querySelector('#creationPortrait36 img'),src=ch?ch.getAttribute('src'):'brand/logo-eye-restored.webp';
+ var ch=D.querySelector('#creationPortrait36 img'),src=ch?ch.getAttribute('src'):'brand/logo-eye-640.webp'; /* 596: лёгкая копия эмблемы */
  if(img.getAttribute('src')!==src)img.setAttribute('src',src);
  bp.classList.toggle('rnd',!ch);
  var nm=D.getElementById('name'),name=nm&&nm.value.trim()?nm.value.trim():'Имя — по воле случая';
