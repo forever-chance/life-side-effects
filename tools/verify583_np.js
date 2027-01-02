@@ -9,7 +9,7 @@
 // 2 — браузер, np: жизни с рождения (Катманду) и с 18 лет по MONTHS мес. без ошибок и NaN, объявления, вузы, вакансии и выход на работу;
 // 3 — прогноз на полгода = факт на семье в Катманду («привычка сама» выключена);
 // 4 — жизни других стран не изменились: ru с рождения, de с 18, in с рождения — MONTHS мес. в REF и в 583 при
-// window.__pendingCountries = ['ng', 'jm', 'mn', 'nz', 'np'], JSON.stringify(s) побайтово с поправкой цен 585 (det27567).
+// window.__pendingCountries = ['ng', 'jm', 'mn', 'nz', 'sg', 'np'], JSON.stringify(s) побайтово с поправкой цен 585 (det27567).
 'use strict';
 const fs = require('fs'), path = require('path'), cp = require('child_process'), vm = require('vm'), os = require('os');
 const { chromium } = require('playwright');
@@ -162,7 +162,7 @@ const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCa
     async function page({ old = false, seed = 583, country = 'np', age = '0', gender = 'f', all = true, mode = '', want = '' } = {}) {
       const useOld = old || BASE;
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
-      await ctx.addInitScript(([inf, all]) => { if (inf === 'off') window.__inf294Off = true; if (all) window.__countries357All = true; else window.__health409Off = /* 400: сравнение с REF до 409 — прежний риск смерти (409 меняет его нарочно) */ window.__pendingCountries = ['ng', 'jm', 'mn', 'nz', 'np']; /* §4 — страна снова не готова */ }, [INF, all]);
+      await ctx.addInitScript(([inf, all]) => { if (inf === 'off') window.__inf294Off = true; if (all) window.__countries357All = true; else window.__health409Off = /* 400: сравнение с REF до 409 — прежний риск смерти (409 меняет его нарочно) */ window.__pendingCountries = ['ng', 'jm', 'mn', 'nz', 'sg', 'np']; /* §4 — страна снова не готова */ }, [INF, all]);
       await ctx.route('**/*', r => {
         const u = new URL(r.request().url());
         if (u.hostname !== 'game.local') return r.abort();

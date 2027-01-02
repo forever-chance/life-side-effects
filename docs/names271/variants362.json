@@ -1,5 +1,5 @@
 {
-"_about": "Сборка 362: варианты своего дела Казахстана BZ172…BZ177 (372: и Кении BZ179…BZ185; 376: и Аргентины BZ187…BZ193; 387: и ОАЭ BZ195…BZ200; 399: и Филиппин BZ202…BZ207; 579: и Перу BZ250…BZ255; 582: и Нигерии BZ260…BZ265; 597: и Новой Зеландии BZ270…BZ276) (business362-data.js, business-options.json). tools/org271_merge.py привязывает к варианту корни страны, одобренные для типа работодателя fromType (roots285/kz.json, types); сами roots285 не меняются. BZ178 (театр) — theatre27528.json.",
+"_about": "Сборка 362: варианты своего дела Казахстана BZ172…BZ177 (372: и Кении BZ179…BZ185; 376: и Аргентины BZ187…BZ193; 387: и ОАЭ BZ195…BZ200; 399: и Филиппин BZ202…BZ207; 579: и Перу BZ250…BZ255; 582: и Нигерии BZ260…BZ265; 597: и Новой Зеландии BZ270…BZ276; 598: и Сингапура BZ280…BZ286) (business362-data.js, business-options.json). tools/org271_merge.py привязывает к варианту корни страны, одобренные для типа работодателя fromType (roots285/kz.json, types); сами roots285 не меняются. BZ178 (театр) — theatre27528.json.",
 "variants": [
 {"cc": "kz", "id": "BZ172", "fromType": "Кафе"},
 {"cc": "kz", "id": "BZ173", "fromType": "Ресторан"},
@@ -65,6 +65,20 @@
 {"cc": "nz", "id": "BZ275", "fromType": "Мастерская"},
 {"cc": "nz", "id": "BZ275", "fromType": "Ателье"},
 {"cc": "nz", "id": "BZ276", "fromType": "Кинотеатр"},
-{"cc": "nz", "id": "BZ276", "fromType": "Театр"}
+{"cc": "nz", "id": "BZ276", "fromType": "Театр"},
+{"cc": "sg", "id": "BZ280", "fromType": "Хокерский ларёк"},
+{"cc": "sg", "id": "BZ280", "fromType": "Ресторан"},
+{"cc": "sg", "id": "BZ281", "fromType": "Копитиам"},
+{"cc": "sg", "id": "BZ281", "fromType": "Кафе"},
+{"cc": "sg", "id": "BZ282", "fromType": "Аптека"},
+{"cc": "sg", "id": "BZ282", "fromType": "Лечебный центр"},
+{"cc": "sg", "id": "BZ283", "fromType": "Гостиница"},
+{"cc": "sg", "id": "BZ283", "fromType": "Гестхаус"},
+{"cc": "sg", "id": "BZ284", "fromType": "Репетиторский центр"},
+{"cc": "sg", "id": "BZ284", "fromType": "Учебный центр"},
+{"cc": "sg", "id": "BZ285", "fromType": "Мастерская батика"},
+{"cc": "sg", "id": "BZ285", "fromType": "Ателье"},
+{"cc": "sg", "id": "BZ286", "fromType": "Кинотеатр"},
+{"cc": "sg", "id": "BZ286", "fromType": "Театр"}
 ]
 }

@@ -581,6 +581,10 @@ run verify_newcountry_ng env CC=ng REF=e9eab98c node tools/verify_newcountry.js 
 run verify597_nz.inf node tools/verify597_nz.js
 run verify597_nz env INF=off node tools/verify597_nz.js
 run verify_newcountry_nz env CC=nz REF=73d8086a node tools/verify_newcountry.js   # REF — 596 до открытия nz
+# 598 «Сингапур, Д2 и Д3: культура и открытие»: Д2, культура, открытие — с индексом и INF=off; verify_newcountry sg — REF 5d6328bb (597, последняя с sg ready:false).
+run verify598_sg.inf node tools/verify598_sg.js
+run verify598_sg env INF=off node tools/verify598_sg.js
+run verify_newcountry_sg env CC=sg REF=5d6328bb node tools/verify_newcountry.js   # REF — 597 до открытия sg
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
