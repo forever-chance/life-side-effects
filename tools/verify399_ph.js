@@ -11,7 +11,7 @@
 // 3 — артисты: 15 с Филиппин (A0482…), регионы ph–us и ph–ae, builder --check; 4 — браузер: открытие (страна в выборе, countriesOf()),
 // клуб, студия, репертуар, кино, концерты в Маниле, свои дела (7 вариантов, 24 мес.), названия, события театра; жизнь ph с рождения
 // и с 18 лет MONTHS мес. без ошибок и NaN; 5 — открытие данными: паспорт --check-new и --check, списки стран инструментов;
-// 6 — жизни ru (с рождения), de (с 18), ae (с рождения): MONTHS мес. в REF и в 399 при window.__pendingCountries = ['ph', 'pe', 'ng'] — побайтово.
+// 6 — жизни ru (с рождения), de (с 18), ae (с рождения): MONTHS мес. в REF и в 399 при window.__pendingCountries = ['ph', 'pe', 'ng', 'nz'] — побайтово.
 'use strict';
 const fs = require('fs'), path = require('path'), cp = require('child_process');
 const ROOT = path.resolve(__dirname, '..');
@@ -116,7 +116,7 @@ if (on(3)) {
   const D = ev(rd('concerts292-data.js')), O = ev(git('concerts292-data.js'));
   const ph = D.artists.filter(a => a[2] === 'ph');
   check(ph.length === NA && PH_ARTISTS.every(n => ph.some(a => a[1] === n)), '3. артисты: ' + NA + ' с Филиппин на месте', ph.map(a => a[1]));
-  check(D.artists.length === O.artists.length + (BASE ? 0 : NA + 27 /* 579: и 13 перуанских A0650…; 582: и 14 нигерийских A0670… */) && O.artists.every((a, i) => JSON.stringify(D.artists[i]) === JSON.stringify(a)), '3. артисты: прежние строки на своих местах, новые — в конце');
+  check(D.artists.length === O.artists.length + (BASE ? 0 : NA + 41 /* 579: и 13 перуанских A0650…; 582: и 14 нигерийских A0670…; 597: и 14 новозеландских A0700… */) && O.artists.every((a, i) => JSON.stringify(D.artists[i]) === JSON.stringify(a)), '3. артисты: прежние строки на своих местах, новые — в конце');
   check(ph.length > 0 && ph.every(a => /^A04(8[2-9]|9[0-6])$/.test(a[0]) && a[4] === 0 && D.genres[a[5]] && a[6] >= 1960 && a[7] > a[6] && ['hall', 'arena'].includes(a[8])), '3. артисты: id A0482…, жанр, годы, масштаб (зал или арена; стадионов нет)');
   const g = Object.fromEntries(ph.map(a => [a[1], a[7]]));
   check(g['Francis Magalona'] === 2009 && g['APO Hiking Society'] === 2010 && g['Eraserheads'] === 2023, '3. ушедшие и распавшиеся — с последним годом (Магалона 2009, APO 2010, Eraserheads 2023)', g);
@@ -155,7 +155,7 @@ if (on(5)) {
   async function page({ old = false, seed = 399, country = 'ph', age = '0', gender = 'f', pending = false, viewport = { width: 1280, height: 900 } } = {}) {
     const useOld = old || BASE;
     const ctx = await browser.newContext({ viewport, deviceScaleFactor: 1 });
-    await ctx.addInitScript(([inf, pending]) => { if (inf === 'off') window.__inf294Off = true; if (pending) window.__health409Off = /* 400: сравнение с REF до 409 — прежний риск смерти (409 меняет его нарочно) */ window.__pendingCountries = ['ph', 'pe', 'ng']; /* §6 — страна снова не готова */ }, [INF, pending]);
+    await ctx.addInitScript(([inf, pending]) => { if (inf === 'off') window.__inf294Off = true; if (pending) window.__health409Off = /* 400: сравнение с REF до 409 — прежний риск смерти (409 меняет его нарочно) */ window.__pendingCountries = ['ph', 'pe', 'ng', 'nz']; /* §6 — страна снова не готова */ }, [INF, pending]);
     await ctx.route('**/*', r => {
       const u = new URL(r.request().url());
       if (u.hostname !== 'game.local') return r.abort();
