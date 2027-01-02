@@ -581,6 +581,10 @@ run verify_newcountry_ng env CC=ng REF=e9eab98c node tools/verify_newcountry.js 
 run verify597_nz.inf node tools/verify597_nz.js
 run verify597_nz env INF=off node tools/verify597_nz.js
 run verify_newcountry_nz env CC=nz REF=73d8086a node tools/verify_newcountry.js   # REF — 596 до открытия nz
+# 599 «Монголия, Д2 и Д3: культура и открытие»: Д2, культура, открытие — с индексом и INF=off; verify_newcountry mn — REF 5d6328bb (597, последняя с mn ready:false).
+run verify599_mn.inf node tools/verify599_mn.js
+run verify599_mn env INF=off node tools/verify599_mn.js
+run verify_newcountry_mn env CC=mn REF=5d6328bb node tools/verify_newcountry.js   # REF — 597 до открытия mn
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt

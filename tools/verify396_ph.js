@@ -7,7 +7,7 @@
 // 1 — без браузера (vm): ph в known и meta, ready:false, нет в countriesOf() и ALL инструментов (JS и Python), группа tropic,
 // язык tl и native357.ph есть, но не действуют (нет country16.ph и lang16.tl), шаблон данных собран;
 // 2 — браузер: ph нет в выборе страны; жизни ru (с рождения), de (с 18), ae (с рождения) — MONTHS мес. в REF и в 396
-// (и с window.__pendingCountries = ['ph', 'pe', 'ng', 'nz']) — JSON.stringify(s) побайтово (det27567).
+// (и с window.__pendingCountries = ['ph', 'pe', 'ng', 'nz', 'mn']) — JSON.stringify(s) побайтово (det27567).
 'use strict';
 const fs = require('fs'), path = require('path'), cp = require('child_process'), vm = require('vm');
 const { chromium } = require('playwright');
@@ -77,7 +77,7 @@ const sh = (cmd, env = {}) => { try { return { ok: true, out: cp.execSync(cmd, {
     async function page({ old = false, seed, country, age, gender, pend = false }) {
       const useOld = old || BASE;
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
-      await ctx.addInitScript(([inf, pend]) => { if (inf === 'off') window.__inf294Off = true; if (pend) window.__health409Off = /* 400: сравнение с REF до 409 — прежний риск смерти (409 меняет его нарочно) */ window.__pendingCountries = ['ph', 'pe', 'ng', 'nz']; }, [INF, pend]);
+      await ctx.addInitScript(([inf, pend]) => { if (inf === 'off') window.__inf294Off = true; if (pend) window.__health409Off = /* 400: сравнение с REF до 409 — прежний риск смерти (409 меняет его нарочно) */ window.__pendingCountries = ['ph', 'pe', 'ng', 'nz', 'mn']; }, [INF, pend]);
       await ctx.route('**/*', r => {
         const u = new URL(r.request().url());
         if (u.hostname !== 'game.local') return r.abort();

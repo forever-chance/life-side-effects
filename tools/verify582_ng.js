@@ -184,7 +184,7 @@ if (on(5)) {
   async function page({ old = false, seed = 582, country = 'ng', age = '0', gender = 'f', pending = false, viewport = { width: 1280, height: 900 } } = {}) {
     const useOld = old || BASE;
     const ctx = await browser.newContext({ viewport, deviceScaleFactor: 1 });
-    await ctx.addInitScript(([inf, pending]) => { if (inf === 'off') window.__inf294Off = true; if (pending) window.__pendingCountries = ['ng', 'nz']; }, [INF, pending]); /* 597: и nz — открыта после REF */ // Перу уже открыто в REF, обе стороны используют текущую 409.
+    await ctx.addInitScript(([inf, pending]) => { if (inf === 'off') window.__inf294Off = true; if (pending) window.__pendingCountries = ['ng', 'nz', 'mn']; }, [INF, pending]); /* 597: и nz — открыта после REF */ // Перу уже открыто в REF, обе стороны используют текущую 409.
     await ctx.route('**/*', r => {
       const u = new URL(r.request().url());
       if (u.hostname !== 'game.local') return r.abort();

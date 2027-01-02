@@ -104,7 +104,7 @@ if (on(3)) {
   const D = ev(src), O = ev(oldSrc);
   const ke = D.artists.filter(a => a[2] === 'ke');
   check(ke.length === 14 && KE_ARTISTS.every(n => ke.some(a => a[1] === n)), '3. артисты: 14 кенийских на месте', ke.map(a => a[1]));
-  check(D.artists.length === O.artists.length + (BASE ? 0 : 94) /* 376: и 14 аргентинских A0458…; 387: и 10 эмиратских A0472…; 399: и 15 филиппинских A0482…; 579: и 13 перуанских A0650…; 582: и 14 нигерийских A0670…; 597: и 14 новозеландских A0700… */ && O.artists.every((a, i) => JSON.stringify(D.artists[i]) === JSON.stringify(a)), '3. артисты: прежние строки на своих местах, новые — в конце');
+  check(D.artists.length === O.artists.length + (BASE ? 0 : 105) /* 376: и 14 аргентинских A0458…; 387: и 10 эмиратских A0472…; 399: и 15 филиппинских A0482…; 579: и 13 перуанских A0650…; 582: и 14 нигерийских A0670…; 597: и 14 новозеландских A0700…; 599: и 11 монгольских A0740… */ && O.artists.every((a, i) => JSON.stringify(D.artists[i]) === JSON.stringify(a)), '3. артисты: прежние строки на своих местах, новые — в конце');
   check(ke.length > 0 && ke.every(a => /^A04(4[4-9]|5[0-7])$/.test(a[0]) && a[3] === '' && a[4] === 0 && D.genres[a[5]] && a[6] >= 1970 && a[7] > a[6] && ['hall', 'arena'].includes(a[8])), '3. артисты: id A0444…, жанр, годы, масштаб (зал или арена; стадионов нет)');
   check((D.tour.regions || []).some(r => r.includes('za') && r.includes('ke')), '3. регион za–ke в таблице гастролей');
   const names = new Set(D.black);

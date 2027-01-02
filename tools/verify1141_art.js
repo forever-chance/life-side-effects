@@ -66,7 +66,7 @@ const types = {js:'application/javascript',css:'text/css',html:'text/html',png:'
    assert.equal(src,'dossier-art114/'+cc+'-'+(level==='high'?'affluent':'modest')+'.webp');
    assert.deepEqual([w,h],[960,540]);
   }
-  for(const cc of extra) assert.equal(lives.choices.includes(cc),['kz','ke','ar','ae','ph','pe','ng','nz'].includes(cc),cc);
+  for(const cc of extra) assert.equal(lives.choices.includes(cc),['kz','ke','ar','ae','ph','pe','ng','nz','mn'].includes(cc),cc);
   if (process.env.SHOT) await page.locator('.dossier-place-art114').first().locator('..').screenshot({path:process.env.SHOT});
   assert.deepEqual(errors,[]);
   console.log('OK: 38 стран, 39 вариантов досье, 3 значка, доступность стран сохранена');
