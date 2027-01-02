@@ -32,12 +32,12 @@ let pass = 0, fail = 0;
 const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok ? 'ok   ' : 'FAIL ') + label + (extra !== '' && !ok ? ' — ' + (typeof extra === 'string' ? extra : JSON.stringify(extra)).slice(0, 600) : '')); };
 const note = t => console.log('note ' + t);
 const sh = (cmd, env = {}) => { try { return { ok: true, out: cp.execSync(cmd, { cwd: ROOT, env: { ...process.env, ...env }, stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 26 }).toString() }; } catch (e) { return { ok: false, out: String(e.stdout || '') + String(e.stderr || e.message) }; } };
-const MN_FILMS = ['История плачущего верблюда', 'Пещера жёлтой собаки', 'Два коня Чингисхана', 'Жилы мира', 'Прозрачный Тамир', 'Цогт-тайджи', 'Город ветров', 'Если бы я мог впасть в спячку', 'Продавщица', 'Страна собак'];
-const MORE_FILMS = { F0844: ['Монгол', 'Казахстан'], F0847: ['Охотница за орлами', 'Великобритания'] }; /* о Монголии, производство — не монгольское */
+const MN_FILMS = ['История плачущего верблюда', 'Пещера жёлтой собаки', 'Жилы мира', 'Прозрачный Тамир', 'Цогт-тайджи', 'Город ветров', 'Если бы я мог впасть в спячку', 'Продавщица', 'Страна собак'];
+const MORE_FILMS = { F0842: ['Два коня Чингисхана', 'Германия'], F0844: ['Монгол', 'Казахстан'], F0847: ['Охотница за орлами', 'Великобритания'] }; /* о Монголии, производство — не монгольское (599 по проверке: «Два коня Чингисхана» — немецкое, без монгольского сопродюсера) */
 const MN_ARTISTS = ['The HU', 'Altan Urag', 'Харанга', 'Хурд', 'Соёл Эрдэнэ', 'Сарантуяа', 'Ариунаа', 'Rokit Bay', 'Magnolian', 'Khusugtun', 'Намжилын Норовбанзад'];
 const BZ = ['BZ290', 'BZ291', 'BZ292', 'BZ293', 'BZ294', 'BZ295', 'BZ296', 'BZ297'];
-const NF = MN_FILMS.length, NA = MN_ARTISTS.length, NB = 8, NP = 1;
-const FIDS = ['F0840', 'F0841', 'F0842', 'F0843', 'F0845', 'F0846', 'F0848', 'F0849', 'F0850', 'F0851'];
+const NF = MN_FILMS.length, NMORE = Object.keys(MORE_FILMS).length, NA = MN_ARTISTS.length, NB = 8, NP = 1;
+const FIDS = ['F0840', 'F0841', 'F0843', 'F0845', 'F0846', 'F0848', 'F0849', 'F0850', 'F0851'];
 const isNew = id => (id[0] === 'B' && +id.slice(1) >= 1640 && +id.slice(1) < 1660) || (id[0] === 'P' && +id.slice(1) >= 820 && +id.slice(1) < 830);
 
 console.log((BASE ? 'BASE: index.html и файлы игры из ' + REF : 'код: 599') + (INF === 'off' ? ' · INF=off' : ' · с индексом') + ' · ' + MONTHS + ' мес.');
@@ -74,7 +74,10 @@ if (on(7)) {
   const L = (() => { const t = rd('local-events99.js') || ''; const cut = t.indexOf('const localEventsBase99'); try { return new Function('var s = null;' + t.slice(0, cut < 0 ? t.length : cut).replace(/'use strict';/g, '') + ';return {cal:localCalendar99.mn,named:namedHolidays130.mn,reg:regionalHoliday178,hd:holidayDate178,add:addedHolidays178.mn,year:y=>{s=y?{year:y}:null;}};')(); } catch (e) { return { error: e.message }; } })();
   check(!L.error && L.cal && L.cal[0] === 7 && /Наадам/.test(L.cal[1]), '7. localCalendar99.mn — Наадам в июле (573)', L.error || L.cal && L.cal.slice(0, 2));
   let ts = null; try { ts = [2024, 2025, 2026, 2030].map(y => { const d = L.hd('mn', y); return d ? d.getUTCMonth() + 1 : 0; }); } catch (e) { ts = ['ERR ' + e.message]; }
-  check(!L.error && ts.every(m => m === 1 || m === 2) && (L.add || [])[0] === 'Цагаан сар', '7. Цагаан сар — holidayDate178 (январь или февраль по лунному календарю, 573)', [ts, L.add && L.add[0]]);
+  check(!L.error && ts.every(m => m >= 1 && m <= 3) && (L.add || [])[0] === 'Цагаан сар', '7. Цагаан сар — holidayDate178 (с конца января до начала марта по лунному календарю, 573)', [ts, L.add && L.add[0]]);
+  /* 599 по проверке: Цагаан сар — 21 февраля 2023 (не 22 января, как китайский Новый год), 10 февраля 2024, 1 марта 2025, 18 февраля 2026 */
+  let td = null; try { td = [2023, 2024, 2025, 2026].map(y => { const d = L.hd('mn', y); return d ? d.toISOString().slice(5, 10) : ''; }); } catch (e) { td = ['ERR ' + e.message]; }
+  check(!BASE && td && td.join() === '02-21,02-10,03-01,02-18', '7. Цагаан сар по годам — 21.02.2023, 10.02.2024, 01.03.2025, 18.02.2026 (599 по проверке)', td);
   check(!L.error && ['Наадам', 'Цагаан сар', 'День независимости', 'День рождения Чингисхана'].every(x => (L.named || []).includes(x)), '7. namedHolidays130.mn знает Наадам, Цагаан сар, День независимости и день рождения Чингисхана', L.named);
   let reg = null; try { L.year(2030); reg = ['Улан-Батор', 'Эрдэнэт', 'Ховд'].map(c => [(L.reg('mn', c, 11) || [])[1], (L.reg('mn', c, 12) || [])[1]]); } catch (e) { reg = [['ERR ' + e.message]]; }
   check(!BASE && reg && reg.every(([n, d]) => n === 'День рождения Чингисхана' && d === 'День независимости'), '7. regionalHoliday178: день рождения Чингисхана в ноябре и День независимости в декабре во всех городах', reg);
@@ -112,9 +115,9 @@ if (on(1)) {
   const mn = films.filter(f => f.origin === 'Монголия' && !oldIds.has(f.id));
   check(mn.length === NF && MN_FILMS.every(t => mn.some(f => f.title === t)), '1. фильмы: ' + NF + ' новых монгольских', mn.map(f => f.title));
   check(mn.length === NF && mn.map(f => f.id).join() === FIDS.join(), '1. фильмы: id F0840…F0851', mn.map(f => f.id));
-  check(Object.entries(MORE_FILMS).every(([id, [t, o]]) => films.some(f => f.id === id && f.title === t && f.origin === o)), '1. фильмы о Монголии другого производства: «Монгол» (Казахстан) и «Охотница за орлами» (Великобритания)');
+  check(Object.entries(MORE_FILMS).every(([id, [t, o]]) => films.some(f => f.id === id && f.title === t && f.origin === o)), '1. фильмы о Монголии другого производства: «Два коня Чингисхана» (Германия), «Монгол» (Казахстан) и «Охотница за орлами» (Великобритания)');
   const fresh = films.filter(f => !oldIds.has(f.id));
-  check(fresh.length === NF + 2 && fresh.every(f => +f.id.slice(1) >= 840 && +f.id.slice(1) < 860), '1. фильмы: новые id только в диапазоне F0840+ (598 берёт F0820+)', fresh.map(f => f.id));
+  check(fresh.length === NF + NMORE && fresh.every(f => +f.id.slice(1) >= 840 && +f.id.slice(1) < 860), '1. фильмы: новые id только в диапазоне F0840+ (598 берёт F0820+)', fresh.map(f => f.id));
   check(oldFilms.every(o => { const f = films.find(x => x.id === o.id); return f && JSON.stringify(f) === JSON.stringify(o); }), '1. фильмы: прежние строки не изменились');
   check(fresh.length > 0 && fresh.every(f => f.title && f.original && f.director && f.summary.endsWith('.') && [6, 12, 16, 18].includes(f.minAge) && f.country === 'Любая' && f.year >= 1940 && f.year <= 2025), '1. фильмы: поля заполнены, прокат «Любая»');
   check(fresh.every(f => !/[a-zA-Z]/.test(f.title + f.summary + f.director)), '1. фильмы: в названиях, режиссёрах и описаниях нет латиницы');
@@ -258,7 +261,7 @@ if (on(5)) {
         out.plays2752 = typeof plays2752 === 'function' ? plays2752('mn').filter(p => isNew(p.id)).length : -1;
         out.roleN = plays599.flatMap(p => p.roles).filter(r => roleSex2752(r) === 'n');
         out.roleBad = [...roleSex599.f.filter(r => roleSex2752(r) !== 'f'), ...roleSex599.m.filter(r => roleSex2752(r) !== 'm')];
-        const EXP = { 'Юндэн': 'm', 'Нансалмаа': 'f', 'Балган': 'm', 'Отец Нансалмаа': 'm', 'Мать Нансалмаа': 'f' };
+        const EXP = { 'Юндэн': 'm', 'Нансалмаа': 'f', 'Хоролмаа': 'f', 'Балган': 'm' }; /* 599 по проверке: роли драмы и оперы — без родителей Нансалмаа */
         out.roleWrong = Object.entries(EXP).filter(([r, x]) => roleSex2752(r) !== x).map(e => e[0]);
         out.roleAll = plays599.flatMap(p => p.roles).every(r => r in EXP);
         out.metaOk = catalog245.plays.every(p => p.minAge <= 7 || /^[tdc][123][cm]$/.test(String(playMeta286[p.id] || '')));
@@ -316,7 +319,7 @@ if (on(5)) {
         return out;
       }, BZ).catch(e => ({ error: String(e.message) }));
       check(!k.error && k.cc === 'mn', '4. жизнь в Монголии началась (' + k.city + ')', k.error || k.cc);
-      check(k.filmsNz === NF + 2 && k.filmsRu === NF + 2, '4. кино: взрослый в mn и в ru видит ' + (NF + 2) + ' новых фильмов (прокат «Любая»)', [k.filmsNz, k.filmsRu]);
+      check(k.filmsNz === NF + NMORE && k.filmsRu === NF + NMORE, '4. кино: взрослый в mn и в ru видит ' + (NF + NMORE) + ' новых фильмов (прокат «Любая»)', [k.filmsNz, k.filmsRu]);
       check(Array.isArray(k.filmsKid) && k.filmsKid.length === 8 && k.filmsKid.includes('Пещера жёлтой собаки') && !k.filmsKid.includes('Продавщица'), '4. кино: подростку 13 лет — только до 12+ (восемь фильмов, среди них «Пещера жёлтой собаки», без «Продавщицы»)', k.filmsKid);
       const wantTypes = { culture253: ['BZ296', 'BZ297'], food253: ['BZ290'], farm253: ['BZ291'], lodging253: ['BZ292'], production253: ['BZ293'], craft253: ['BZ294', 'BZ295'] };
       check(!k.error && Object.entries(wantTypes).every(([t, ids]) => ids.every(id => (k.menu[t] || []).some(x => x.startsWith(id + ':')))), '4. mn: в окнах видов дела есть все 8 новых вариантов', k.menu && Object.fromEntries(Object.entries(k.menu).map(([t, l]) => [t, l.length])));
