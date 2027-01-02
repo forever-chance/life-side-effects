@@ -13,8 +13,12 @@ function sgLocal580(){
   return !!(P&&(P.permits||[]).some(p=>p&&p.country==='sg'&&p.permanent));
  }catch(e){return false;}
 }
-if(B580.pensionCalc283)pensionCalc283=function(...a){
- const out=B580.pensionCalc283.apply(this,a);
+/* 598 по проверке: вычет доли Сингапура — функцией cut580; она же стоит и внутри 275.63 (B27563.pensionCalc283): «пенсия после
+   назначения не уменьшается» выбирает большее из «по снимку» и «по нынешнему стажу» — теперь обе уже без CPF иностранца. Раньше
+   выбор шёл до вычета: иностранец, доработавший после назначения в Сингапуре (доля CPF появилась) и в другой стране за меньшие
+   деньги (её доля упала), получал «нынешнюю» сумму, которая после вычета меньше суммы по снимку. Снаружи вычет повторяется —
+   доли уже 0, сумма та же. */
+function cut580(out){
  try{
   if(out&&Array.isArray(out.parts)&&!sgLocal580()){
    let v=0;
@@ -32,7 +36,9 @@ if(B580.pensionCalc283)pensionCalc283=function(...a){
   }
  }catch(e){console.error(e);}
  return out;
-};
+}
+if(B580.pensionCalc283)pensionCalc283=function(...a){return cut580(B580.pensionCalc283.apply(this,a));};
+if(typeof B27563!=='undefined'&&B27563&&typeof B27563.pensionCalc283==='function'){const f=B27563.pensionCalc283;B27563.pensionCalc283=function(...a){return cut580(f.apply(this,a));};}
 function sgForeign580(){return !!(s&&s.country==='sg'&&!sgLocal580());}
 if(B580.pensionNowText283)pensionNowText283=function(c,...r){if(sgForeign580()&&!(c?.amount>=.5))return T580.now;return B580.pensionNowText283.call(this,c,...r);};
 if(B580.pensionHint283)pensionHint283=function(...r){
