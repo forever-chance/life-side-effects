@@ -38,7 +38,8 @@ html.oil393 #modal:not(:has(.pic2731)) .options:not(:has(>button img))>button[on
 html.oil393 #modal:not(:has(.pic2731)) .options:not(:has(>button img))>button[onclick^="choose"]:disabled{--c:var(--c3);opacity:.42;filter:grayscale(.7);cursor:default;transform:none}
 html.oil393 #modal:not(:has(.pic2731)) .options:not(:has(>button img))>button[onclick^="choose"]:disabled::after{opacity:.4}
 html.oil393 #modal:not(:has(.pic2731)) .options:not(:has(>button img))>button[onclick^="choose"] *{color:inherit}
-html.oil393 #modal:not(:has(.pic2731)) .options.stick273{background:none}
+/* 600: и в карточке человека (с портретом .pic2731) — без светлой подложки var(--surface) под главной кнопкой */
+html.oil393 #modal .options.stick273{background:none}
 
 /* штамп шанса */
 html.oil393 #modal .stamp311{display:inline-block;font:700 11px/1.2 Oswald,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:inherit;border:2px solid currentColor;padding:1px 6px 0;margin:0 1px;transform:rotate(var(--r,-3deg));white-space:nowrap;
